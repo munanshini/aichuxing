@@ -1,0 +1,1 @@
+SEED="""localStorage.setItem('aichuxing-1.6',JSON.stringify({C:{must:{},no:{},bag:{},t:{},n:{},note:{passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},own:[]},U:{in:'微信',seen:true,cities:['dubai','barcelona','shanghai','harbin'],hotel:{},snd:false},TRIPS:[{id:'demo',to:'dubai',a:'2026-12-27',b:'2026-12-31',k:'work',f:'14:20',l:'19:20',g:'16:10'}]}))"""
