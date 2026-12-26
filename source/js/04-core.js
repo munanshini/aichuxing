@@ -5,53 +5,61 @@ const RED=matchMedia('(prefers-reduced-motion: reduce)'),still=()=>RED.matches;
 const P=$('.phone'),APP=$('.app');
 const src=(n,g)=>`s/${n}${g?'-'+(g===2?1:0):''}.webp`,mk=(n,g,x='')=>`<img src="${src(n,g)}" alt="" draggable="false" ${x}>`;
 /* 放在自己网站的栏目下面时，返回栏目的地址 */
-const LAB=$('meta[name=lab]')?.content||'',WEB=!!LAB,PT=WEB?'演示版':'原型';
+const LAB=$('meta[name=lab]')?.content||'',WEB=!!LAB,PT=WEB?'现在只是体验流程，':'原型';
 /* 今天和现在几点，都按深圳时间。网址带 ?d=2026-12-26 就定在那一天，四个时间点各用自己的钟点，方便演示和测试 */
 const SIM=new URLSearchParams(location.search).get('d')?.match(/^20\d\d-\d\d-\d\d$/)?.[0]||'',szNow=()=>new Date(Date.now()+288e5).toISOString(),NOW0=SIM||szNow().slice(0,10),nowH=()=>{const s=szNow();return+s.slice(11,13)+s.slice(14,16)/60};
 /* ===== 存在这台手机上的：C 我的清单（跟着人走），U 登录和常去城市，TRIPS 行程 ===== */
-const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true}),DEMO={id:'demo',to:'dubai',a:dd(NOW0,1),b:dd(NOW0,5),k:'work',f:'14:20',l:'19:20',g:'16:10'};
+const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,un:{},st:{},me:''}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,1),b:dd(NOW0,5),k:'work',f:'14:20',l:'19:20',g:'16:10'};
 let C=C0(),U=U0(),TRIPS=[{...DEMO}];
 const KEY='aichuxing-1.6';
 /* 装到哪了也一起存，关掉再打开还在。按固定日期演示时不存进度 */
-const save=()=>{try{const q={};if(!SIM)for(const t of TRIPS){const s=SS[t.id];if(s&&(s.hit||Object.keys(s.tm).length||Object.values(s.rem).some(v=>!v)))q[t.id]={...s,set:0}}localStorage.setItem(KEY,JSON.stringify({C,U,TRIPS,...(SIM?{}:{P:q})}))}catch{}};
-const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.C){C={...C0(),...d.C};U={...U0(),...d.U};TRIPS=d.TRIPS.filter(t=>CITIES[t.to]);
+const save=()=>{try{const q={};if(!SIM)for(const t of TRIPS){const s=SS[t.id];if(s&&(s.hit||Object.keys(s.tm).length||Object.values(s.rem).some(v=>!v)))q[t.id]={...s,set:0}}localStorage.setItem(KEY,JSON.stringify({C,U,TRIPS,...(SIM?{}:{P:q})}))}catch{}oflSync()};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.C){C={...C0(),...d.C};U={...U0(),...d.U};TRIPS=d.TRIPS.filter(t=>CITIES[t.to]);tidy();
+  /* 以前建的行程没记过天气，当时看到的是往年同期 */
+  for(const t of TRIPS)if(t.id!='demo'&&!t.w)pin(t,1);
   /* 示例行程永远是明天出发，过期了就挪到下一天 */
   for(const t of TRIPS)if(t.id=='demo'&&t.l&&t.a<=NOW0){t.a=DEMO.a;t.b=DEMO.b;delete d.P?.demo}
   if(!SIM)for(const t of TRIPS){const s=d.P?.[t.id];if(s?.st){const k=stgNow(t);SS[t.id]={...fresh(k),...s,...at0(k,s)}}}return}
- const o=JSON.parse(localStorage.getItem('aichuxing-1.5-list'));if(o?.own){C={...C0(),must:o.must||{},bag:o.bag||{},n:o.n||{},note:o.note||C0().note,own:o.own.filter(x=>!x.tmp)};for(const k in o.no||{})if(o.no[k]=='a')C.no[k]='a'}}catch{}};
+ const o=JSON.parse(localStorage.getItem('aichuxing-1.5-list'));if(o?.own){C={...C0(),must:o.must||{},bag:o.bag||{},n:o.n||{},note:o.note||C0().note,own:o.own.filter(x=>!x.tmp)};for(const k in o.no||{})if(o.no[k]=='a')C.no[k]='a';tidy()}}catch{}},
+ /* 以前示例纸条写进了每个人的清单，原样没改过的收掉 */
+ tidy=()=>{for(const k in DN)if(C.note[k]==DN[k])delete C.note[k]};
 /* 换到某个时间点时，画面从头摆；装了什么不动 */
 const at0=(k,s)=>({k,sel:null,n:0,run:0,last:0,ph:0,lid:!!s.pass&&(k=='night'||k=='door'),tab:k=='prep'?'todo':'case'}),syncK=()=>{if(!SIM)for(const t of TRIPS){const s=SS[t.id],k=s&&stgNow(t);if(s&&s.k!=k){Object.assign(s,at0(k,s));s.set=0}}};
 /* ===== 当前这一趟：TR 行程，BASE 预设清单，STG 四个时间点，S 进度 ===== */
 let TR,BASE={},TODO=[],STG,SPOT,ZN='mild',OFF=0,S;const SS={},KT={};
 /* 真实日期走到了哪一步：3 天前、前一晚、出门前、返程 */
 const stgNow=t=>{const s=stgOf(t),D=s.door.ds,N=s.night.ds;if(NOW0>D||NOW0==t.a&&nowH()>hh(t.f))return'back';if(NOW0==D&&(D!=N||nowH()>=s.door.h-2))return'door';return NOW0>=N?'night':'prep'},k0=t=>SIM?t.id=='demo'?'night':'prep':stgNow(t);
-function use(t){const n=t.id+t.to+t.a+t.b+t.k+t.f,k=KT[t.id]?.n==n?KT[t.id]:KT[t.id]={n,b:kit(t),z:zoneOf(clim(t.to,span(t))),s:stgOf(t),o:off(t.to,t.a)};TR=t;BASE=k.b;ZN=k.z;STG=k.s;OFF=k.o;SPOT=spotOf(BASE);TODO=[...todoOf(t),...(t.todo||[])];S=SS[t.id]||=fresh(k0(t));if(!S.hit&&!S.set){S.set=1;preset()}}
+function use(t){const n=[t.id,t.to,t.a,t.b,t.k,t.f,t.w,LW.at].join(),k=KT[t.id]?.n==n?KT[t.id]:KT[t.id]={n,b:fresher(t,kit(t)),z:zoneOf(qOf(t)),s:stgOf(t),o:off(t.to,t.a)};TR=t;BASE=k.b;ZN=k.z;STG=k.s;OFF=k.o;SPOT=spotOf(BASE);TODO=[...todoOf(t),...(t.todo||[])];S=SS[t.id]||=fresh(k0(t));if(!S.hit&&!S.set){S.set=1;preset()}}
+const newId=()=>{let n=Date.now();while(TRIPS.some(t=>t.id=='t'+n)||SS['t'+n])n++;return't'+n};
 /* 临时换到另一趟算点东西，再换回来 */
 const within=(t,f)=>{const o=[TR,BASE,ZN,STG,OFF,SPOT,TODO,S];use(t);try{return f()}finally{if(o[0])[TR,BASE,ZN,STG,OFF,SPOT,TODO,S]=o}};
 const CT=()=>CITIES[TR.to];
 /* 此刻深圳几点：返程那天的钟点是当地的，要换算回来 */
 const szh=()=>SIM?STG[S.k].h-(S.k=='back'?OFF:0):nowH();
-const raw=id=>BASE[id]||C.own.find(o=>o.id==id)||S.own.find(o=>o.id==id);
-const item=id=>{const o=raw(id),q=S.q[id]||o.q||1,n=C.n[id]||o.n;return{id,n,s:C.n[id]||o.s||n,q,u:o.u||'',qt:o.u?`${q} ${o.u}`:q>1?`× ${q}`:'',w:(S.k=='door'&&o.d)||o.w||'',img:o.img||id,own:!BASE[id],bag:C.bag[id]||o.bag,t:S.late[id]?'door':C.t[id]||o.t,must:C.must[id]??!!o.must,note:C.note[id]||''}};
-const off0=i=>C.no[i]||S.no[i],ids=()=>[...Object.keys(BASE),...C.own.map(o=>o.id),...S.own.map(o=>o.id)],all=()=>ids().filter(i=>!off0(i)).map(item),gone=()=>ids().filter(off0).map(item),on=id=>!!S.st[id];
+/* TR.x 是对方在链接里理好的：加的、去掉的、改的和小纸条，只管这一趟。自己再改，就以自己的为准 */
+const XT=(k,id)=>TR.x?.[k]?.[id],ux=(k,id)=>{if(TR.x?.[k])delete TR.x[k][id]},moved=id=>XT('bag',id)||C.bag[id];
+const raw=id=>BASE[id]||C.own.find(o=>o.id==id)||S.own.find(o=>o.id==id)||TR.x?.own.find(o=>o.id==id),mustOf=id=>XT('must',id)??C.must[id]??!!raw(id)?.must;
+const item=id=>{const o=raw(id),q=S.q[id]||XT('q',id)||o.q||1,n=C.n[id]||o.n;return{id,n,s:C.n[id]||o.s||n,q,u:o.u||'',qt:o.u?`${q} ${o.u}`:q>1?`× ${q}`:'',w:(S.k=='door'&&o.d)||o.w||'',img:o.img||id,own:!BASE[id],bag:moved(id)||o.bag,t:S.late[id]?'door':XT('t',id)||C.t[id]||o.t,must:mustOf(id),note:XT('note',id)??C.note[id]??(TR.id=='demo'&&DN[id]||'')}};
+/* TR.un：上次没用上的，这趟先不带；必带的不受影响 */
+const off0=i=>C.no[i]||S.no[i]||XT('no',i)||TR.un?.[i]&&!mustOf(i),unNo=i=>{delete C.no[i];delete S.no[i];ux('no',i);delete U.un[i];if(TR.un)delete TR.un[i]},ids=()=>[...new Set([...Object.keys(BASE),...[C.own,S.own,TR.x?.own||[]].flat().map(o=>o.id)])],all=()=>ids().filter(i=>!off0(i)).map(item),gone=()=>ids().filter(off0).map(item),on=id=>!!S.st[id];
 const bad=i=>i.img=='power'&&i.bag=='case'?'充电宝不能托运，只能随身带':'';
 /* 进度：动过手以后，四个时间点看到的是同一份进度；没动过手，就先摆一个示例 */
-const fresh=k=>({k,st:{},todo:{},no:{},own:[],late:{},q:{},pos:{},tab:k=='prep'?'todo':'case',lid:false,sel:null,umb:2,n:0,run:0,last:0,spot:{},ph:0,un:{},pass:false,mdone:false,fin:false,hit:0,rem:{prep:1,night:1,door:1,back:1},tm:{}});
+const fresh=k=>({k,st:{},todo:{},no:{},own:[],late:{},q:{},pos:{},tab:k=='prep'?'todo':'case',lid:false,sel:null,umb:2,n:0,run:0,last:0,spot:{},ph:0,un:{},pass:false,mdone:false,fin:false,hit:0,al:[],wno:{},rem:{prep:1,night:1,door:1,back:1},tm:{}});
 function preset(){const k=S.k,D=TR.id=='demo';S.st={};S.todo={};if(!SIM&&!D){S.umb=2;S.pass=S.fin=S.mdone=false;return}TODO.forEach((t,i)=>S.todo[t[0]]=k=='prep'?D&&i<2:k=='night'?i<TODO.length-1:true);
  if(k=='night'&&D)for(const i of['scarf','sunscreen','sneaker','under','pen','cards'])S.st[i]=1;if(k=='door')for(const i of all())if(i.t=='night'&&i.id!=(BASE.glasses?'glasses':'masks'))S.st[i.id]=1;if(k=='back')for(const i of all())S.st[i.id]=1;S.umb=D&&k=='night'&&!BASE.umbrella?0:2;S.pass=S.fin=S.mdone=false}
 const hit=()=>S.hit=1;
 const cnt=()=>{const a=all(),m=a.filter(i=>i.must),r=a.filter(i=>!i.must),f=x=>x.filter(i=>on(i.id)).length;return{t:a.length,in:f(a),mt:m.length,mi:f(m),rt:r.length,ri:f(r),late:a.filter(i=>!on(i.id)&&i.t=='door').length}};
 /* 传送带的顺序：先箱子后随身包，每个包里必带的先来 */
 function queue(){if(S.k=='prep'||S.k=='back')return[];return all().filter(i=>!on(i.id)&&i.bag!='body'&&(S.k=='door'||i.t=='night')).map((i,k)=>[(i.bag=='case'?0:100)+(i.must?0:50)+(S.k=='door'&&i.t=='night'?-40:0)+k/100,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-const now=()=>S.sel?item(S.sel):S.umb==1?null:queue()[0];
+const now=()=>S.sel?item(S.sel):S.umb==1||AL().length?null:queue()[0];
 const todoLeft=()=>TODO.filter(t=>!S.todo[t[0]]).length;
 /* 这一刻进度条该显示什么 */
 const wing=()=>{const c=cnt();return S.k=='prep'?[['t',TODO.length,TODO.length-todoLeft()]]:S.k=='back'?[['t',4,Object.keys(S.spot).length]]:[['m',c.mt,c.mi],['r',c.rt,c.ri]]},WL=()=>({prep:['已办','件'],back:['已看','处']}[S.k]||['已带','样']);
 const prog=()=>{const G=wing(),t=G.reduce((s,g)=>s+g[1],0),d=G.reduce((s,g)=>s+g[2],0);return{G,t,d,p:t?d/t:0}};
 /* ===== 物品在包里的位置：预设的用排好的，自己加的找最空的地方 ===== */
 const PB=b=>b=='case'?POS.case[ZN]:POS.pack;
-function pos(id){const i=item(id),p=PB(i.bag)?.p[i.img];if(p&&!C.bag[id]&&(!i.own||id==i.img&&!BASE[id]))return p;return S.pos[id+i.bag]||=place(i)}
-function place(i){const[W,H,X,Y,w,h]=DIM[i.bag],f=PB(i.bag).f,a=SZ[i.img][0]*f,b=SZ[i.img][1]*f,R=all().filter(o=>o.id!=i.id&&o.bag==i.bag&&(PB(o.bag).p[o.img]&&!C.bag[o.id]&&(!o.own||o.id==o.img)||S.pos[o.id+o.bag])).map(o=>{const[x,y,r]=pos(o.id),z=SZ[o.img];return[x,y,(r?z[1]:z[0])*f,(r?z[0]:z[1])*f]});let B=1e9,q=[X,Y,0];
+function pos(id){const i=item(id),p=PB(i.bag)?.p[i.img];if(p&&!moved(id)&&(!i.own||id==i.img&&!BASE[id]))return p;return S.pos[id+i.bag]||=place(i)}
+function place(i){const[W,H,X,Y,w,h]=DIM[i.bag],f=PB(i.bag).f,a=SZ[i.img][0]*f,b=SZ[i.img][1]*f,R=all().filter(o=>o.id!=i.id&&o.bag==i.bag&&(PB(o.bag).p[o.img]&&!moved(o.id)&&(!o.own||o.id==o.img)||S.pos[o.id+o.bag])).map(o=>{const[x,y,r]=pos(o.id),z=SZ[o.img];return[x,y,(r?z[1]:z[0])*f,(r?z[0]:z[1])*f]});let B=1e9,q=[X,Y,0];
  for(const t of[0,1]){const c=t?b:a,d=t?a:b;for(let y=Y;y<=Y+h-d;y+=5)for(let x=X;x<=X+w-c;x+=5){let s=0;for(const r of R){const ox=Math.min(x+c,r[0]+r[2])-Math.max(x,r[0]),oy=Math.min(y+d,r[1]+r[3])-Math.max(y,r[1]);if(ox>0&&oy>0)s+=ox*oy}if(s<B-1){B=s;q=[x,y,t]}}}return q}
 /* ===== 声音和震动 ===== */
 let AC;const ac=()=>{AC??=new(self.AudioContext||webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC};

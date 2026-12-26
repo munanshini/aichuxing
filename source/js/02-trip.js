@@ -3,10 +3,12 @@ const dz=s=>Date.parse(s+'T00:00:00Z'),dd=(s,n)=>new Date(dz(s)+n*864e5).toISOSt
 const pad=n=>String(n).padStart(2,'0'),hm=h=>{const m=Math.round(h*60);return pad((m/60|0)%24)+':'+pad(m%60)};
 /* 目的地比深圳快几小时，按那一天的夏令时算 */
 const OFM={},off=(k,s)=>OFM[k+s]??=(()=>{const d=new Date(s+'T12:00:00Z'),f={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:CITIES[k].tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(d))f[p.type]=+p.value;return(Date.UTC(f.year,f.month-1,f.day,f.hour,f.minute)-d)/36e5-8})();
-/* 有预报用预报，没有就用往年同期 */
-const wx=(k,s)=>{const i=dn(SNAP.from,s),a=i>=0&&(SIM||dn(SNAP.from,NOW0)<=2)&&SNAP.d[k]?.[i];if(a)return{hi:a[0],lo:a[1],pop:a[2],w:a[3],live:1};const c=CITIES[k].clim,m=+s.slice(5,7)-1,p=Math.round(c[2][m]/30*100);return{hi:c[0][m],lo:c[1][m],pop:p,w:p<20?'clear':p<38?'partly':p<52?'cloudy':c[0][m]<2?'snow':'rain'}};
+/* 有预报用预报，没有就用往年同期。old 为真时只看往年同期。预报怎么取，在 13a-live.js */
+const wx=(k,s,old)=>{const i=dn(SNAP.from,s),a=old?0:SIM?i>=0&&SNAP.d[k]?.[i]:liveOf(k,s);if(a)return{hi:a[0],lo:a[1],pop:a[2],w:a[3],mm:a[4]||0,live:1};const c=CITIES[k].clim,m=+s.slice(5,7)-1,p=Math.round(c[2][m]/30*100);return{hi:c[0][m],lo:c[1][m],pop:p,w:p<20?'clear':p<38?'partly':p<52?'cloudy':c[0][m]<2?'snow':'rain'}};
 const span=t=>[...Array(Math.min(dn(t.a,t.b)+1,14))].map((_,i)=>dd(t.a,i));
-const clim=(k,S)=>{const W=S.map(s=>wx(k,s));return{hi:Math.max(...W.map(w=>w.hi)),lo:Math.min(...W.map(w=>w.lo)),pop:Math.max(...W.map(w=>w.pop)),live:W.every(w=>w.live)}};
+const clim=(k,S,old)=>{const W=S.map(s=>wx(k,s,old));return{hi:Math.max(...W.map(w=>w.hi)),lo:Math.min(...W.map(w=>w.lo)),pop:Math.max(...W.map(w=>w.pop)),live:W.every(w=>w.live),n:W.filter(w=>w.live).length}};
+/* 清单按哪份天气配的：建好那一刻记在行程上（t.w：最高、最低、降水、有几天是预报），之后预报再变也不会悄悄换掉清单 */
+const qOf=t=>t.w?{hi:t.w[0],lo:t.w[1],pop:t.w[2]}:clim(t.to,span(t),!SIM&&t.id=='demo'),pin=(t,old)=>{const q=clim(t.to,span(t),old);t.w=[q.hi,q.lo,q.pop,q.n];return t};
 /* 冷热分四档，决定箱子里摆哪几样 */
 const zoneOf=q=>q.lo<=-5?'ice':q.hi>=25?'hot':q.lo<=10?'cold':'mild';
 const deg=n=>n<0?`零下 ${-n}°`:`${n}°`,low=n=>n<0?`最低零下 ${-n}°`:`最低 ${n}°`,goW=t=>CITIES[t.to].dom=='hk'?'出发':'起飞';
@@ -24,7 +26,7 @@ const CAT={
  idcard:{n:'身份证',u:'张',bag:'body',t:'door',must:1},phone:{n:'手机',u:'部',w:'出门最后一眼',bag:'body',t:'door',must:1},keys:{n:'钥匙',u:'串',w:'回来还要开门',bag:'body',t:'door',must:1},wallet:{n:'钱包',u:'个',w:'银行卡和一点现金',bag:'body',t:'door',must:1}};
 const PLUG={dubai:'当地是英标三孔',barcelona:'当地是两圆孔',singapore:'当地是英标三孔',tokyo:'两脚的能直接插，电脑三脚的要转换',bangkok:'两脚的多数能插，电脑三脚的要转换',seoul:'当地是两圆孔',london:'当地是英标三孔',paris:'当地是两圆孔',newyork:'两脚的能直接插，电脑三脚的要转换',hongkong:'当地是英标三孔'},SOFT=['tokyo','bangkok','newyork'];
 /* 按目的地、日期、天气和出差还是旅行，配一份清单 */
-function kit(t){const c=CITIES[t.to],q=clim(t.to,span(t)),n=dn(t.a,t.b)+1,z=zoneOf(q),job=t.k=='work',cn=c.dom=='cn',top=clamp(n-1,1,5),o={},put=(id,x={})=>o[id]={q:1,...CAT[id],...x},wet=q.pop>=50;
+function kit(t,q=qOf(t)){const c=CITIES[t.to],n=dn(t.a,t.b)+1,z=zoneOf(q),job=t.k=='work',cn=c.dom=='cn',top=clamp(n-1,1,5),o={},put=(id,x={})=>o[id]={q:1,...CAT[id],...x},wet=q.pop>=50;
  if(!cn)put('adapter',{w:PLUG[t.to],must:SOFT.includes(t.to)?0:1});
  if(z=='mild'){put('shirt',{q:top,w:job?'开会每天换一件':'每天换一件'});put('knit',{w:`白天 ${q.hi}°，单穿正好`});put('cardigan',{w:`最低 ${q.lo}°，早晚和空调房里要穿`});if(job)put('blazer');put('skirt',{w:c.cover?'盖过膝盖，进宗教场所不用再换':'过膝，见客户也得体'});put('trousers')}
  if(z=='cold'){put('coat',{w:`${low(q.lo)}，路上就穿着走`});put('knit',{n:'毛衣',q:2,w:'穿在大衣里面，进屋好脱'});if(q.lo<=2)put('thermal',{w:`${low(q.lo)}，贴身穿一层`});if(job){put('shirt',{q:top,w:'开会每天换一件'});put('blazer')}put('trousers',{q:n>4?2:1,n:job?'西裤':'长裤',w:'和毛衣都能搭'})}

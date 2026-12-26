@@ -12,14 +12,14 @@ def utc(cst):  # 深圳时间 → 毫秒
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(ua=None,**k):
-        c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);return c
+        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());return c
     def at(c,cst,ins=False):
         g=c.new_page();g.set_default_timeout(5000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:300]));g.on('response',lambda r:g.er.append(f'{r.status} {r.url}') if r.status>=400 else None)
         g.clock.install(time=utc(cst)) if ins else g.clock.set_fixed_time(utc(cst));g.goto(U);g.wait_for_timeout(500);return g
     T=lambda g,s:g.locator(s).first.inner_text().replace('\n',' ')
     def guest(g):g.click('.lgb .lk2');g.click('.pk footer .lk2');g.wait_for_timeout(200)
     # 第一次打开
-    c=ctx();g=at(c,'2026-12-25T14:46');ck('登录页标着演示版',T(g,'.lgt em')=='演示版');guest(g);ck('示例行程是明天出发','明天 14:20 起飞' in T(g,'.tc') and '12月26日到12月30日' in T(g,'.tc'),T(g,'.tc'));ck('首页是真实时间','那边 10:46' in T(g,'.tc'),T(g,'.tc'))
+    c=ctx();g=at(c,'2026-12-25T14:46');ck('登录页写明只是体验流程','体验流程' in T(g,'.lgn') and '只在这台手机上' in T(g,'.lgn'));guest(g);ck('示例行程是明天出发','明天 14:20 起飞' in T(g,'.tc') and '12月26日到12月30日' in T(g,'.tc'),T(g,'.tc'));ck('首页是真实时间','那边 10:46' in T(g,'.tc'),T(g,'.tc'))
     g.click('.tc');g.wait_for_timeout(300);ck('两地时间是现在',T(g,'#ta')=='深圳 周五 14:46' and T(g,'#tb')=='迪拜 周五 10:46',T(g,'#ta')+T(g,'#tb'));ck('下次提醒是今晚','今晚 21:00 叫你' in T(g,'#nx'),T(g,'#nx'));ck('停在前一晚',g.evaluate('S.k')=='night')
     n0=g.evaluate('cnt().in')
     for _ in range(3):g.click('#belt .go');g.wait_for_timeout(60)

@@ -9,7 +9,7 @@ def ck(n,c,x=''):
 with sync_playwright() as p:
     b=p.chromium.launch()
     def run(name,pat,times,how='failed'):
-        c=b.new_context(viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:200]));N={}
+        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');c.route('https://api.open-meteo.com/**',lambda r:r.abort());g=c.new_page();g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:200]));N={}
         def h(r):
             k=r.request.url.split(U)[-1].split('?')[0];N[k]=N.get(k,0)+1
             if N[k]<=times:r.abort('connectionreset') if how=='failed' else r.fulfill(status=503,body='x')

@@ -182,3 +182,12 @@ input[type=text]{width:100%;min-height:44px;padding:0 14px;border-radius:12px;bo
  .full .say{padding:9px 14px 10px;gap:6px}.zp{height:48px}.zp .pull{height:40px}.zp span{line-height:48px}}
 .clh{color:#C9DCF8;font-size:14px;margin:12px 2px 10px}
 .pn.sd.one{display:block}.pn.sd.one p{margin:4px 0 12px}.sh .nb{margin:0 0 14px;text-wrap:pretty}
+/* 天气还没有预报的日子；日历要重写；登录说明；贴纸；协议 */
+.wxs li.es{opacity:.5}.wxd p a,.wxs p a,.dcs a{color:var(--blue2)}
+.clh.old{padding:10px 12px;border-radius:12px;background:#FFF0E3;color:#7A2C06}
+.lgc>.lgn{margin:2px 0 4px;font-size:13px;line-height:1.45;text-align:center;color:#EAF1FF}
+.gst{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 -4px;font-size:15px;font-weight:600;text-align:left}.gst svg{flex:none;width:66px;height:66px;animation:sl .3s .5s cubic-bezier(.3,.7,.3,1) both}.gst:empty{display:none}
+.skl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin:12px 0 16px;text-align:center}.skl svg{display:block;width:84px;height:84px;margin:0 auto 4px}.skl b{display:block;font-weight:600}.skl small{color:var(--ink3);font-size:13px}
+.dcs{margin:4px 0 16px;font-size:15px;line-height:1.65;color:var(--ink2)}.dcs h3{margin:14px 0 2px;font-size:16px;font-weight:600;color:var(--ink)}.dcs p+p{margin-top:6px}
+.memo li.mr0{grid-template-columns:1fr}.memo.b b{text-align:right}
+.wide.rd2{background:#D3372B}
