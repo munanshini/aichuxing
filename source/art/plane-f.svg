@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" width="1080" height="300">
+<defs>
+<linearGradient id="fu" x1="0" y1="35" x2="0" y2="75" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#F4F8FF"/><stop offset=".74" stop-color="#C9D8EF"/><stop offset="1" stop-color="#7F9AC6"/></linearGradient>
+<linearGradient id="fin" x1="10" y1="4" x2="70" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#0A7BFF"/><stop offset="1" stop-color="#0047C2"/></linearGradient>
+<linearGradient id="wi" x1="200" y1="62" x2="96" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#DCE7F8"/><stop offset=".55" stop-color="#A9BEE0"/><stop offset="1" stop-color="#7C96C2"/></linearGradient>
+<linearGradient id="en" x1="0" y1="72" x2="0" y2="91" gradientUnits="userSpaceOnUse"><stop stop-color="#3D8BFF"/><stop offset=".45" stop-color="#0B5CE0"/><stop offset="1" stop-color="#002F86"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="42" x2="0" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#12347A"/><stop offset="1" stop-color="#0A2259"/></linearGradient>
+<linearGradient id="ck" x1="322" y1="44" x2="346" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#17305F"/><stop offset=".5" stop-color="#2C5CA8"/><stop offset="1" stop-color="#0A1D45"/></linearGradient>
+<clipPath id="bodyc"><path d="M9 47Q30 38 64 35.500H292C322 35.500 341 45 349 55Q354 61 346 65Q328 74.500 296 74.500H112C72 74.500 34 63 9 51Q6 49 9 47Z"/></clipPath>
+</defs>
+<!-- 远侧平尾和机翼 -->
+<path d="M40 49L12 41H4L22 51Z" fill="#8FA6CC"/>
+<path d="M196 40L150 22H140L166 42Z" fill="#9FB4D6"/>
+<!-- 垂尾 -->
+<path d="M77 36.500Q60 34 52 22L42 7Q39 3 34 3H20Q15 3 17 8L30 40Q50 41 77 36.500Z" fill="url(#fin)"/>
+<path d="M77 36.500Q60 34 52 22L42 7Q39 3 34 3H29Q38 4 42 12L49 24Q56 35 66 38Z" fill="#fff" fill-opacity=".16"/>
+<g transform="translate(26.500 11) scale(.4)"><path d="M48 0V34A14 14 0 0 1 20 34V28L19.500 27.500L47 0Z" fill="#7BE4FF"/><path d="M48 0H14A14 14 0 0 0 14 28H20Z" fill="#fff"/></g>
+<!-- 机身 -->
+<path d="M9 47Q30 38 64 35.500H292C322 35.500 341 45 349 55Q354 61 346 65Q328 74.500 296 74.500H112C72 74.500 34 63 9 51Q6 49 9 47Z" fill="url(#fu)"/>
+<g clip-path="url(#bodyc)">
+<path d="M0 30H46Q56 54 100 76H0Z" fill="#0065F5"/><path d="M46 30Q56 54 100 76H108Q62 54 53 30Z" fill="#03C8FF"/>
+<path d="M0 62Q180 70 360 60V80H0Z" fill="#0A2A66" fill-opacity=".1"/>
+<path d="M60 36.800H292C316 37 332 43 343 51" fill="none" stroke="#fff" stroke-width="1.600" stroke-opacity=".9"/>
+</g>
+<!-- 窗带 -->
+<rect x="60" y="43" width="254" height="15" rx="7.500" fill="url(#bd)"/><rect x="60.500" y="43.500" width="253" height="14" rx="7" fill="none" stroke="#6FA4F5" stroke-opacity=".5" stroke-width=".8"/>
+<!-- 驾驶舱 -->
+<path d="M322 45.500L334 46.500Q341 49.500 345 54L333 55.500L322 55Z" fill="url(#ck)"/><path d="M328.500 46V55.300M335.500 47V55" stroke="#E8F0FC" stroke-width="1.100"/>
+<path d="M349.500 56Q353.500 61 346 65Q341 67.500 336 69.300Q342 62 341.500 56.500Z" fill="#C3D2EA"/>
+<!-- 平尾 -->
+<path d="M46 50L16 60Q8 62 4 60L20 48.500Z" fill="#C6D5EE"/><path d="M46 50L16 60Q8 62 4 60L12 57Q28 55 46 50Z" fill="#8CA4CC"/>
+<!-- 发动机 -->
+<path d="M150 74Q152 71.500 160 71.500H184Q192 72 193 81Q192 90 184 90.500H162Q146 88 146 82Q146 77 150 74Z" fill="url(#en)"/><ellipse cx="189.500" cy="81" rx="4.600" ry="9.500" fill="#DCE8FA"/><ellipse cx="190" cy="81" rx="3.200" ry="7.700" fill="#0B1E46"/><path d="M190 81l2.600-4.500M190 81l2.700 4M190 81l-2.400 5M190 81l-2.200-5.200" stroke="#5E7EB5" stroke-width=".9"/><path d="M158 74.500H182" stroke="#9CCBFF" stroke-width="1.400" stroke-linecap="round" stroke-opacity=".9"/>
+<!-- 近侧机翼 -->
+<path d="M222 64Q214 61 200 62L160 64L88 88Q78 91.500 76 86.500L73 76Q72 73 75 73.500Q78 74 79 77L82 84Z" fill="#5E7AAB"/>
+<path d="M222 65.500Q212 60 196 61.500L158 64.500L84 86.500Q80 88.500 84 90.200Q90 91.500 104 88.800Z" fill="url(#wi)"/><path d="M222 65.500Q212 63.500 196 65L104 88.800Q90 91.500 84 90.200" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+<path d="M84 90.200Q78 90 75.500 84L72.500 75Q72 73 74.500 73Q77 73.500 78 76.500L81 83.500Q82 86 86 86Z" fill="#0065F5"/>
+<rect x="180" y="33.200" width="5" height="2.600" rx="1.300" fill="#FF5A4F"/>
+</svg>

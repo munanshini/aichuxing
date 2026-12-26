@@ -32,12 +32,17 @@
 | `source/js`、`source/style.css`、`source/body.html` | 源码，按文件名前面的数字先后拼在一起 |
 | `source/build.py` | 把源码拼成 `index.html`；网址和标题也在这里改 |
 | `source/tests` | 自动检查 |
+| `source/tools`、`source/art` | 画物品、裁照片、做地图、补字体的小工具，加城市和物品时用 |
+| `source/照片出处.md` | 每张照片的 Unsplash 编号 |
+| `交接说明.md` | 接着做之前先看这个：还差哪几处、怎么改、怎么上线 |
 
 不要直接改 `index.html`，改完源码运行一次：
 
 ```sh
 python3 source/build.py
 ```
+
+要把同一版也放进个人网站，后面加上那个仓库的位置：`python3 source/build.py --website ../my-personal-website`
 
 ## 在自己电脑上打开
 

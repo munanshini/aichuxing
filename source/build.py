@@ -1,7 +1,12 @@
-"""把 source 里的文件拼成上一层的 index.html。改完源码运行：python3 source/build.py"""
-import os
+"""把 source 里的文件拼成网页。
+
+    python3 source/build.py                                    # 更新这个仓库的 index.html
+    python3 source/build.py --website ../my-personal-website   # 再把同一版整份放进个人网站的仓库
+"""
+import os, shutil, sys
 B = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://munanshini.github.io/aichuxing/'          # 这份网页自己的网址
+WEB = 'https://zhangnanai.com/words/vibe-coding/aichuxing-next/'   # 个人网站上那份的网址，不让搜索引擎收录
 LAB = 'https://zhangnanai.com/words/vibe-coding/'         # 「返回实验室」去哪；留空就不显示
 TITLE = '爱出行 1.6 演示版'
 DESC = '出门前，该带的都带上。装一样亮一扇窗，两地时间、到点提醒、15 座城市的行李清单。'
@@ -10,11 +15,12 @@ ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3
 read = lambda f: open(os.path.join(B, f), encoding='utf8').read()
 js = ''.join(read('js/' + f) for f in sorted(os.listdir(B + '/js')) if f.endswith('.js'))   # 按文件名前面的数字排先后
 meta = lambda k, v, a='name': f'<meta {a}="{k}" content="{v}">\n'
-head = (meta('description', DESC) + (meta('lab', LAB) if LAB else '') + f'<link rel="canonical" href="{SITE}">\n'
-        + meta('apple-mobile-web-app-title', '爱出行') + meta('theme-color', '#0B1B44')
-        + ''.join(meta('og:' + k, v, 'property') for k, v in [('type', 'website'), ('site_name', '爱出行'), ('title', TITLE), ('description', DESC),
-                  ('url', SITE), ('image', SITE + 'share.jpg'), ('image:width', '1200'), ('image:height', '630')]))
-html = f'''<!DOCTYPE html>
+def page(site):
+    head = (meta('description', DESC) + (meta('robots', 'noindex') if site == WEB else '') + (meta('lab', LAB) if LAB else '') + f'<link rel="canonical" href="{site}">\n'
+            + meta('apple-mobile-web-app-title', '爱出行') + meta('theme-color', '#0B1B44')
+            + ''.join(meta('og:' + k, v, 'property') for k, v in [('type', 'website'), ('site_name', '爱出行'), ('title', TITLE), ('description', DESC),
+                      ('url', site), ('image', site + 'share.jpg'), ('image:width', '1200'), ('image:height', '630')]))
+    return f'''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE}</title>
 {head}{ICON}
@@ -25,5 +31,16 @@ html = f'''<!DOCTYPE html>
 <script>
 {js}</script></body></html>
 '''
-open(os.path.join(B, '..', 'index.html'), 'w', encoding='utf8').write(html)
-print('index.html', len(html.encode()) // 1024, 'KB')
+
+R = os.path.dirname(B)
+save = lambda d, s: open(os.path.join(d, 'index.html'), 'w', encoding='utf8').write(s)
+save(R, page(SITE)); print('index.html', len(page(SITE).encode()) // 1024, 'KB')
+if '--website' in sys.argv:
+    W = os.path.join(sys.argv[sys.argv.index('--website') + 1], 'public/words/vibe-coding')
+    if not os.path.isdir(W): sys.exit('没找到 ' + W)
+    W += '/aichuxing-next'; shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
+    for f in sorted(os.listdir(R)):
+        p = os.path.join(R, f)
+        if os.path.isdir(p) and f in ('c', 'm', 'p', 's', 't'): shutil.copytree(p, W + '/' + f)
+        elif f.endswith(('.webp', '.woff2', '.jpg', '.js', '.webmanifest')): shutil.copy(p, W)
+    save(W, page(WEB)); print('个人网站', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')
