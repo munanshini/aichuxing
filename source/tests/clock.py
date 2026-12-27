@@ -1,5 +1,5 @@
 """真实日期和时钟下的检查：每次都用一个假的「现在」，看页面说得对不对。python3 clock.py [网址]"""
-import sys,json
+import re,sys,json
 from playwright.sync_api import sync_playwright
 U=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8000/'
 ok=no=0
@@ -12,7 +12,7 @@ def utc(cst):  # 深圳时间 → 毫秒
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(ua=None,**k):
-        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());return c
+        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);c.route(re.compile('api.open-meteo.com|weather.json'),lambda r:r.abort());return c
     def at(c,cst,ins=False):
         g=c.new_page();g.set_default_timeout(5000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:300]));g.on('response',lambda r:g.er.append(f'{r.status} {r.url}') if r.status>=400 else None)
         g.clock.install(time=utc(cst)) if ins else g.clock.set_fixed_time(utc(cst));g.goto(U);g.wait_for_timeout(500);return g

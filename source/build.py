@@ -37,6 +37,13 @@ R = os.path.dirname(B)
 DIRS = ('c', 'm', 'p', 's', 't'); EXT = ('.webp', '.woff2')
 names = sorted([f for f in os.listdir(R) if f.endswith(EXT)] + [d + '/' + f for d in DIRS if os.path.isdir(os.path.join(R, d)) for f in os.listdir(os.path.join(R, d)) if f.endswith(EXT)])
 FILES = {f: hashlib.sha256(open(os.path.join(R, f), 'rb').read()).hexdigest()[:10] for f in names}
+# 网站定时取天气用的城市和坐标，从 00-data.js 里抄出来，只有这一个来源
+import re
+data = read('js/00-data.js'); CT = re.findall(r"^(\w+):\{n:'[^']+',en:.*?tz:'([^']+)',ll:\[([-\d.]+),([-\d.]+)\]", data, re.M)
+order = re.findall(r"'(\w+)'", re.search(r"ORDER\s*=\s*\[([^\]]+)\]", js).group(1)) if re.search(r"ORDER\s*=\s*\[", js) else [c[0] for c in CT]
+assert len(CT) == 15 and sorted(order) == sorted(c[0] for c in CT), '城市没认全'
+P = {c[0]: c for c in CT}
+WXC = {'order': order, 'lat': [P[k][2] for k in order], 'lon': [P[k][3] for k in order], 'tz': [P[k][1] for k in order]}
 SHELL = [f for f in names if f[:2] not in ('c/', 'm/', 'p/')] + ['c/shenzhen.webp']
 open(os.path.join(R, 'sw.js'), 'w', encoding='utf8').write(read('sw.js').replace('__FILES__', json.dumps(FILES, separators=(',', ':'))).replace('__SHELL__', json.dumps(SHELL, separators=(',', ':'))))
 print('sw.js', len(FILES), '个文件，先存', len(SHELL), '个')
@@ -50,4 +57,5 @@ if '--website' in sys.argv:
         p = os.path.join(R, f)
         if os.path.isdir(p) and f in ('c', 'm', 'p', 's', 't'): shutil.copytree(p, W + '/' + f)
         elif f.endswith(('.webp', '.woff2', '.jpg', '.js', '.webmanifest')): shutil.copy(p, W)
+    json.dump(WXC, open(W + '/weather-cities.json', 'w'), separators=(',', ':'))
     save(W, page(WEB)); print('个人网站', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')

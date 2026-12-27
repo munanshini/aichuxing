@@ -1,4 +1,4 @@
-/* ===== 实时天气：打开时取一次 15 座城市的预报，存在手机里，3 小时内不重复取。取不到就用往年同期 ===== */
+/* ===== 实时天气：打开时取一次 15 座城市的预报，存在手机里，3 小时内不重复看。取不到就用往年同期 ===== */
 const LIVE=WEB&&!SIM&&self===top,WXK='aichuxing-wx',WXDAYS=10,HR=36e5;
 const WMO=n=>n<=1?'clear':n==2?'partly':n<=48?'cloudy':n>=71&&n<=77||n==85||n==86?'snow':'rain';
 /* 每一天是 [高, 低, 降水%, 天气, 毫米]。WE 是上一次有没有取成 */
@@ -11,8 +11,14 @@ function wxRead(j){const L=Array.isArray(j)?j:[j],d={};if(L.length!=ORDER.length
   q?.time?.forEach((s,i)=>{const h=q.temperature_2m_max?.[i],l=q.temperature_2m_min?.[i],p=q.precipitation_probability_max?.[i],m=q.precipitation_sum?.[i],c=q.weather_code?.[i];if(!/^\d{4}-\d\d-\d\d$/.test(s)||![h,l,c].every(Number.isFinite))return;const mm=Number.isFinite(m)?Math.round(m*10)/10:0;/* 零下的「雨」按雪算；算出来几乎没有雨量的，不当有雨，概率再高也不催人带伞 */
   const dry=Number.isFinite(m)&&mm<.2,H=Math.round(h),P0=Number.isFinite(p)?clamp(Math.round(p),0,100):mm>=1?60:10,w=WMO(c);o[s]=[H,Math.round(l),dry?Math.min(P0,30):P0,w=='rain'||w=='snow'?dry?'cloudy':H<=0?'snow':w:w,mm]});d[k]=o});
  if(!ORDER.some(k=>d[k][NOW0]||d[k][dd(NOW0,1)]))throw Error('d');return d}
-let wxOn=0,wxTry=0;async function getWx(){if(!LIVE||wxOn)return;if(wxAge()<3*HR)return wxShow();if(Date.now()-wxTry<3e5&&WE)return;wxOn=1;wxTry=Date.now();const A=new AbortController,tm=setTimeout(()=>A.abort(),12e3),f=i=>ORDER.map(k=>CITIES[k].ll[i]).join(',');
- try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${f(0)}&longitude=${f(1)}&timezone=${ORDER.map(k=>encodeURIComponent(CITIES[k].tz)).join(',')}&forecast_days=${WXDAYS}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code`,{signal:A.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);LW={at:Date.now(),d:wxRead(await r.json())};WE=0;try{localStorage.setItem(WXK,JSON.stringify(LW))}catch{}}catch{WE=1}finally{clearTimeout(tm);wxOn=0}wxShow()}
+/* 先读网站自己存的那份（每 6 小时取一次，国内也连得上），没有或者太旧，再直接找 Open-Meteo；它也没取到，两天内的旧的先用着。
+   LW.at 是预报取到的时间，LW.ck 是这台手机上次去看有没有新的 */
+const WXS='https://zhangnanai.com/words/vibe-coding/aichuxing-next/weather.json',wxQ=()=>{const f=i=>ORDER.map(k=>CITIES[k].ll[i]).join(',');return`https://api.open-meteo.com/v1/forecast?latitude=${f(0)}&longitude=${f(1)}&timezone=${ORDER.map(k=>encodeURIComponent(CITIES[k].tz)).join(',')}&forecast_days=${WXDAYS}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code`};
+async function wxGet(u,ms){const A=new AbortController,tm=setTimeout(()=>A.abort(),ms);try{const r=await fetch(u,{signal:A.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function wxSite(){try{const j=await wxGet(WXS,8e3),at=j?.at;if(!Number.isFinite(at)||at>Date.now()+6e5||Date.now()-at>48*HR||j.order?.join()!=ORDER.join())return null;return{at:Math.min(at,Date.now()),d:wxRead(j.data)}}catch{return null}}
+let wxOn=0,wxTry=0;async function getWx(){if(!LIVE||wxOn)return;const c=Date.now()-(LW.ck||LW.at);if(LW.at&&c>=0&&c<3*HR)return wxShow();if(Date.now()-wxTry<3e5&&WE)return;wxOn=1;wxTry=Date.now();
+ try{let n=await wxSite();if(!n||Date.now()-n.at>12*HR)try{n={at:Date.now(),d:wxRead(await wxGet(wxQ(),12e3))}}catch(e){if(!n)throw e}
+  LW=n.at>LW.at||wxAge()==1/0?{...n,ck:Date.now()}:{...LW,ck:Date.now()};WE=0;try{localStorage.setItem(WXK,JSON.stringify(LW))}catch{}}catch{WE=1}finally{wxOn=0}wxShow()}
 /* 有了新预报：先看清单要不要变，再把正在看的那一页更新一下。手指正按着、或者开着弹层，就先不动画面 */
 function wxShow(){wxSync();rWxd();if(OV.length||SW||$('.fs',P))return;if(V=='trip'&&TR)rAll();else if(V=='home'){const x=$('#cds')?.scrollLeft;rHome();if(x)$('#cds').scrollLeft=x}}
 const wxAt=()=>{const d=new Date(LW.at+288e5).toISOString();return`${+d.slice(5,7)}月${+d.slice(8,10)}日 ${d.slice(11,16)}`};

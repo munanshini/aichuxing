@@ -1,5 +1,5 @@
 """分享页的检查：行程链接、日历文件、微信里的替代办法、说话实不实在。python3 share.py [网址]"""
-import sys,datetime as d,urllib.parse as up
+import re,sys,datetime as d,urllib.parse as up
 from icalendar import Calendar
 from playwright.sync_api import sync_playwright
 U=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8000/';ok=no=0
@@ -15,7 +15,7 @@ Z=lambda s:(d.datetime.fromisoformat(s)-d.timedelta(hours=8)).replace(tzinfo=d.t
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(ua=AND):
-        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',user_agent=ua,permissions=['clipboard-read','clipboard-write'],accept_downloads=True);c.route('https://api.open-meteo.com/**',lambda r:r.abort());return c
+        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',user_agent=ua,permissions=['clipboard-read','clipboard-write'],accept_downloads=True);c.route(re.compile('api.open-meteo.com|weather.json'),lambda r:r.abort());return c
     def at(c,cst,h=''):
         g=c.new_page();g.set_default_timeout(6000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:300]));g.on('response',lambda r:g.er.append(f'{r.status} {r.url}') if r.status>=400 else None)
         g.clock.set_fixed_time(Z(cst));g.goto(U+h);g.wait_for_timeout(450);return g

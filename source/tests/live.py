@@ -27,7 +27,10 @@ with sync_playwright() as p:
             if w is None:r.abort()
             elif isinstance(w,int):r.fulfill(status=w,body='{"error":true,"reason":"Daily API request limit exceeded."}')
             else:r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=w)
-        c.route('https://api.open-meteo.com/**',h);return c
+        c.site=None;c.sh=[]
+        def st(r):
+            c.sh.append(1);r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=c.site) if c.site is not None else r.fulfill(status=404)
+        c.route('https://zhangnanai.com/**/weather.json',st);c.route('https://api.open-meteo.com/**',h);return c
     def at(c,cst,h='',u=U):
         g=c.new_page();g.set_default_timeout(6000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]))
         if cst:g.clock.set_fixed_time(Z(cst))
@@ -51,6 +54,15 @@ with sync_playwright() as p:
     for n,w in(('不是 JSON','oops'),('城市数不对',json.dumps(json.loads(fc('2026-12-26'))[:3])),('空的','[]'),('数字是坏的',fc('2026-12-26').replace('24.4','"x"')),('时间是代码',fc('2026-12-26').replace('2026-12-2','<img src=x>'))):
         c=ctx();c.wx=w;g=at(c,'2026-12-26T10:00');guest(g);new(g,'dubai','2026-12-28','2026-12-30');x=txt(g,'#inf .wxd');ck('坏返回当没取到：'+n,'估的' in x and not g.er and g.locator('#inf img[src=x]').count()==0,(x,g.er));c.close()
     c=ctx();c.wx=fc('2026-12-26',{'harbin':{'2026-12-28':(-12,-19,0,56,.1),'2026-12-29':(-9,-18,70,66,3)},'tokyo':{'2026-12-28':(8,2,90,3,0)}});g=at(c,'2026-12-26T10:00');guest(g);ck('零下不会写有雨',E(g,"wx('harbin','2026-12-28').w+wx('harbin','2026-12-29').w")=='cloudysnow');new(g,'tokyo','2026-12-28','2026-12-30');ck('没有雨量就不催带伞',not E(g,"!!raw('umbrella')"));c.close()
+    # ---- 网站自己存的那份 ----
+    ms=lambda s:int(Z(s).timestamp()*1000);wj=lambda s,**k:json.dumps({'at':ms(s),'order':ORDER,'data':json.loads(fc('2026-12-26',**k))});two=lambda g:E(g,"[LW.at,wx('dubai','2026-12-28').hi].join()")
+    c=ctx();c.wx=fc('2026-12-26',base=(30,20,5,1,0));c.site=wj('2026-12-26T06:17');g=at(c,'2026-12-26T10:00');guest(g);new(g,'dubai','2026-12-28','2026-12-30');x=txt(g,'#inf .wxd');ck('先用网站存的，不去找 Open-Meteo',not c.hits and '24° 16°' in x and '12月26日 06:17 更新' in x,(c.hits,x));g.close()
+    g=at(c,'2026-12-26T12:00');ck('3 小时内不再看',len(c.sh)==1,c.sh);g.close();c.site=wj('2026-12-26T12:17',base=(26,16,5,1,0));g=at(c,'2026-12-26T14:00');ck('有新的就换上',len(c.sh)==2 and two(g)==f"{ms('2026-12-26T12:17')},26",two(g));g.close()
+    c.site=None;c.wx=429;g=at(c,'2026-12-26T18:00');ck('两边都没取到，接着用手机里的',two(g)==f"{ms('2026-12-26T12:17')},26" and E(g,'WE')==1);g.close();c.site=wj('2026-12-26T06:17');g=at(c,'2026-12-26T22:00');ck('网站那份更旧，不会换回去',two(g)==f"{ms('2026-12-26T12:17')},26",two(g));c.close()
+    c=ctx();c.site=wj('2026-12-26T06:17');c.wx=fc('2026-12-26',base=(30,20,5,1,0));g=at(c,'2026-12-26T20:00');ck('网站那份超过 12 小时，直接找 Open-Meteo',len(c.hits)==1 and two(g).endswith(',30'),two(g));c.close()
+    c=ctx();c.site=wj('2026-12-26T06:17');c.wx=429;g=at(c,'2026-12-26T20:00');ck('Open-Meteo 也没取到，旧的先用着',two(g)==f"{ms('2026-12-26T06:17')},24",two(g));c.close()
+    for n,w in(('不是 JSON','<html>'),('没有时间',json.dumps({'order':ORDER,'data':[]})),('时间在将来',wj('2027-01-26T06:17')),('放了三天',wj('2026-12-23T06:17')),('城市顺序不对',json.dumps({'at':ms('2026-12-26T06:17'),'order':ORDER[::-1],'data':json.loads(fc('2026-12-26'))})),('空的','null')):
+        c=ctx();c.site=w;c.wx=fc('2026-12-26',base=(30,20,5,1,0));g=at(c,'2026-12-26T10:00');ck('网站那份坏了就找 Open-Meteo：'+n,two(g).endswith(',30') and not g.er,(two(g),g.er));c.close()
     # ---- 2 天气突变 ----
     c=ctx();c.wx=fc('2026-12-26');g=at(c,'2026-12-26T10:00');guest(g);tid=new(g,'dubai','2026-12-28','2026-12-31');ck('原来没有伞',not E(g,"!!raw('umbrella')"));E(g,"(stage('night'),put('shirt'),put('scarf'),null)");g.wait_for_timeout(200);n0=E(g,'[cnt().in,cnt().t].join()');g.close()
     c.wx=fc('2026-12-26',{'dubai':{'2026-12-30':(22,15,80,63,12.4)}});g=at(c,'2026-12-26T16:00');E(g,f"(openTrip('{tid}','night'),null)");g.wait_for_timeout(200);x=T(g,'#belt');ck('临时广播写明哪天、多少','临时广播' in x and '折叠伞申请登箱' in x and '30 日有雨' in x and '80%' in x and '12 毫米' in x,x);ck('装好的没动',E(g,'[cnt().in,cnt().t].join()')==n0)
@@ -159,7 +171,7 @@ with sync_playwright() as p:
     c=ctx('allow',user_agent=WXI);c.add_init_script("delete Navigator.prototype.serviceWorker");g=at(c,'2026-12-26T10:00');guest(g);E(g,"(me(),null)");ck('微信里写存不了','这里存不了' in T(g,'#ofs'));g.click('[data-act=ofl]');x=T(g,'.sheet');ck('提示换到 Safari','Safari' in x and '微信里存不了' in x,x);g.click('[data-act=mvc]');g.wait_for_timeout(100);ck('复制的是带清单的链接','#m=' in E(g,'navigator.clipboard.readText()'));ck('没报错12',not g.er,g.er);c.close()
     # ---- 新弹层在各种屏幕上放得下 ----
     for w,h in((320,568),(360,640),(390,664),(430,932)):
-        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');c.route('https://api.open-meteo.com/**',lambda r:r.abort());g=at(c,'2026-12-26T10:00');lg=E(g,"(()=>{const a=document.querySelector('.lgt').getBoundingClientRect(),b=document.querySelector('.lgc h1').getBoundingClientRect(),c=document.querySelector('.agr').getBoundingClientRect(),n=document.querySelector('.lgn').getBoundingClientRect();return[a.bottom<=b.top+1,c.bottom<=innerHeight+1,n.left>=0&&n.right<=innerWidth]})()");ck(f'{w}×{h} 登录页放得下',all(lg),lg);guest(g);new(g,'london','2027-01-04','2027-01-07');E(g,"(ORDER.forEach(k=>U.st[k]='2026-12-01'),C.note.passport='一二三四五六七八九十一二三四五六七八',null)")
+        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');c.route(re.compile('api.open-meteo.com|weather.json'),lambda r:r.abort());g=at(c,'2026-12-26T10:00');lg=E(g,"(()=>{const a=document.querySelector('.lgt').getBoundingClientRect(),b=document.querySelector('.lgc h1').getBoundingClientRect(),c=document.querySelector('.agr').getBoundingClientRect(),n=document.querySelector('.lgn').getBoundingClientRect();return[a.bottom<=b.top+1,c.bottom<=innerHeight+1,n.left>=0&&n.right<=innerWidth]})()");ck(f'{w}×{h} 登录页放得下',all(lg),lg);guest(g);new(g,'london','2027-01-04','2027-01-07');E(g,"(ORDER.forEach(k=>U.st[k]='2026-12-01'),C.note.passport='一二三四五六七八九十一二三四五六七八',null)")
         for n,s in(('我的','me()'),('贴纸','stkS()'),('离线','oflS2()'),('搬家','mvo()'),('发给 TA','shareW()'),('隐私',"A.doc({dataset:{v:'隐私政策'}})"),('清空','A.again0()'),('两地时间','zone()')):
             E(g,f"({s},null)");g.wait_for_timeout(100);r=E(g,"(()=>{const s=[...document.querySelectorAll('.sheet .sh')].at(-1),q=s.getBoundingClientRect(),o=[...s.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('svg,.two')}).length;return[s.scrollWidth<=s.clientWidth+1,q.top>=0,!o]})()");ck(f'{w}×{h} {n} 放得下',all(r),r);E(g,'popAll()')
         E(g,"(S.k='door',S.hit=1,all().forEach(i=>S.st[i.id]=1),party(),null)");g.wait_for_timeout(900);r=E(g,"(()=>{const a=document.querySelector('.pu').getBoundingClientRect();return[a.top,a.bottom<=innerHeight]})()");ck(f'{w}×{h} 起飞结尾放得下',r[0]>40 and r[1],r);ck(f'{w}×{h} 没报错',not g.er,g.er);c.close()

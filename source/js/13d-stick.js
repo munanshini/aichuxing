@@ -24,9 +24,9 @@ const got=()=>Object.keys(U.st).filter(k=>STK[k]).sort((a,b)=>U.st[a]<U.st[b]?1:
 function gain(e){const k=TR.to,demo=TR.id=='demo',had=has(U.st,k);if(!demo&&!had){U.st[k]=NOW0;save()}if(!e)return;e.innerHTML=`${stkSvg(k)}<span>${demo?`${CT().n}的贴纸，自己的行程备齐了才收得到`:had?`${CT().n}的贴纸已经在箱子上了`:`拿到${CT().n}的贴纸，贴在箱子上了`}</span>`}
 function stkS(){const L=got();ov(`<h2>我的贴纸</h2>${XB}${L.length?`<p>${L.length} 张，${L.length>5?'最近的 5 张':'都'}贴在合上的箱子上。</p><ul class="skl">${L.map(k=>`<li>${stkSvg(k)}<b>${CITIES[k].n}</b><small>${md(U.st[k])}</small></li>`).join('')}</ul>`:'<p style="margin:10px 0 16px">一趟的东西全部备齐，看完起飞，就拿到那座城市的一张，写着机场代码。</p>'}<button class="wide" data-act="close">好</button>`,'sheet',{label:'我的贴纸'})}
 /* ===== 隐私政策和用户协议 ===== */
-const DOC={隐私政策:`<div class="dcs"><p>2026 年 12 月 26 日起生效。</p>
+const DOC={隐私政策:`<div class="dcs"><p>2026 年 12 月 27 日起生效。</p>
 <h3>数据存在哪</h3><p>行程、清单、小纸条、标过的酒店、常去的城市、习惯和贴纸，只存在你这台手机的浏览器里。我们没有后台，看不到，也没有上传。</p>
-<h3>什么时候会联网</h3><p>取天气：向 Open-Meteo 发送这 15 座城市的坐标，每次都是全部 15 座，看不出你要去哪一座。它会像普通网站一样看到你的 IP 地址，处理方式见它的<a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">说明</a>。</p><p>打开网页：网页和图片放在 GitHub Pages 上，GitHub 会记录访问的 IP 地址，用来保障安全。</p><p>没有统计代码，没有广告，也不读取你的定位、通讯录和相册。</p>
+<h3>什么时候会联网</h3><p>取天气：先读 zhangnanai.com 上存好的一份，15 座城市都在里面，看不出你要去哪一座。读不到时，才直接向天气服务 Open-Meteo 要，发过去的也是全部 15 座城市的坐标；那时它会像普通网站一样看到你的 IP 地址，处理方式见它的<a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">说明</a>。</p><p>打开网页：网页、图片和天气都放在 GitHub Pages 上，GitHub 会记录访问的 IP 地址，用来保障安全。</p><p>没有统计代码，没有广告，也不读取你的定位、通讯录和相册。</p>
 <h3>发出去的链接</h3><p>「发给 TA」的链接里写着这趟的行程、清单和小纸条；「搬到另一台手机」的链接里还有标过的酒店。内容就在链接本身，不经过我们。谁拿到链接，谁就能打开看，别发到公开的地方。</p>
 <h3>写进日历的提醒</h3><p>点了才写，写进去以后由手机日历保管。</p>
 <h3>登录</h3><p>现在只是体验流程。不会连微信、不会发短信，填的手机号也不会记下来。以后真的接上，会先改这份说明，再请你重新同意。</p>

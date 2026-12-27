@@ -938,7 +938,7 @@ function calW(){const ks=rems();if(!ks.length)return toast('这趟的提醒都�
  ov(`<h2>写进手机日历</h2>${XB}<p>${INWX?'微信里写不进日历。点右上角的 ···，选「在浏览器打开」，这趟行程会跟着过去，到那边点一下就写好。':'写进去以后，关掉网页也会准时响。'}${calOld()?'之前写过的那几条时间是旧的，写完记得去日历里删掉。':''}</p><ul class="memo b">${ks.map(k=>`<li><span class="num">${sl(STG[k].ds)} ${T(k)}</span><b>${STG[k].n}${k=='back'&&OFF?'（当地时间）':''}</b></li>`).join('')}</ul><button class="wide" data-act="${INWX?'cpb':'calgo'}">${INWX?'复制链接，去浏览器粘贴':'写进日历'}</button>`,'sheet',{label:'写进手机日历',end:()=>INWX&&noTag()})}
 const calGo=()=>{TR.cs=(TR.cs||0)+1;const a=document.createElement('a'),s=ics(rems());TR.cal=calNow();save();a.href=IOS?'data:text/calendar;charset=utf-8,'+encodeURIComponent(s):URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download=`去${CT().n}的提醒.ics`;document.body.append(a);a.click();a.remove();snd.ok();pop();rBoard();toast('点开刚存下的日历文件，加进去就好了',3600)};
 if(WEB){$('.pn.sd p').textContent='TA 在微信里点开，这趟、你改过的清单和小纸条就都有了。';$('.pn.sd .pp').remove();$('.pn.sd').classList.add('one');$('#calb').insertAdjacentHTML('beforebegin','<p class="clh" id="clh">网页关掉就叫不了你，写进手机日历才会响。</p>');addEventListener('hashchange',fromLink)}
-/* ===== 实时天气：打开时取一次 15 座城市的预报，存在手机里，3 小时内不重复取。取不到就用往年同期 ===== */
+/* ===== 实时天气：打开时取一次 15 座城市的预报，存在手机里，3 小时内不重复看。取不到就用往年同期 ===== */
 const LIVE=WEB&&!SIM&&self===top,WXK='aichuxing-wx',WXDAYS=10,HR=36e5;
 const WMO=n=>n<=1?'clear':n==2?'partly':n<=48?'cloudy':n>=71&&n<=77||n==85||n==86?'snow':'rain';
 /* 每一天是 [高, 低, 降水%, 天气, 毫米]。WE 是上一次有没有取成 */
@@ -951,8 +951,14 @@ function wxRead(j){const L=Array.isArray(j)?j:[j],d={};if(L.length!=ORDER.length
   q?.time?.forEach((s,i)=>{const h=q.temperature_2m_max?.[i],l=q.temperature_2m_min?.[i],p=q.precipitation_probability_max?.[i],m=q.precipitation_sum?.[i],c=q.weather_code?.[i];if(!/^\d{4}-\d\d-\d\d$/.test(s)||![h,l,c].every(Number.isFinite))return;const mm=Number.isFinite(m)?Math.round(m*10)/10:0;/* 零下的「雨」按雪算；算出来几乎没有雨量的，不当有雨，概率再高也不催人带伞 */
   const dry=Number.isFinite(m)&&mm<.2,H=Math.round(h),P0=Number.isFinite(p)?clamp(Math.round(p),0,100):mm>=1?60:10,w=WMO(c);o[s]=[H,Math.round(l),dry?Math.min(P0,30):P0,w=='rain'||w=='snow'?dry?'cloudy':H<=0?'snow':w:w,mm]});d[k]=o});
  if(!ORDER.some(k=>d[k][NOW0]||d[k][dd(NOW0,1)]))throw Error('d');return d}
-let wxOn=0,wxTry=0;async function getWx(){if(!LIVE||wxOn)return;if(wxAge()<3*HR)return wxShow();if(Date.now()-wxTry<3e5&&WE)return;wxOn=1;wxTry=Date.now();const A=new AbortController,tm=setTimeout(()=>A.abort(),12e3),f=i=>ORDER.map(k=>CITIES[k].ll[i]).join(',');
- try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${f(0)}&longitude=${f(1)}&timezone=${ORDER.map(k=>encodeURIComponent(CITIES[k].tz)).join(',')}&forecast_days=${WXDAYS}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code`,{signal:A.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error(r.status);LW={at:Date.now(),d:wxRead(await r.json())};WE=0;try{localStorage.setItem(WXK,JSON.stringify(LW))}catch{}}catch{WE=1}finally{clearTimeout(tm);wxOn=0}wxShow()}
+/* 先读网站自己存的那份（每 6 小时取一次，国内也连得上），没有或者太旧，再直接找 Open-Meteo；它也没取到，两天内的旧的先用着。
+   LW.at 是预报取到的时间，LW.ck 是这台手机上次去看有没有新的 */
+const WXS='https://zhangnanai.com/words/vibe-coding/aichuxing-next/weather.json',wxQ=()=>{const f=i=>ORDER.map(k=>CITIES[k].ll[i]).join(',');return`https://api.open-meteo.com/v1/forecast?latitude=${f(0)}&longitude=${f(1)}&timezone=${ORDER.map(k=>encodeURIComponent(CITIES[k].tz)).join(',')}&forecast_days=${WXDAYS}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,weather_code`};
+async function wxGet(u,ms){const A=new AbortController,tm=setTimeout(()=>A.abort(),ms);try{const r=await fetch(u,{signal:A.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function wxSite(){try{const j=await wxGet(WXS,8e3),at=j?.at;if(!Number.isFinite(at)||at>Date.now()+6e5||Date.now()-at>48*HR||j.order?.join()!=ORDER.join())return null;return{at:Math.min(at,Date.now()),d:wxRead(j.data)}}catch{return null}}
+let wxOn=0,wxTry=0;async function getWx(){if(!LIVE||wxOn)return;const c=Date.now()-(LW.ck||LW.at);if(LW.at&&c>=0&&c<3*HR)return wxShow();if(Date.now()-wxTry<3e5&&WE)return;wxOn=1;wxTry=Date.now();
+ try{let n=await wxSite();if(!n||Date.now()-n.at>12*HR)try{n={at:Date.now(),d:wxRead(await wxGet(wxQ(),12e3))}}catch(e){if(!n)throw e}
+  LW=n.at>LW.at||wxAge()==1/0?{...n,ck:Date.now()}:{...LW,ck:Date.now()};WE=0;try{localStorage.setItem(WXK,JSON.stringify(LW))}catch{}}catch{WE=1}finally{wxOn=0}wxShow()}
 /* 有了新预报：先看清单要不要变，再把正在看的那一页更新一下。手指正按着、或者开着弹层，就先不动画面 */
 function wxShow(){wxSync();rWxd();if(OV.length||SW||$('.fs',P))return;if(V=='trip'&&TR)rAll();else if(V=='home'){const x=$('#cds')?.scrollLeft;rHome();if(x)$('#cds').scrollLeft=x}}
 const wxAt=()=>{const d=new Date(LW.at+288e5).toISOString();return`${+d.slice(5,7)}月${+d.slice(8,10)}日 ${d.slice(11,16)}`};
@@ -1082,9 +1088,9 @@ const got=()=>Object.keys(U.st).filter(k=>STK[k]).sort((a,b)=>U.st[a]<U.st[b]?1:
 function gain(e){const k=TR.to,demo=TR.id=='demo',had=has(U.st,k);if(!demo&&!had){U.st[k]=NOW0;save()}if(!e)return;e.innerHTML=`${stkSvg(k)}<span>${demo?`${CT().n}的贴纸，自己的行程备齐了才收得到`:had?`${CT().n}的贴纸已经在箱子上了`:`拿到${CT().n}的贴纸，贴在箱子上了`}</span>`}
 function stkS(){const L=got();ov(`<h2>我的贴纸</h2>${XB}${L.length?`<p>${L.length} 张，${L.length>5?'最近的 5 张':'都'}贴在合上的箱子上。</p><ul class="skl">${L.map(k=>`<li>${stkSvg(k)}<b>${CITIES[k].n}</b><small>${md(U.st[k])}</small></li>`).join('')}</ul>`:'<p style="margin:10px 0 16px">一趟的东西全部备齐，看完起飞，就拿到那座城市的一张，写着机场代码。</p>'}<button class="wide" data-act="close">好</button>`,'sheet',{label:'我的贴纸'})}
 /* ===== 隐私政策和用户协议 ===== */
-const DOC={隐私政策:`<div class="dcs"><p>2026 年 12 月 26 日起生效。</p>
+const DOC={隐私政策:`<div class="dcs"><p>2026 年 12 月 27 日起生效。</p>
 <h3>数据存在哪</h3><p>行程、清单、小纸条、标过的酒店、常去的城市、习惯和贴纸，只存在你这台手机的浏览器里。我们没有后台，看不到，也没有上传。</p>
-<h3>什么时候会联网</h3><p>取天气：向 Open-Meteo 发送这 15 座城市的坐标，每次都是全部 15 座，看不出你要去哪一座。它会像普通网站一样看到你的 IP 地址，处理方式见它的<a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">说明</a>。</p><p>打开网页：网页和图片放在 GitHub Pages 上，GitHub 会记录访问的 IP 地址，用来保障安全。</p><p>没有统计代码，没有广告，也不读取你的定位、通讯录和相册。</p>
+<h3>什么时候会联网</h3><p>取天气：先读 zhangnanai.com 上存好的一份，15 座城市都在里面，看不出你要去哪一座。读不到时，才直接向天气服务 Open-Meteo 要，发过去的也是全部 15 座城市的坐标；那时它会像普通网站一样看到你的 IP 地址，处理方式见它的<a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">说明</a>。</p><p>打开网页：网页、图片和天气都放在 GitHub Pages 上，GitHub 会记录访问的 IP 地址，用来保障安全。</p><p>没有统计代码，没有广告，也不读取你的定位、通讯录和相册。</p>
 <h3>发出去的链接</h3><p>「发给 TA」的链接里写着这趟的行程、清单和小纸条；「搬到另一台手机」的链接里还有标过的酒店。内容就在链接本身，不经过我们。谁拿到链接，谁就能打开看，别发到公开的地方。</p>
 <h3>写进日历的提醒</h3><p>点了才写，写进去以后由手机日历保管。</p>
 <h3>登录</h3><p>现在只是体验流程。不会连微信、不会发短信，填的手机号也不会记下来。以后真的接上，会先改这份说明，再请你重新同意。</p>
