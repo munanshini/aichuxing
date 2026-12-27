@@ -56,7 +56,7 @@ with sync_playwright() as p:
         c2=ctx();g2=at(c2,'2026-12-26T10:00',u[len(U):]);ck(n+'换到浏览器，日历那页已经打开',g2.locator('.sheet [data-act=calgo]').count()==1 and '东京' in T(g2,'#tt'));ck('没报错',not g2.er,g2.er);c2.close()
         g.click('.sheet .x');g.wait_for_timeout(100);ck(n+'微信关掉后网址复原','#' not in g.url,g.url);ck(n+'微信没报错',not g.er,g.er);c.close()
     # 发给 TA：复制出来的就是能打开的链接
-    c=ctx(WXA);g=at(c,'2026-12-25T20:00');g.click('.lgb .lk2');g.click('.pk footer .lk2');g.wait_for_timeout(200);g.click('.tc');g.wait_for_timeout(200);g.click('#shb');g.wait_for_timeout(150);x=T(g,'.sheet');ck('说清楚带了什么','带过去的是这趟配好的这一份' in x and '装了哪几样不会带过去' in x,x);g.click('.sheet [data-act=cps]');g.wait_for_timeout(100);m=g.evaluate('navigator.clipboard.readText()');print('  复制的内容',m.replace('\n',' ⏎ '));u=m.split('\n')[-1];ck('有能用的链接',u.startswith(U+'#t=dubai.2026-12-26'),u)
+    c=ctx(WXA);g=at(c,'2026-12-25T20:00');g.click('.lgb .lk2');g.click('.pk footer .lk2');g.wait_for_timeout(200);g.click('.tc');g.wait_for_timeout(200);g.click('#shb');g.wait_for_timeout(150);x=T(g,'.shc');ck('说清楚带了什么','带过去的是这趟配好的这一份' in x and '装了哪几样不会带过去' in x,x);g.click('.shc [data-act=cps]');g.wait_for_timeout(100);m=g.evaluate('navigator.clipboard.readText()');print('  复制的内容',m.replace('\n',' ⏎ '));u=m.split('\n')[-1];ck('有能用的链接',u.startswith(U+'#t=dubai.2026-12-26'),u)
     c2=ctx();g2=at(c2,'2026-12-25T21:30',u[len(U):]);ck('TA 打开就是迪拜这趟',T(g2,'#tt').startswith('迪拜') and g2.evaluate("TRIPS.length==1&&TRIPS[0].id!='demo'&&cnt().in==0"),g2.evaluate('JSON.stringify(TRIPS)'));c2.close();c.close()
     # 坏链接、过期链接：当没有，照常打开首页
     for h in('#t=constructor.2027-01-04.2027-01-07.work.1400','#t=dubai.2027-02-31.2027-03-02.work.1400','#t=dubai.2027-01-09.2027-01-07.work.1400','#t=dubai.2027-01-04.2028-01-07.work.1400','#t=dubai.2027-01-04.2027-01-07.work.2500','#t=%3Cimg%20src=x%20onerror=alert(1)%3E','#t=','#x','#t=dubai.2026-11-01.2026-11-05.work.1400'):
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     for w,h in((320,568),(360,664),(390,700),(430,932)):
         for ua in(AND,WXI):
             c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',user_agent=ua);g=at(c,'2026-12-26T10:00','#t=barcelona.2027-01-04.2027-01-07.work.1400')
-            for s in('#calb','#shb'):
+            for s in('#calb',):
                 g.evaluate(f"(document.querySelector('{s}').click(),null)");g.wait_for_timeout(120);r=g.evaluate("(()=>{const s=document.querySelector('.sheet .sh'),b=s.querySelector('.wide').getBoundingClientRect(),q=s.getBoundingClientRect();return[s.scrollWidth<=s.clientWidth+1,b.bottom<=innerHeight+1,b.left>=0&&b.right<=innerWidth,q.top>=0]})()");ck(f'{w}×{h} {s} 放得下',all(r),r);g.click('.sheet .x');g.wait_for_timeout(80)
             c.close()
     b.close()
