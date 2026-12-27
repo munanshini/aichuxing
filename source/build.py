@@ -8,8 +8,8 @@ B = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://munanshini.github.io/aichuxing/'          # 这份网页自己的网址
 WEB = 'https://zhangnanai.com/words/vibe-coding/aichuxing-next/'   # 个人网站上那份的网址，不让搜索引擎收录
 LAB = 'https://zhangnanai.com/words/vibe-coding/'         # 「返回实验室」去哪；留空就不显示
-TITLE = '爱出行 1.6'
-DESC = '出门前，该带的都带上。装一样亮一扇窗，两地时间、到点提醒、15 座城市的行李清单。'
+TITLE = '爱出行 1.7'
+DESC = '出门前，该带的都带上。装一样亮一扇窗，带了什么、还差什么能念给你听，两地时间、到点提醒、15 座城市的行李清单。'
 ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M48 0V34A14 14 0 0 1 20 34V28L19.5 27.5L47 0Z' fill='%2303C8FF'/%3E%3Cpath d='M48 0H14A14 14 0 0 0 14 28H20Z' fill='%230065F5'/%3E%3C/svg%3E\">"
 
 read = lambda f: open(os.path.join(B, f), encoding='utf8').read()
@@ -34,7 +34,7 @@ def page(site):
 
 R = os.path.dirname(B)
 # 没网也能用：每个文件记一个指纹，写进 sw.js。c、m、p 是各城市的照片和地图，常去才存；其余的第一次打开就存
-DIRS = ('c', 'm', 'p', 's', 't'); EXT = ('.webp', '.woff2')
+DIRS = ('c', 'm', 'p', 's', 't'); EXT = ('.webp', '.woff2', '.mp3')
 names = sorted([f for f in os.listdir(R) if f.endswith(EXT)] + [d + '/' + f for d in DIRS if os.path.isdir(os.path.join(R, d)) for f in os.listdir(os.path.join(R, d)) if f.endswith(EXT)])
 FILES = {f: hashlib.sha256(open(os.path.join(R, f), 'rb').read()).hexdigest()[:10] for f in names}
 # 网站定时取天气用的城市和坐标，从 00-data.js 里抄出来，只有这一个来源
@@ -44,7 +44,7 @@ order = re.findall(r"'(\w+)'", re.search(r"ORDER\s*=\s*\[([^\]]+)\]", js).group(
 assert len(CT) == 15 and sorted(order) == sorted(c[0] for c in CT), '城市没认全'
 P = {c[0]: c for c in CT}
 WXC = {'order': order, 'lat': [P[k][2] for k in order], 'lon': [P[k][3] for k in order], 'tz': [P[k][1] for k in order]}
-SHELL = [f for f in names if f[:2] not in ('c/', 'm/', 'p/')] + ['c/shenzhen.webp']
+SHELL = [f for f in names if f[:2] not in ('c/', 'm/', 'p/') and not f.endswith('.mp3')] + ['c/shenzhen.webp']   # 播报的声音跟着城市照片一起存，不拦着网页先能用
 open(os.path.join(R, 'sw.js'), 'w', encoding='utf8').write(read('sw.js').replace('__FILES__', json.dumps(FILES, separators=(',', ':'))).replace('__SHELL__', json.dumps(SHELL, separators=(',', ':'))))
 print('sw.js', len(FILES), '个文件，先存', len(SHELL), '个')
 save = lambda d, s: open(os.path.join(d, 'index.html'), 'w', encoding='utf8').write(s)
@@ -56,6 +56,6 @@ if '--website' in sys.argv:
     for f in sorted(os.listdir(R)):
         p = os.path.join(R, f)
         if os.path.isdir(p) and f in ('c', 'm', 'p', 's', 't'): shutil.copytree(p, W + '/' + f)
-        elif f.endswith(('.webp', '.woff2', '.jpg', '.js', '.webmanifest')): shutil.copy(p, W)
+        elif f.endswith(('.webp', '.woff2', '.jpg', '.js', '.mp3', '.webmanifest')): shutil.copy(p, W)
     json.dump(WXC, open(W + '/weather-cities.json', 'w'), separators=(',', ':'))
     save(W, page(WEB)); print('个人网站', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')

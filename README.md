@@ -12,6 +12,7 @@
 - **装箱**：东西一样一样送过来，装好一样，飞机亮一扇窗。必带的和推荐的分开，清单能加、能删、能改。
 - **两地时间**：最上面一直写着两边几点、差几小时，按出行那天的夏令时算。
 - **到点提醒**：先算几点得出门，再往前推。四条提醒能写进手机日历，关掉网页也会响。
+- **语音播报**：每个环节点「播报」，依次说已经有什么、还差什么、还有什么要留意，念到哪样，画面上哪样就亮。能打开自动播报，断网也能响。
 - **出门安检和返程四看**：必带的少一样就拦下来；退房前只看四个地方。
 - **顺便逛逛**：每座城市 3 到 4 处，配实景照片和地图，还能把当地文字放大给司机看。
 - **实时天气**：离出发 10 天内用 Open-Meteo 的预报，远的按往年同期估，页面上分得清。
@@ -36,7 +37,7 @@
 | `source/build.py` | 把源码拼成 `index.html`；网址和标题也在这里改 |
 | `source/sw.js` | 没网也能用靠它。`build.py` 填好文件清单，生成最外层的 `sw.js` |
 | `source/tests` | 自动检查 |
-| `source/tools`、`source/art` | 画物品、裁照片、做地图、补字体的小工具，加城市和物品时用 |
+| `source/tools`、`source/art` | 画物品、裁照片、做地图、补字体、录播报的小工具，加城市和物品时用 |
 | `source/照片出处.md` | 每张照片的 Unsplash 编号 |
 | `交接说明.md` | 接着做之前先看这个：还差哪几处、怎么改、怎么上线 |
 
@@ -66,6 +67,7 @@ python3 source/tests/share.py     # 行程链接和日历提醒
 python3 source/tests/network.py   # 网不好时照片会不会自己补上
 python3 source/tests/cards.py     # 分享卡片和二维码
 python3 source/tests/live.py      # 天气、断网、链接带清单、搬手机、习惯、贴纸
+python3 source/tests/voice.py     # 语音播报：说得对不对、有没有漏录的、能不能停
 ```
 
 这些检查都是在电脑上模拟手机做的，还没在真手机和真微信里测过。
@@ -78,6 +80,7 @@ python3 source/tests/live.py      # 天气、断网、链接带清单、搬手�
 
 | 版本 | 日期 | 改动 |
 |---|---|---|
+| 1.7 | 2026-12-27 | 新增语音播报：四个环节都能听已经有什么、还差什么、还有什么要留意；提醒的试听换成同一个声音 |
 | 1.6.2 | 2026-12-27 | 所有分享都做成卡片：发给 TA、请 TA 帮忙、都装好了、出门了、到了、准备回家 |
 | 1.6.1 | 2026-12-27 | 天气改成先读网站自己存的那份，每 6 小时更新一次；个人网站的实验室列表换成 1.6 |
 | 1.6 | 2026-12-26 | 去掉「演示版」：实时天气、天气突变、没网可用、链接带清单、记住习惯、目的地贴纸都做成真的；新增搬到另一台手机、隐私政策和用户协议 |
@@ -86,6 +89,6 @@ python3 source/tests/live.py      # 天气、断网、链接带清单、搬手�
 
 ## 来源
 
-天气来自 [Open-Meteo](https://open-meteo.com/)（CC BY 4.0，免费版只许非商业用途），照片来自 [Unsplash](https://unsplash.com/license)，地图用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者的数据重画，字体是 Noto Sans SC 和 Barlow（SIL OFL 1.1）。
+天气来自 [Open-Meteo](https://open-meteo.com/)（CC BY 4.0，免费版只许非商业用途），照片来自 [Unsplash](https://unsplash.com/license)，地图用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者的数据重画，字体是 Noto Sans SC 和 Barlow（SIL OFL 1.1）。播报的声音是合成的，模型是 matcha-icefall-zh-en（作者 dengcunqin）和 vocos，都是 Apache-2.0。
 
 入境和礼仪信息核对于 2026 年 12 月，只供行前参考，出发前以官方为准。行程和清单只存在用户自己的浏览器里。

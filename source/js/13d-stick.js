@@ -28,15 +28,16 @@ const DOC={隐私政策:`<div class="dcs"><p>2026 年 12 月 27 日起生效。<
 <h3>数据存在哪</h3><p>行程、清单、小纸条、标过的酒店、常去的城市、习惯和贴纸，只存在你这台手机的浏览器里。我们没有后台，看不到，也没有上传。</p>
 <h3>什么时候会联网</h3><p>取天气：先读 zhangnanai.com 上存好的一份，15 座城市都在里面，看不出你要去哪一座。读不到时，才直接向天气服务 Open-Meteo 要，发过去的也是全部 15 座城市的坐标；那时它会像普通网站一样看到你的 IP 地址，处理方式见它的<a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">说明</a>。</p><p>打开网页：网页、图片和天气都放在 GitHub Pages 上，GitHub 会记录访问的 IP 地址，用来保障安全。</p><p>没有统计代码，没有广告，也不读取你的定位、通讯录和相册。</p>
 <h3>发出去的链接</h3><p>「发给 TA」的链接里写着这趟的行程、清单和小纸条；「搬到另一台手机」的链接里还有标过的酒店。内容就在链接本身，不经过我们。发给 TA 的卡片是在你手机上画的，图里的二维码就是这条链接，识别以后能看到清单和小纸条；报平安的卡片，码里只有行程。谁拿到链接，谁就能打开看，别发到公开的地方。</p>
+<h3>语音播报</h3><p>声音是提前录好的短句，跟网页一起下载，在你手机上拼成一段话。清单里有什么、播了什么，都不会传出去。你自己打的名字没有录音，由手机自带的语音念，只用装在手机里的那种，不发到网上。不用麦克风，也不录音。</p>
 <h3>写进日历的提醒</h3><p>点了才写，写进去以后由手机日历保管。</p>
 <h3>登录</h3><p>现在只是体验流程。不会连微信、不会发短信，填的手机号也不会记下来。以后真的接上，会先改这份说明，再请你重新同意。</p>
 <h3>怎么删掉</h3><p>在「我的」里点「从头看一遍」，行程、清单和贴纸就都清空了。存下来的照片和地图，在浏览器设置里清除这个网站的数据就会删掉。</p>
 <h3>有问题找谁</h3><p>爱出行是 Jeff Zhang 做的个人项目，联系方式在 <a href="https://zhangnanai.com/contact/" target="_blank" rel="noopener">zhangnanai.com</a>。</p></div>`,
-用户协议:`<div class="dcs"><p>2026 年 12 月 26 日起生效。</p>
+用户协议:`<div class="dcs"><p>2026 年 12 月 27 日起生效。</p>
 <h3>这是什么</h3><p>爱出行是一个免费的行前准备小工具，个人项目，不卖东西，也不替你订票订房。</p>
 <h3>哪些只供参考</h3><p>天气是预报，或者按往年同期估的。出门时间是按常见情况算的，堵车、转机要自己留余量。入境、礼仪和地点信息核对于 2026 年 12 月，出发前以使领馆、航空公司和景点官方为准。</p>
-<h3>提醒</h3><p>网页关掉就叫不了你，写进手机日历才会响。重要的航班，请另外再定一个闹钟。</p>
+<h3>提醒和播报</h3><p>网页关掉就叫不了你，写进手机日历才会响。重要的航班，请另外再定一个闹钟。播报照着清单念，清单里没写的，它不会知道。</p>
 <h3>数据自己保管</h3><p>东西只存在这台手机上。清除浏览器数据、换手机或者长时间不打开，都可能丢。换手机前先用「搬到另一台手机」。</p>
 <h3>请不要</h3><p>不要用小纸条和链接发送违法或骚扰别人的内容。</p>
-<h3>内容来源</h3><p>天气：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0），数值取了整。照片：<a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>。地图：用 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据重画。字体：思源黑体和 Barlow（SIL OFL 1.1）。</p>
+<h3>内容来源</h3><p>天气：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（CC BY 4.0），数值取了整。照片：<a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>。地图：用 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 贡献者的数据重画。字体：思源黑体和 Barlow（SIL OFL 1.1）。播报的声音是电脑合成的，不是真人，模型是 matcha-icefall-zh-en 和 vocos（Apache-2.0）。</p>
 <h3>会改吗</h3><p>功能变了，这里会跟着改，并换掉最上面的日期。</p></div>`};
