@@ -4,14 +4,14 @@ const pad=n=>String(n).padStart(2,'0'),hm=h=>{const m=Math.round(h*60);return pa
 /* 目的地比深圳快几小时，按那一天的夏令时算 */
 const OFM={},off=(k,s)=>OFM[k+s]??=(()=>{const d=new Date(s+'T12:00:00Z'),f={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:CITIES[k].tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(d))f[p.type]=+p.value;return(Date.UTC(f.year,f.month-1,f.day,f.hour,f.minute)-d)/36e5-8})();
 /* 有预报用预报，没有就用往年同期。old 为真时只看往年同期。预报怎么取，在 13a-live.js */
-const wx=(k,s,old)=>{const i=dn(SNAP.from,s),a=old?0:SIM?i>=0&&SNAP.d[k]?.[i]:liveOf(k,s);if(a)return{hi:a[0],lo:a[1],pop:a[2],w:a[3],mm:a[4]||0,live:1};const c=CITIES[k].clim,m=+s.slice(5,7)-1,p=Math.round(c[2][m]/30*100);return{hi:c[0][m],lo:c[1][m],pop:p,w:p<20?'clear':p<38?'partly':p<52?'cloudy':c[0][m]<2?'snow':'rain'}};
+const wx=(k,s,old)=>{const i=dn(SNAP.from,s),a=old?0:SIM?i>=0&&SNAP.d[k]?.[i]:liveOf(k,s);if(a)return{hi:a[0],lo:a[1],pop:a[2],w:a[3],mm:a[4]||0,live:1,wd:a[5],g:a[6]};const c=CITIES[k].clim,m=+s.slice(5,7)-1,p=Math.round(c[2][m]/30*100);return{hi:c[0][m],lo:c[1][m],pop:p,w:p<20?'clear':p<38?'partly':p<52?'cloudy':c[0][m]<2?'snow':'rain'}};
 const span=t=>[...Array(Math.min(dn(t.a,t.b)+1,14))].map((_,i)=>dd(t.a,i));
 const clim=(k,S,old)=>{const W=S.map(s=>wx(k,s,old));return{hi:Math.max(...W.map(w=>w.hi)),lo:Math.min(...W.map(w=>w.lo)),pop:Math.max(...W.map(w=>w.pop)),live:W.every(w=>w.live),n:W.filter(w=>w.live).length}};
 /* 清单按哪份天气配的：建好那一刻记在行程上（t.w：最高、最低、降水、有几天是预报），之后预报再变也不会悄悄换掉清单 */
 const qOf=t=>t.w?{hi:t.w[0],lo:t.w[1],pop:t.w[2]}:clim(t.to,span(t),!SIM&&t.id=='demo'),pin=(t,old)=>{const q=clim(t.to,span(t),old);t.w=[q.hi,q.lo,q.pop,q.n];return t};
 /* 冷热分四档，决定箱子里摆哪几样 */
 const zoneOf=q=>q.lo<=-5?'ice':q.hi>=25?'hot':q.lo<=10?'cold':'mild';
-const deg=n=>n<0?`零下 ${-n}°`:`${n}°`,low=n=>n<0?`最低零下 ${-n}°`:`最低 ${n}°`,goW=t=>CITIES[t.to].dom=='hk'?'出发':'起飞';
+const deg=n=>n<0?`零下 ${-n}°`:`${n}°`,low=n=>n<0?`最低零下 ${-n}°`:`最低 ${n}°`,goW=t=>t.near?'出门':CITIES[t.to].dom=='hk'?'出发':'起飞';
 /* ===== 所有物品：n 名字，s 箱内短名，q 数量，w 为什么带，bag 放哪，t 什么时候装，must 必带 ===== */
 const CAT={
  adapter:{n:'转换插头',u:'个',bag:'case',t:'night',must:1},
@@ -26,7 +26,7 @@ const CAT={
  idcard:{n:'身份证',u:'张',bag:'body',t:'door',must:1},phone:{n:'手机',u:'部',w:'出门最后一眼',bag:'body',t:'door',must:1},keys:{n:'钥匙',u:'串',w:'回来还要开门',bag:'body',t:'door',must:1},wallet:{n:'钱包',u:'个',w:'银行卡和一点现金',bag:'body',t:'door',must:1}};
 const PLUG={dubai:'当地是英标三孔',barcelona:'当地是两圆孔',singapore:'当地是英标三孔',tokyo:'两脚的能直接插，电脑三脚的要转换',bangkok:'两脚的多数能插，电脑三脚的要转换',seoul:'当地是两圆孔',london:'当地是英标三孔',paris:'当地是两圆孔',newyork:'两脚的能直接插，电脑三脚的要转换',hongkong:'当地是英标三孔'},SOFT=['tokyo','bangkok','newyork'];
 /* 按目的地、日期、天气和出差还是旅行，配一份清单 */
-function kit(t,q=qOf(t)){const c=CITIES[t.to],n=dn(t.a,t.b)+1,z=zoneOf(q),job=t.k=='work',cn=c.dom=='cn',top=clamp(n-1,1,5),o={},put=(id,x={})=>o[id]={q:1,...CAT[id],...x},wet=q.pop>=50;
+function kit(t,q=qOf(t)){if(t.near)return nkit(t);const c=CITIES[t.to],n=dn(t.a,t.b)+1,z=zoneOf(q),job=t.k=='work',cn=c.dom=='cn',top=clamp(n-1,1,5),o={},put=(id,x={})=>o[id]={q:1,...CAT[id],...x},wet=q.pop>=50;
  if(!cn)put('adapter',{w:PLUG[t.to],must:SOFT.includes(t.to)?0:1});
  if(z=='mild'){put('shirt',{q:top,w:job?'开会每天换一件':'每天换一件'});put('knit',{w:`白天 ${q.hi}°，单穿正好`});put('cardigan',{w:`最低 ${q.lo}°，早晚和空调房里要穿`});if(job)put('blazer');put('skirt',{w:c.cover?'盖过膝盖，进宗教场所不用再换':'过膝，见客户也得体'});put('trousers')}
  if(z=='cold'){put('coat',{w:`${low(q.lo)}，路上就穿着走`});put('knit',{n:'毛衣',q:2,w:'穿在大衣里面，进屋好脱'});if(q.lo<=2)put('thermal',{w:`${low(q.lo)}，贴身穿一层`});if(job){put('shirt',{q:top,w:'开会每天换一件'});put('blazer')}put('trousers',{q:n>4?2:1,n:job?'西裤':'长裤',w:'和毛衣都能搭'})}
@@ -41,11 +41,11 @@ function kit(t,q=qOf(t)){const c=CITIES[t.to],n=dn(t.a,t.b)+1,z=zoneOf(q),job=t.
  put('idcard',{w:cn?'登机、住店都要用':'国内坐车、住店要用'});put('phone');put('keys');put('wallet');return o}
 /* 提前要办的事：编号、标题、说明、广播里怎么念 */
 const TD={barcelona:[['visa','申根签证看一遍','有效期和可停留天数','签证'],['tix','圣家堂、奎尔公园订好票','官网按时段入场，现场常没票','景点门票']],singapore:[['card','填电子入境卡 SGAC','抵达前 3 天内，官网免费','入境卡']],tokyo:[['visa','日本签证在有效期内','翻到签证页看一眼','签证'],['card','填 Visit Japan Web','生成二维码，入境更快','入境信息']],bangkok:[['card','填数字入境卡 TDAC','抵达前 72 小时内，官网免费','入境卡']],seoul:[['visa','韩国签证在有效期内','翻到签证页看一眼','签证'],['card','填电子入境卡','抵达前 3 天内，免费','入境卡']],london:[['visa','英国签证，打开 eVisa 看看','登录 UKVI 账户，能打开才行','电子签证']],paris:[['visa','申根签证看一遍','有效期和可停留天数','签证']],newyork:[['visa','签证和 EVUS 登记都有效','十年签要登记有效才能登机','签证登记'],['paper','打印回程票和邀请函','边检可能会问','打印回程票']],hongkong:[['visa','看签注还剩几次','商务和旅游是不同签注','港澳签注']],beijing:[['tix','故宫、国博提前预约','热门日期很快约满','故宫预约']],shanghai:[['port','看清是虹桥还是浦东','两个机场相距约 1 小时','核对机场']],chengdu:[['port','看清是双流还是天府','两个机场相距约 1 小时','核对机场'],['tix','约熊猫基地早场','上午 9 点前最活跃','熊猫基地预约']],harbin:[['tix','冰雪大世界买好票','走官方渠道，看开放日期','冰雪大世界门票']],sanya:[['free','去免税店带身份证','还要离岛机票信息','免税店证件']]};
-function todoOf(t){const c=CITIES[t.to],job=t.k=='work',talk=['talk','会议资料存一份离线','飞机上没有网','会议资料'],L=c.dom=='cn'?[...TD[t.to]||[],['hotel','酒店订单截图','没信号也能看','订单截图'],...(job?[talk]:[]),['ride','约好去机场的车','早高峰提前约','去机场的车']]:c.dom?[...TD[t.to],['net','开通港澳漫游','过关就能用','港澳漫游'],['hotel','酒店订单截图','没信号也能看','订单截图'],...(job?[talk]:[])]:[...TD[t.to]||[],['pass','护照有效期超过 6 个月','翻到照片那页看一眼','护照有效期'],['ins','买含医疗的旅行保险','当地看病贵','旅行保险'],['net','开通境外流量','落地就能用','境外流量'],...(t.to=='dubai'?[['rx','处方药备英文处方','安眠、止痛类管得严','英文处方']]:[]),...(job?[talk]:[]),['hotel','酒店订单和返程机票截图','入境可能会查','订单截图']];return L.slice(0,7)}
+function todoOf(t){if(t.near)return ntodo(t);const c=CITIES[t.to],job=t.k=='work',talk=['talk','会议资料存一份离线','飞机上没有网','会议资料'],L=c.dom=='cn'?[...TD[t.to]||[],['hotel','酒店订单截图','没信号也能看','订单截图'],...(job?[talk]:[]),['ride','约好去机场的车','早高峰提前约','去机场的车']]:c.dom?[...TD[t.to],['net','开通港澳漫游','过关就能用','港澳漫游'],['hotel','酒店订单截图','没信号也能看','订单截图'],...(job?[talk]:[])]:[...TD[t.to]||[],['pass','护照有效期超过 6 个月','翻到照片那页看一眼','护照有效期'],['ins','买含医疗的旅行保险','当地看病贵','旅行保险'],['net','开通境外流量','落地就能用','境外流量'],...(t.to=='dubai'?[['rx','处方药备英文处方','安眠、止痛类管得严','英文处方']]:[]),...(job?[talk]:[]),['hotel','酒店订单和返程机票截图','入境可能会查','订单截图']];return L.slice(0,7)}
 /* 一趟行程的四个时间点。先从起飞倒推几点得出门：国外提前 3 小时到机场，国内 2 小时，路上都算 1 小时；去香港走口岸或高铁，只算半小时。
    再往前 1 小时叫；8 点前就得出门的，只提前半小时，多睡一会儿。零点前后的航班，前一晚也跟着往前挪一天 */
-const leaveAt=t=>{const c=CITIES[t.to];return hh(t.f)-(c.dom=='hk'?.5:c.dom?3:4)},callAt=t=>{const l=leaveAt(t);return Math.floor((l-((l+24)%24<8?.5:1))*6+1e-6)/6},h24=h=>hm((h+48)%24),dayW=(a,b)=>['今天','明天','后天'][dn(a,b)]||md(b);
-function stgOf(t){const l=leaveAt(t),c=callAt(t),L=dd(t.a,Math.floor(l/24+1e-6)),D=dd(t.a,Math.floor(c/24+1e-6)),N=dd(L,-1),m=(d,at)=>({d:md(d),w:wk(d),ds:d,at,h:hh(at)}),go=d=>`${dayW(d,t.a)} ${nt(t.f)} ${goW(t)}`;
+const leaveAt=t=>{if(t.near)return hh(t.f);const c=CITIES[t.to];return hh(t.f)-(c.dom=='hk'?.5:c.dom?3:4)},callAt=t=>{const l=leaveAt(t);return Math.floor((l-((l+24)%24<8?.5:1))*6+1e-6)/6},h24=h=>hm((h+48)%24),dayW=(a,b)=>['今天','明天','后天'][dn(a,b)]||md(b);
+function stgOf(t){if(t.near)return nstg(t);const l=leaveAt(t),c=callAt(t),L=dd(t.a,Math.floor(l/24+1e-6)),D=dd(t.a,Math.floor(c/24+1e-6)),N=dd(L,-1),m=(d,at)=>({d:md(d),w:wk(d),ds:d,at,h:hh(at)}),go=d=>`${dayW(d,t.a)} ${nt(t.f)} ${goW(t)}`;
  return{prep:{t:'3 天前',...m(dd(L,-3),'20:00'),n:'备齐',fly:`${wk(t.a)} ${nt(t.f)} ${goW(t)}`},night:{t:'前一晚',...m(N,'21:00'),n:'登箱',fly:go(N)},door:{t:'出门前',...m(D,h24(c)),n:'最后召集',fly:go(D),nx:D==N?'今晚':hh(h24(c))<11?'明早':'明天',mw:D==N?'出门前':hh(h24(c))<11?'明早':'明天'},back:{t:'返程',...m(t.b,'08:00'),n:'返程四看',fly:t.g?`今天 ${nt(t.g)} 起飞`:'今天回深圳'}}}
 const spotOf=B=>[['插座上',['charger','adapter','power'],'充电器最爱留在墙上'],['浴室里',['brush','care','sunscreen'],'淋浴间里也看一眼'],['衣柜里',['coat','down','blazer','skirt','dress','cardigan','knit'],'挂着的最容易忘'],['保险柜里',['passport','idcard','wallet','laptop'],'锁进去就容易想不起来']].map(s=>[s[0],s[1].filter(i=>B[i]).slice(0,3),s[2]]);
 /* ===== 顺便逛逛：名字、当地写法、一句话、什么时候去、要带什么（物品和原因）===== */

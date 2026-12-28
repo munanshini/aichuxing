@@ -68,6 +68,7 @@ python3 source/tests/network.py   # 网不好时照片会不会自己补上
 python3 source/tests/cards.py     # 分享卡片和二维码
 python3 source/tests/live.py      # 天气、断网、链接带清单、搬手机、习惯、贴纸
 python3 source/tests/voice.py     # 语音播报：说得对不对、有没有漏录的、能不能停
+python3 source/build.py --proto /tmp/proto 2026-12-28 && python3 source/tests/near.py /tmp/proto   # 短途的原型
 ```
 
 这些检查都是在电脑上模拟手机做的，还没在真手机和真微信里测过。

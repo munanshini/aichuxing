@@ -1,6 +1,6 @@
 /* ===== 放在网站上给人真的用时：行程写进网址，提醒写进手机日历 ===== */
 const INWX=/MicroMessenger/i.test(navigator.userAgent),IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
-const tag=t=>`#t=${[t.to,t.a,t.b,t.k,t.f.replace(':','')].join('.')}`,link=t=>location.origin+location.pathname+tag(t),noTag=()=>history.replaceState(null,'',location.pathname+location.search);
+const tag=t=>`#t=${[t.to,t.a,t.b,t.k,t.f.replace(':','')].join('.')}`,/* 原型自己的网址别人打不开，卡片上的链接和二维码指到正式版 */HOMEU=PROTO?'https://zhangnanai.com/words/vibe-coding/aichuxing-next/':location.origin+location.pathname,link=t=>HOMEU+tag(t),noTag=()=>history.replaceState(null,'',location.pathname+location.search);
 /* 没动过的示例行程不算自己的，有了真行程就收起来 */
 const dropDemo=()=>{if(!SS.demo?.hit)TRIPS=TRIPS.filter(t=>t.id!='demo')};
 /* 点开别人发来的链接，或从微信换到浏览器：这一趟直接建好、打开。网址是外面来的，每一项都先核对 */

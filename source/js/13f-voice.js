@@ -8,13 +8,16 @@ const zhV=()=>{try{return speechSynthesis.getVoices().find(v=>/^(zh|cmn)([-_]?(C
 /* 一个词：k 哪句录音，p 后面的标点（决定停多久），t 字幕，r 念到它时画面上亮哪里（i 物品，d 要办的，s 四个地方） */
 const vt=(k,p='',t=k,r='')=>({k,p,t,r}),vn=(n,u,p='')=>vt(u=='样'&&n>40&&n<50?'四十多样':n+u,p,` ${n} ${u}`);
 /* 一串名字，顿号隔开，没有录音的放在最后 */
-const vL=(a,p='。')=>{const A=a.filter(x=>has(VC,x.k)),B=a.filter(x=>!has(VC,x.k)),o=A.map(x=>vt(x.k,'、',x.t,x.r));
+const vL=(a,p='。')=>{/* 短途整段都不用录音，名字照样一个个念 */const A=a.filter(x=>TR.near||has(VC,x.k)),B=a.filter(x=>!A.includes(x)),o=A.map(x=>vt(x.k,'、',x.t,x.r));
  if(B.length)zhV()?o.push(...B.map(x=>({...vt('','、',x.t,x.r),say:1}))):o.push(vt('自己加的'),{...vn(B.length,B[0].u),t:` ${B.length} ${B[0].u}（${B.map(x=>x.t).join('、')}）`,r:B.map(x=>x.r).join(' ')});
  if(o.length)o.at(-1).p=p;return o};
 const vI=a=>a.map(i=>({k:vk(i.s||i.n),t:i.s||i.n,r:'i'+i.id,u:'样'})),vD=a=>a.map(d=>({k:vk(d[3]),t:d[3],r:'d'+d[0],u:'件'})),vB=a=>['case','pack','body'].flatMap(b=>a.filter(i=>i.bag==b)),vM=(a,m)=>vB(a.filter(i=>!!i.must==m));
 const undo=()=>TODO.filter(x=>!S.todo[x[0]]);
 /* 这一步要说的三段。full 是点了「已放」那一段，不管多少都一样一样念；平时超过 10 样，只念必带的 */
-function voT(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的旅客`,'，'),done=A.filter(i=>on(i.id)),left=A.filter(i=>!on(i.id)&&(k=='door'||i.t=='night'));let n=done.length,m=left.length;
+/* 短途的说法不一样，新词也还没录音：整段交给手机自带的声音念，没有就只走字幕 */
+const VNR={行李前一晚再装:'东西前一晚再装',退房前请看四个地方:'走之前请看四个地方',行李正在登箱:'正在装包',最后召集:'最后看一遍',拉上箱子:'拉上背包',过一遍安检:'清点一遍'},voN=T=>T.map(x=>({...x,k:'~'+x.k,t:VNR[x.k]||x.t.replace(/^前往(.+)的旅客$/,'去$1')}));
+function voT(full){const R=voT0(full);if(!TR.near)return R;const P=planOf(TR),w=wx(TR.to,TR.a),M=R[2].t.filter(x=>!/^(没有别的了|最晚出门时间|\d+点|\d+分)$/.test(x.k)&&x.t!=='');if(S.k=='night')M.push(vt(`那天 ${w.lo} 到 ${w.hi} 度`,'，'),vt(`${hm(P.ss)} 天黑`,'。'));if(S.k=='door')M.unshift(...(P.turn?[vt(`最晚 ${hm(P.late)} 出门`,'，'),vt(`${hm(P.turn)} 往回走`,'。')]:[vt(`${TR.f} 出门`,'。')]));R[2].t=M;return R.map(x=>({...x,t:voN(x.t)}))}
+function voT0(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的旅客`,'，'),done=A.filter(i=>on(i.id)),left=A.filter(i=>!on(i.id)&&(k=='door'||i.t=='night'));let n=done.length,m=left.length;
  if(k=='prep'){const u=undo(),d=TODO.filter(x=>S.todo[x[0]]);n=d.length;m=u.length;
   I.push(hi,vt('提前要办的事','，'),vn(TODO.length,'件','。'),...(!n?[vt('还没开始办','。')]:m?[vt('已经办好'),vn(n,'件','：'),...vL(vD(d))]:[vt('都办好了','：'),...vL(vD(d))]));
   O.push(...(m?[vt('还差'),vn(m,'件','：'),...vL(vD(u))]:[vt('没有要办的了','。')]));
@@ -44,7 +47,7 @@ function voT(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的�
  if(!M.length)M.push(vt('没有别的了','。'));
  return[{l:{prep:'已办',night:'已放',door:'已带',back:'已看'}[k],n,t:I},{l:'还差',n:m,t:O},{l:'还有',t:M}]}
 /* 「到点叫你」里试听的那几句 */
-const voR=k=>{const t=undo(),d=all().filter(i=>i.t=='door'),hi=[vt(`前往${CT().n}的旅客`,'，'),vt('请注意','，')],c=(a,x)=>d.filter(i=>a.includes(i.id)).slice(0,x).map(i=>{const s={charger:'充电器',brush:'牙刷'}[i.id]||i.s;return{k:vk(s),t:s,r:'',u:'样'}});return{
+const voR=k=>{if(TR.near)return[{k:'~',p:'',t:nREM(k)[1],r:''}];const t=undo(),d=all().filter(i=>i.t=='door'),hi=[vt(`前往${CT().n}的旅客`,'，'),vt('请注意','，')],c=(a,x)=>d.filter(i=>a.includes(i.id)).slice(0,x).map(i=>{const s={charger:'充电器',brush:'牙刷'}[i.id]||i.s;return{k:vk(s),t:s,r:'',u:'样'}});return{
  prep:()=>t.length?[...hi,...vL(vD(t.slice(0,2)),'，'),vt('还没办','，'),vt('今天办还来得及','。')]:[...hi,vt('要办的都办好了','，'),vt('今晚早点休息','。')],
  night:()=>{const x=c(['brush','charger'],2);return[...hi,vt('行李现在开始登箱','。'),...(x.length?vL(x,'，'):[vt('留到最后的','，')]),vt(STG.door.mw+'再来','。')]},
  door:()=>{const x=c(['phone','charger','brush','keys','idcard'],3);return[vt('最后召集','，'),vt('最后召集','。'),...(x.length?vL(x,'，'):[vt('最后几样','，')]),vt('请马上登箱','。')]},

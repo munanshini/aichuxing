@@ -1,11 +1,25 @@
+/* 现在这一趟是短途时，主角换成小背包 */
+const NRK=()=>typeof TR!='undefined'&&TR?.near?'pack':'';
 /* 会活过来的箱子。原点在两个轮子中间的地面上，身高约 230。p 里每个数都能单独做动画 */
 CanvasRenderingContext2D.prototype.roundRect||=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-function mascot(c,p={}){const P={x:0,y:0,s:1,sx:1,sy:1,r:0,leg:0,h:.25,look:0,lookY:0,lid:0,wide:0,mouth:.35,open:0,al:[.5,.3],ar:[.5,.3],specs:-1,cap:0,strap:1,stk:1,blush:.5,joy:0,sh:1,cs:1,...p};
+function mascot(c,p={}){const P={x:0,y:0,s:1,sx:1,sy:1,r:0,leg:0,h:.25,look:0,lookY:0,lid:0,wide:0,mouth:.35,open:0,al:[.5,.3],ar:[.5,.3],specs:-1,cap:0,strap:1,stk:1,blush:.5,joy:0,sh:1,cs:1,kind:NRK(),step:0,walk:0,...p};
  c.save();c.translate(P.x,P.y);
  if(P.sh>0&&!P.face){c.save();c.scale(1,.16);c.fillStyle=`rgba(3,14,44,${.32*P.sh})`;c.beginPath();c.arc(0,0,(84+10*P.sh)*P.s*(.7+.3*P.sh),0,7);c.fill();c.restore()}
  c.rotate(P.r);c.scale(P.s*P.sx,P.s*P.sy);c.lineCap=c.lineJoin='round';const L=P.leg*20,g=(x0,y0,x1,y1,...a)=>{const q=c.createLinearGradient(x0,y0,x1,y1);a.forEach(([o,k])=>q.addColorStop(o,k));return q};
- if(!P.face){/* 腿和轮子 */
+ if(!P.face&&P.kind=='pack'){/* 小背包：两条腿穿登山鞋，头上卷着防潮垫。step 是走到哪一步，walk 是迈多大 */
+ for(const s of[-1,1]){const q=P.step+(s>0?Math.PI:0),fx=Math.sin(q)*17*P.walk,fy=Math.max(0,Math.cos(q))*11*P.walk;c.strokeStyle='#0A2358';c.lineWidth=14;c.beginPath();c.moveTo(s*30,-40-L);c.quadraticCurveTo(s*30+fx*.2,-26-L*.5,s*30+fx,-15-fy);c.stroke();c.save();c.translate(s*30+fx,-fy);c.rotate(-Math.sin(q)*.22*P.walk);c.fillStyle='#F2701B';c.beginPath();c.moveTo(-10,-20);c.lineTo(8,-20);c.quadraticCurveTo(9,-12,20,-10);c.quadraticCurveTo(25,-8,24,-4);c.lineTo(-11,-4);c.closePath();c.fill();c.fillStyle='#FFC89A';c.fillRect(-10,-20,18,4);c.fillStyle='#2A1A14';c.beginPath();c.roundRect(-13,-5,38,6,2.5);c.fill();c.restore()}
+ c.translate(0,-L);const arm=(s,[a,b])=>{const X=s*66,Y=-104,x1=X+s*Math.cos(a)*24,y1=Y+Math.sin(a)*24,x2=x1+s*Math.cos(b)*23,y2=y1+Math.sin(b)*23;for(const[k,w]of[['rgba(170,208,255,.75)',17],['#0C3796',13.500]]){c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(X-s*4,Y);c.quadraticCurveTo(x1,y1,x2,y2);c.stroke()}c.fillStyle='rgba(170,208,255,.85)';c.beginPath();c.arc(x2,y2,12.200,0,7);c.fill();c.fillStyle='#1450C4';c.beginPath();c.arc(x2,y2,10.500,0,7);c.fill()};arm(-1,P.al);arm(1,P.ar);
+ /* 卷起来的垫子 */
+ rr(c,-62,-232,124,34,17);c.fillStyle=g(0,-232,0,-198,[0,'#5FE3C4'],[.5,'#22B394'],[1,'#0B7F69']);c.fill();for(const s of[-1,1]){c.strokeStyle='rgba(4,70,60,.55)';c.lineWidth=2.500;c.beginPath();c.arc(s*46,-215,11,0,7);c.moveTo(s*46+5,-215);c.arc(s*46,-215,5,0,7);c.stroke();c.fillStyle='#0E2148';c.fillRect(s*24-5,-234,10,42)}
+ /* 包身 */
+ const B=()=>{c.beginPath();c.moveTo(-40,-204);c.quadraticCurveTo(0,-214,40,-204);c.quadraticCurveTo(66,-196,69,-160);c.quadraticCurveTo(77,-100,72,-58);c.quadraticCurveTo(70,-32,48,-30);c.lineTo(-48,-30);c.quadraticCurveTo(-70,-32,-72,-58);c.quadraticCurveTo(-77,-100,-69,-160);c.quadraticCurveTo(-66,-196,-40,-204);c.closePath()};
+ c.fillStyle='#0A2F86';for(const s of[-1,1]){c.beginPath();c.moveTo(s*66,-92);c.quadraticCurveTo(s*92,-90,s*90,-56);c.quadraticCurveTo(s*88,-36,s*64,-36);c.closePath();c.fill()}
+ B();c.fillStyle=g(-70,-204,74,-30,[0,'#63AEFF'],[.42,'#1672F6'],[1,'#003FA8']);c.fill();c.save();c.clip();c.fillStyle=g(0,-210,0,-168,[0,'rgba(255,255,255,.34)'],[1,'rgba(255,255,255,0)']);c.fillRect(-80,-214,160,50);c.strokeStyle='rgba(0,32,110,.35)';c.lineWidth=3;c.beginPath();c.moveTo(-76,-174);c.quadraticCurveTo(0,-190,76,-174);c.stroke();
+ c.fillStyle='rgba(0,28,100,.34)';c.beginPath();c.roundRect(-47,-92,94,56,14);c.fill();c.strokeStyle='rgba(200,226,255,.8)';c.lineWidth=2;c.setLineDash([3,3.500]);c.beginPath();c.moveTo(-41,-80);c.quadraticCurveTo(0,-88,41,-80);c.stroke();c.setLineDash([]);c.restore();B();c.strokeStyle='rgba(205,228,255,.55)';c.lineWidth=2;c.stroke();
+ c.strokeStyle='#F2701B';c.lineWidth=7;for(const s of[-1,1]){c.beginPath();c.moveTo(s*70,-74);c.lineTo(s*50,-70);c.stroke()}
+ if(P.stk>0){c.save();c.translate(26,-58);c.rotate(-.12);c.scale(P.stk,P.stk);c.fillStyle='#fff';c.beginPath();c.arc(0,0,17,0,7);c.fill();c.fillStyle='#12A58A';c.beginPath();c.arc(0,0,14,0,7);c.fill();c.save();c.clip();c.fillStyle='#0B5F55';c.beginPath();c.moveTo(-16,12);c.lineTo(-4,-6);c.lineTo(2,2);c.lineTo(7,-3);c.lineTo(17,12);c.closePath();c.fill();c.fillStyle='#FFD24A';c.beginPath();c.arc(6,-8,3.400,0,7);c.fill();c.restore();c.restore()}}
+ else if(!P.face){/* 腿和轮子 */
  for(const s of[-1,1]){c.strokeStyle='#0A2358';c.lineWidth=13;c.beginPath();c.moveTo(s*44,-34-L);c.lineTo(s*44,-13);c.stroke();c.fillStyle='#0E1B38';c.beginPath();c.arc(s*44,-11,11.500,0,7);c.fill();c.fillStyle='#8FA6CF';c.beginPath();c.arc(s*44,-11,4.200,0,7);c.fill();c.fillStyle='#DCE7FA';c.beginPath();c.arc(s*44-1.200,-12.400,1.500,0,7);c.fill()}
  c.translate(0,-L);
  /* 拉杆 */

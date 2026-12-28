@@ -47,7 +47,7 @@ function alr(b){const L=AL(),one=L.length<3,X=one?L.slice(0,1):L,yes=+b.dataset.
  if(!yes){snd.soft();rBelt(1);cur();return toast(one?`${X[0].n}不带，这趟不再问了`:'都不带，这趟不再问了')}
  S.pass=S.fin=false;const i=X[0],r=$('#belt .tray img')?.getBoundingClientRect();if(i.bag!='body')S.tab=i.bag;S.lid=false;rMon();if(one)put(i.id,r);else{snd.ok();rBelt(1);rCount();toast(`${X.length} 样加进清单了，接着装`)}}
 /* ===== 记住习惯：没用上的，下一趟默认不带 ===== */
-function memo(){hit();if(WEB&&TR.id=='demo')return;for(const i of all()){if(i.must||i.bag=='body')continue;const keep=BASE[i.id]||C.own.some(o=>o.id==i.id);if(keep&&S.un[i.id])U.un[i.id]=1;else delete U.un[i.id]}save()}
+function memo(){hit();if(WEB&&TR.id=='demo')return;/* 短途按目的记：这次爬山没用上的，下次爬山不带，不影响出差 */if(TR.near){for(const i of all())if(!i.must&&i.bag!='body'&&S.un[i.id])C.no[i.id]='a';return save()}for(const i of all()){if(i.must||i.bag=='body')continue;const keep=BASE[i.id]||C.own.some(o=>o.id==i.id);if(keep&&S.un[i.id])U.un[i.id]=1;else delete U.un[i.id]}save()}
 /* ===== 写进日历以后又改了时间：提醒重写 ===== */
 const calNow=()=>Object.fromEntries(Object.keys(STG).filter(k=>S.rem[k]).map(k=>[k,STG[k].ds+' '+T(k)]));
 const calOld=()=>{if(!TR?.cal)return false;const n=calNow(),t=NOW0+' '+hm(nowH());return Object.keys(STG).some(k=>(n[k]||'')!=(TR.cal[k]||'')&&(n[k]&&remAt(k)>nowH()||TR.cal[k]>t))};
