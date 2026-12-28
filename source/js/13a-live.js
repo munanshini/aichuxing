@@ -8,7 +8,7 @@ let LW={at:0,d:{}},LN={at:0,d:{}},WE=0,NE=0;const wxOld=k=>{try{const o=JSON.par
 const wxAge=(L=LW)=>{const a=Date.now()-L.at;return a<0?1/0:a},liveOf=(k,s)=>{const c=CITIES[k],n=c.dom=='near',L=n?LN:LW,x=L.d[c.wk||k]?.[s];if(x&&(s<NOW0||wxAge(L)<48*HR&&dn(NOW0,s)<(n?NWD:WXDAYS)))return x};
 /* 接口的返回一项一项核对，不对的那天就当没有 */
 const wxDay=(q,i,n)=>{const f=k=>q[k]?.[i],h=f('temperature_2m_max'),l=f('temperature_2m_min'),p=f('precipitation_probability_max'),m=f('precipitation_sum'),c=f('weather_code'),g=f('wind_gusts_10m_max'),v=f('wind_speed_10m_max');if(!/^\d{4}-\d\d-\d\d$/.test(q.time[i])||![h,l,c].every(Number.isFinite))return;const mm=Number.isFinite(m)?Math.round(m*10)/10:0;/* 零下的「雨」按雪算；算出来几乎没有雨量的，不当有雨，概率再高也不催人带伞 */
-  const dry=Number.isFinite(m)&&mm<.2,H=Math.round(h),P0=Number.isFinite(p)?clamp(Math.round(p),0,100):mm>=1?60:10,w=WMO(c);return[H,Math.round(l),dry?Math.min(P0,n?29:30):P0,w=='rain'||w=='snow'?dry?'cloudy':H<=0?'snow':w:w,mm,...(n?[Number.isFinite(v)?Math.round(v):0,Number.isFinite(g)?Math.round(g):0,dry?3:c]:[])]},
+  const dry=Number.isFinite(m)&&mm<.2,H=Math.round(h),P0=Number.isFinite(p)?clamp(Math.round(p),0,100):mm>=1?60:10,w=WMO(c),/* 附近的：概率不到三成、又只有零点几毫米的，写成阴天，不然会出现「适合去，有雨」 */dr=dry||n&&P0<30&&mm<1&&c<95;return[H,Math.round(l),dry?Math.min(P0,n?29:30):P0,w=='rain'||w=='snow'?dr?'cloudy':H<=0?'snow':w:w,mm,...(n?[Number.isFinite(v)?Math.round(v):0,Number.isFinite(g)?Math.round(g):0,dr?3:c]:[])]},
  wxKeep=(L,k)=>{const o={},old=L.d[k]||{};for(const s in old)if(s<NOW0&&s>=dd(NOW0,-14))o[s]=old[s];return o};
 function wxRead(j){const L=Array.isArray(j)?j:[j],d={};if(L.length!=ORDER.length)throw Error('n');
  ORDER.forEach((k,n)=>{const q=L[n]?.daily,o=wxKeep(LW,k);q?.time?.forEach((s,i)=>{const x=wxDay(q,i);if(x)o[s]=x});d[k]=o});
