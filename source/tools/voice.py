@@ -16,6 +16,7 @@
 import base64, hashlib, json, os, re, subprocess, sys, tarfile, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 CACHE = HERE + '/.cache/voice'; PICKS = HERE + '/voice-picks.json'; INDEX = ROOT + '/source/js/03a-voice.js'
+# 录音分两个文件：voice-*.mp3 人人都用，voice-near-*.mp3 只有短途才用
 
 # ---------- 名单：加新词就加在这里 ----------
 CITY = '迪拜 巴塞罗那 新加坡 东京 曼谷 首尔 伦敦 巴黎 纽约 香港 北京 上海 成都 哈尔滨 三亚'.split()
@@ -85,8 +86,40 @@ SAY = '''
 还差 三处 +衣柜里有 大衣 毛衣
 还差 三处 +保险柜里有 护照 钱包
 '''.strip().split('\n')
+# ---------- 短途才用的 ----------
+N_PLACE = '梧桐山 大南山 梅沙尖 西涌 深圳湾草地 大梅沙 小梅沙 深圳湾 莲花山公园 仙湖植物园 潮州 沙湾古镇 白云山 火炉山 佛山 麓湖公园 南沙滨海公园 生物岛 华南国家植物园 长隆野生动物世界 佘山 苏州 世纪公园 东平国家森林公园 金山城市沙滩 南汇嘴观海公园 浦东滨江 上海动物园 共青森林公园'.split()
+N_ITEM = '''水 路餐 头灯 冲锋衣 速干衣 急救包 登山杖 毛巾 垃圾袋 纸巾湿巾 口哨 驱蚊液 登山鞋 抓绒衣 外套 上衣 帐篷 睡袋 防潮垫 营灯 炉头气罐 套锅 折叠椅 保温箱 大桶水 厚外套 野餐垫 防水袋 换的衣服 泳镜 车灯 薄风衣 头盔 车锁 补胎工具 打气筒
+奶瓶 尿不湿 孩子衣服 湿巾 零食 小玩具 创可贴 孩子外套 大人的水 儿童水杯 吃的 票 便当 鱼竿 充电线 耳塞 资料 驾照 车载充电线 路上吃的'''.split()
+N_TODO = '接驳车 离线路线 告诉家人 头灯充电 高铁票 住处 预约 营位 试搭帐篷 营灯充电 冻冰袋 潮水时间 开放水域 租车点 检查车子 母婴室 午觉时间 停车预约 祖庙门票 门票 入园预约'.split()
+N_SPOT = '坐过的石头上 靠过的树旁边 吃东西的地方 身上的口袋 高铁座位上 饭馆椅背上 住的地方 帐篷底下 桌椅旁边 绳子和树上 营地一圈 坐过的沙滩 冲水的地方 防水袋里 车筐和车架上 歇脚的长椅 还车的地方 推车和座椅下面 吃饭的桌上 厕所和母婴室 孩子身上 坐过的地方 放包的地方'.split()
+N_WHY = '多半要下雨 多半有小雨 可能有小雨 要下大雨 多半要下雪 多半有小雪 可能下雪 要下大雪 多半要打雷 可能打雷 风太大 风有点大 太热 有点热 太冷 有点冷 夜里太冷 夜里冷'.split()
+N_SAY = '''
+没有要办的了 +东西前一晚再装 不用急
+去梧桐山 =正在装包
+去白云山 =最后看一遍
+能提前装的都装好了 +拉上背包 早点休息
+十点 二十分 走之前 =清点一遍
+=走之前请看四个地方
+最晚出门时间 九点 四十分 +最晚往回走 十四点 五十分
++出门时间 七点 三十分
+毛巾 手机 +天黑时间 十七点 五十分
+毛巾 手机 +那天最低 八度 +最高 十六度
+去梧桐山 +这天别去 多半要下雨
+去梧桐山 +这天凑合能去 可能有小雨
++明天 去梧桐山 +先把包装好
+先把包装好 充电宝 登山鞋 =明早再拿
+先把包装好 充电宝 登山鞋 =明天再拿
+先把包装好 充电宝 登山鞋 =出门前再拿
+手机 钥匙 身份证 =拿上就能出门
+=该往回走了
+该往回走了 +没到山顶也往回走 =天黑前要下到山脚
++到家了 =报个平安
+到家了 报个平安 =还有人在等你消息
+'''.strip().split('\n')
 # 词表念错的、要变调的，写明读音
 FIX = {
+    '西涌': 'xi1 chong1', '佘山': 'she2 shan1', '长隆': 'chang2 long2', '麓湖': 'lu4 hu2', '南汇嘴': 'nan2 hui4 zui3', '还车': 'huan2 che1', '尿不湿': 'niao4 bu4 shi1', '创可贴': 'chuang1 ke3 tie1', '奶瓶': 'nai3 ping2', '口哨': 'kou3 shao4',
+    '石头上': 'shi2 tou5 shang5', '树上': 'shu4 shang5', '座位上': 'zuo4 wei4 shang5', '椅背上': 'yi3 bei4 shang5', '车架上': 'che1 jia4 shang5', '桌上': 'zhuo1 shang5', '身上': 'shen1 shang5', '袋里': 'dai4 li5', '夜里': 'ye4 li5', '衣服': 'yi1 fu5', '地方': 'di4 fang5', '孩子': 'hai2 zi5', '绳子': 'sheng2 zi5', '车子': 'che1 zi5', '一圈': 'yi4 quan1', '别去': 'bie2 qu4', '路上': 'lu4 shang5', '水': 'shui3', '炉头气罐': 'lu2 tou2 qi4 guan4', '消息': 'xiao1 xi5',
     '长裙': 'chang2 qun2', '行李': 'xing2 li5', '口袋里': 'kou3 dai4 li5', '浴室里': 'yu4 shi4 li5', '衣柜里': 'yi1 gui4 li5', '保险柜里': 'bao2 xian3 gui4 li5',
     '保险柜': 'bao2 xian3 gui4', '保险': 'bao2 xian3', '插座上': 'cha1 zuo4 shang5', '墙上': 'qiang2 shang5', '四个地方': 'si4 ge5 di4 fang5', '看过': 'kan4 guo5',
     '过一遍': 'guo4 yi2 bian4', '一遍': 'yi2 bian4', '一样': 'yi2 yang4', '一件': 'yi2 jian4', '一处': 'yi2 chu4', '一共': 'yi2 gong4', '一晚': 'yi4 wan3',
@@ -113,8 +146,21 @@ def jobs():
     for h in range(24): J.append((['最晚出门时间', cnt(h, '点'), '二十分'], {1: f'{h}点'}))
     for h in (6, 10):
         for m in range(5, 60, 5): J.append((['最晚出门时间', cnt(h, '点'), ('零' if m < 10 else '') + cn(m) + '分'], {2: f'{m}分'}))
-    for s in SAY: p = s.split(); J.append(([w.lstrip('+=') for w in p], {i: w[1:] for i, w in enumerate(p) if w[0] in '+='}))
+    for s in SAY + N_SAY: p = s.split(); J.append(([w.lstrip('+=') for w in p], {i: w[1:] for i, w in enumerate(p) if w[0] in '+='}))
+    # 短途
+    for c in N_PLACE:
+        for t in (['正在装包'], ['最后看一遍'], ['提前要办的事', '五件']): J.append((['去' + c] + t, {0: '去' + c}))
+    names(N_ITEM, ['还差', '四样']); names(N_TODO, ['还差', '四件']); names(N_SPOT, ['走之前请看四个地方'])
+    for w in N_WHY:
+        for h in ('这天别去', '这天凑合能去'): J.append(([h, w], {1: w}))
+    for d in '一二三四五六日': J.append((['周' + d, '去梧桐山', '接驳车', '还没办'], {0: '周' + d})); J.append((['周' + d, '去白云山', '要办的都办好了'], {0: '周' + d}))
+    for n in range(-20, 43):
+        z, k = ('零下' if n < 0 else '') + ('零' if n == 0 else cnt(abs(n), '')) + '度', f"{'零下' if n < 0 else ''}{abs(n)}度"
+        J.append((['那天最低', z, '最高', '二十度'], {1: k})); J.append((['那天最低', '五度', '最高', z], {3: k}))
     return J
+# 哪些只有短途才用，放进第二个文件
+NEAR = lambda k: k in N_ONLY
+N_ONLY = {'去' + c for c in N_PLACE} | set(N_ITEM) | set(N_TODO) | set(N_SPOT) | set(N_WHY) | {'周' + d for d in '一二三四五六日'} | {f"{'零下' if n < 0 else ''}{abs(n)}度" for n in range(-20, 43)} | {w[1:] for s in N_SAY for w in s.split() if w[0] in '+='}
 WHERE = {}
 for _p, _w in jobs():
     for _i, _k in _w.items(): WHERE.setdefault(_k, []).append((_p, _i))
@@ -203,16 +249,21 @@ def mp3(y):
 def load():
     """现在有的录音：{词: (mp3, 毫秒)}"""
     if not os.path.exists(INDEX): return {}
-    s = open(INDEX, encoding='utf8').read(); b = open(ROOT + '/' + re.search(r"VF='([^']+)'", s).group(1), 'rb').read(); V = json.loads(re.search(r'VC=(\{.*\});', s).group(1)); return {k: (b[o:o + n], ms) for k, (o, n, ms) in V.items()}
-def save(H):
+    s = open(INDEX, encoding='utf8').read(); H = {}
+    for f, v in ((r"VF='([^']+)'", r'VC=(\{.*?\});'), (r"VFN='([^']+)'", r'VCN=(\{.*?\});')):
+        f, v = re.search(f, s), re.search(v, s)
+        if f and v: b = open(ROOT + '/' + f.group(1), 'rb').read(); H.update({k: (b[o:o + n], ms) for k, (o, n, ms) in json.loads(v.group(1)).items()})
+    return H
+def pack(H, name):
     out = b''; V = {}
     for k in sorted(H): V[k] = [len(out), len(H[k][0]), H[k][1]]; out += H[k][0]
-    f = f'voice-{hashlib.sha256(out).hexdigest()[:8]}.mp3'
+    f = f'{name}{hashlib.sha256(out).hexdigest()[:8]}.mp3'
     for o in os.listdir(ROOT):
-        if re.fullmatch(r'voice-\w+\.mp3', o) and o != f: os.remove(f'{ROOT}/{o}')
-    open(f'{ROOT}/{f}', 'wb').write(out)
-    open(INDEX, 'w', encoding='utf8').write(f"/* 语音播报的录音，source/tools/voice.py 生成，不要手改。每一句：从第几个字节开始、多少个字节、多少毫秒 */\nconst VF='{f}',VC={json.dumps(V, ensure_ascii=False, separators=(',', ':'))};\n")
-    print(f, len(V), '句', round(sum(v[2] for v in V.values()) / 1000), '秒', len(out) // 1024, 'KB')
+        if re.fullmatch(name + r'[0-9a-f]{8}\.mp3', o) and o != f: os.remove(f'{ROOT}/{o}')
+    open(f'{ROOT}/{f}', 'wb').write(out); print(f, len(V), '句', round(sum(v[2] for v in V.values()) / 1000), '秒', len(out) // 1024, 'KB'); return f, json.dumps(V, ensure_ascii=False, separators=(',', ':'))
+def save(H):
+    f, V = pack({k: v for k, v in H.items() if not NEAR(k)}, 'voice-'); g, W = pack({k: v for k, v in H.items() if NEAR(k)}, 'voice-near-')
+    open(INDEX, 'w', encoding='utf8').write(f"/* 语音播报的录音，source/tools/voice.py 生成，不要手改。每一句：从第几个字节开始、多少个字节、多少毫秒 */\nconst VF='{f}',VC={V};\n/* 只有短途才用的，放在另一个文件里。最后多记一个 1 */\nconst VFN='{g}',VCN={W};for(const k in VCN)VC[k]=[...VCN[k],1];\n")
 def picks(P=None):
     """每一句用的是哪种念法：{词: [整句, 第几段, 随机数, 快慢]}"""
     if P is None: return json.load(open(PICKS, encoding='utf8')) if os.path.exists(PICKS) else {}

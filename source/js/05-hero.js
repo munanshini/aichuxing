@@ -24,7 +24,7 @@ const gap=(n,o)=>o?`${n}${o<0?'慢':'快'} ${Math.abs(o)} 小时`:'没有时差'
 const clk=()=>{const o=duo().o;let a=STG[S.k].h,d=STG[S.k].ds;if(!SIM){a=nowH()+(S.k=='back'?OFF:0);d=dd(NOW0,Math.floor(a/24));a=(a+24)%24}return[a,d,a+o,dd(d,Math.floor((a+o)/24))]};
 const T=k=>S.tm[k]||STG[k].at,remAt=k=>dn(NOW0,STG[k].ds)*24+hh(T(k))-(k=='back'?off(TR.to,STG.back.ds):0);
 /* 某一条提醒离今天多远：今晚、明早、后天、周几 */
-const lab=k=>{if(k=='back')return NOW0==STG.back.ds?'今天':+STG.back.ds.slice(8)+' 日';if(SIM)return k=='door'?STG.door.nx:'后天';const a=remAt(k),d=Math.floor(a/24),q=a-d*24,s=dd(NOW0,d);return d<=0?q>=18?'今晚':'今天':d==1?q<11?'明早':q>=18?'明晚':'明天':d==2?'后天':d<7?wk(s):sl(s)};
+const lab=k=>{if(k=='back'&&!TR.near)return NOW0==STG.back.ds?'今天':+STG.back.ds.slice(8)+' 日';if(SIM)return k=='door'?STG.door.nx:'后天';const a=remAt(k),d=Math.floor(a/24),q=a-d*24,s=dd(NOW0,d);return d<=0?q>=18?'今晚':'今天':d==1?q<11?'明早':q>=18?'明晚':'明天':d==2?'后天':d<7?wk(s):sl(s)};
 const NX=()=>{const k=SIM?{prep:'night',night:'door',door:'back'}[S.k]:['prep','night','door','back'].find(k=>remAt(k)>nowH());return k?[k,lab(k)]:[]};
 /* 这趟离出发还有多久，按真实日期说 */
 const flyNow=()=>{const n=dn(NOW0,TR.a),e=dn(NOW0,TR.b),w=goW(TR);if(S.k=='back'||n<0||!n&&nowH()>hh(TR.f))return e>1?`${e} 天后返程`:e==1?'明天返程':TR.g?`今天 ${nt(TR.g)} 起飞`:'今天返程';return n>2?`${n} 天后${w}`:`${dayW(NOW0,TR.a)} ${nt(TR.f)} ${w}`};
@@ -33,9 +33,9 @@ const MW=()=>SIM||NOW0==STG.night.ds?STG.door.mw:'出门前';
 let HS='';function rTime(){if(TR.near)return nTime();const s=STG[S.k],D=duo(),[ha,da,hb,db]=clk();
  $('#ta').innerHTML=`<small>${D.a} ${wk(da)}</small><b>${hm(ha)}</b>`;$('#tb').innerHTML=`<small>${D.b} ${wk(db)}</small><b>${hm((hb+24)%24)}</b>`;$('#td').innerHTML=`<em>${diff()}</em><small>${SIM?s.fly:flyNow()}</small>`;$('#tz').setAttribute('aria-label',`${D.a} ${hm(ha)}，${D.b} ${hm((hb+24)%24)}，${diff()}。点开看通话时间和天气`);
  $('#tt').innerHTML=`<b>${CT().n}</b><small>${sl(TR.a)} – ${TR.a.slice(0,7)==TR.b.slice(0,7)?+TR.b.slice(8):sl(TR.b)}</small>${ic(I.down)}`;$('#tt').setAttribute('aria-label',`${CT().n}，${md(TR.a)}到${md(TR.b)}，改日期`);
- const[k,d]=NX(),e=$('#nx'),of=k&&!S.rem[k];e.className='nx'+(of?' off':'');e.innerHTML=ic(I.bell)+(!k?'都叫完了':of?'提醒没开':`${d} ${nt(T(k))} 叫你`);rSky()}
+ const[k,d]=NX(),e=$('#nx'),of=k&&!S.rem[k];e.className='nx'+(of?' off':'');e.innerHTML=ic(I.bell)+(!k?'都叫完了':of?'提醒没开':`${d} ${nt(T(k))} 叫你`);fitT();rSky()}
 function rSky(){if(TR.near)return nSky();const cv=$('#sky'),w=cv.clientWidth,H=cv.clientHeight,D=duo(),h=SIM?STG[S.k].h:Math.round(clk()[0]*4)/4,g=[w,H,D.ka,D.kb,h,OFF].join();if(!w||HS==g)return;HS=g;const o=document.createElement('canvas');duoSky(o,w,H,D.ka,h,D.kb,h+D.o,Math.min(2,devicePixelRatio||1)).then(()=>{if(HS!=g)return;cv.width=o.width;cv.height=o.height;cv.getContext('2d').drawImage(o,0,0);if(!still())cv.animate([{opacity:.2},{opacity:1}],{duration:260})})}
-addEventListener('resize',()=>V=='trip'&&rSky());
+addEventListener('resize',()=>V=='trip'&&(fitT(),rSky()));
 /* 舷窗：左边一段是必带，右边一段是推荐 */
 const winsH=G=>G.map(([k,n])=>`<span class="${k}" style="flex:${n||.01}">${'<i></i>'.repeat(n)}</span>`).join('');
 function rCount(quiet){const{G,t:tot,d:don,p}=prog(),W=$('#wins'),sig=TR.id+G.map(g=>g[0]+g[1]).join(),c=cnt();if(TR.near)trCount(W,tot,don,G.length>1?c.mt-c.mi:0,quiet);else if(W.dataset.s!=sig){W.dataset.s=sig;W.className='wins '+(G.length<2?'few':'');W.innerHTML=winsH(G);quiet=1}

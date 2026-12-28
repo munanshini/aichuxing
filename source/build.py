@@ -9,9 +9,9 @@ B = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://munanshini.github.io/aichuxing/'          # 这份网页自己的网址
 WEB = 'https://zhangnanai.com/words/vibe-coding/aichuxing-next/'   # 个人网站上那份的网址，不让搜索引擎收录
 LAB = 'https://zhangnanai.com/words/vibe-coding/'         # 「返回实验室」去哪；留空就不显示
-TITLE = '爱出行 1.7'
+TITLE = '爱出行 1.8'
 PDESC = '「爱出行」1.8 的可点原型：在长途出差、旅行之外，加上爬山、周末出游、露营、去海边、骑行、带娃出门这些一两天的短途。先选去干嘛，再选去哪、哪天，按天气和天黑的时间配好清单、提醒和那天的走法，也能自己定一个目的。手机画面在左，右边是目录和每一屏的规则。蓝色为主，有一个会走路的小背包。'
-DESC = '出门前，该带的都带上。装一样亮一扇窗，带了什么、还差什么能念给你听，两地时间、到点提醒、15 座城市的行李清单。'
+DESC = '出门前，该带的都带上。出差旅行有 15 座城市的行李清单，爬山、露营、周末出游这些短途看天气挑日子，带了什么、还差什么能念给你听，到点提醒。'
 ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M48 0V34A14 14 0 0 1 20 34V28L19.5 27.5L47 0Z' fill='%2303C8FF'/%3E%3Cpath d='M48 0H14A14 14 0 0 0 14 28H20Z' fill='%230065F5'/%3E%3C/svg%3E\">"
 
 read = lambda f: open(os.path.join(B, f), encoding='utf8').read()
@@ -35,7 +35,7 @@ def page(site, sim=''):
 '''
 
 R = os.path.dirname(B)
-# 没网也能用：每个文件记一个指纹，写进 sw.js。c、m、p 是各城市的照片和地图，常去才存；其余的第一次打开就存
+# 没网也能用：每个文件记一个指纹，写进 sw.js。c、m、p 是各城市的照片和地图，常去才存；n 是短途的照片，只有短途才用的物品图也一样，要用才存；其余的第一次打开就存
 DIRS = ('c', 'm', 'n', 'p', 's', 't'); EXT = ('.webp', '.woff2', '.mp3')
 names = sorted([f for f in os.listdir(R) if f.endswith(EXT)] + [d + '/' + f for d in DIRS if os.path.isdir(os.path.join(R, d)) for f in os.listdir(os.path.join(R, d)) if f.endswith(EXT)])
 FILES = {f: hashlib.sha256(open(os.path.join(R, f), 'rb').read()).hexdigest()[:10] for f in names}
@@ -46,7 +46,19 @@ order = re.findall(r"'(\w+)'", re.search(r"ORDER\s*=\s*\[([^\]]+)\]", js).group(
 assert len(CT) == 15 and sorted(order) == sorted(c[0] for c in CT), '城市没认全'
 P = {c[0]: c for c in CT}
 WXC = {'order': order, 'lat': [P[k][2] for k in order], 'lon': [P[k][3] for k in order], 'tz': [P[k][1] for k in order]}
-SHELL = [f for f in names if f[:2] not in ('c/', 'm/', 'n/', 'p/') and not f.endswith('.mp3')] + ['c/shenzhen.webp']   # 播报的声音跟着城市照片一起存，不拦着网页先能用
+# 短途的去处和能选的居住城市，另取一份：多两列风，山上按山的高度取。也只有一个来源：02b-near.js
+near = read('js/02b-near.js'); HM = re.findall(r"'?(@?\w+)'?:\['[^']+',\[([-\d.]+),([-\d.]+)\]", re.search(r"const HOME=\{(.*?)\};", near).group(1))
+NP = re.findall(r"^(\w+):\{(?:hc:'@\w+',)?n:'[^']+',ll:\[([-\d.]+),([-\d.]+)\],ele:(\d+)", near, re.M); EL = {'@beijing': 44, '@chengdu': 500, '@hongkong': 30}
+assert len(HM) == 7 and len(NP) == len(re.findall(r"^\w+:\{(?:hc:'@\w+',)?n:'", near[near.index('const NPL='):near.index('const WORDN=')], re.M)) >= 30, '去处没认全'
+NWL = [(k, a, o, EL.get(k, 10)) for k, a, o in HM] + [(k, a, o, int(e)) for k, a, o, e in NP]
+WXN = {'days': 12, 'order': [x[0] for x in NWL], 'lat': [x[1] for x in NWL], 'lon': [x[2] for x in NWL], 'ele': [x[3] for x in NWL], 'tz': ['Asia/Shanghai'] * len(NWL)}
+# 只有短途才用得上的物品图：短途的清单里有，出差旅行的清单和物品库里没有
+cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
+key = lambda s: set(re.findall(r"[ ,{\n](\w+):\{n:'", s))
+FAR = key(cut(read('js/02-trip.js'), 'const CAT=', 'const PLUG')) | set(re.findall(r"\['(\w+)','[^']+','(?:case|pack)',/", read('js/03-data.js')))
+NIT = (key(cut(near, 'const NC={', '/* 清单按哪份预报配')) | set(re.findall(r"\['(\w+)','[^']+'\]", cut(read('js/11b-scene.js'), 'const SLB=', 'let SE;')))) - FAR | {'trunk', 'hpack'}
+assert 30 < len(NIT) < 60, '短途的物品图没认全'
+SHELL = [f for f in names if f[:2] not in ('c/', 'm/', 'n/', 'p/') and not f.endswith('.mp3') and not (f[:2] == 's/' and re.sub(r'(-[01])?\.webp$', '', f[2:]) in NIT)] + ['c/shenzhen.webp']   # 播报的声音跟着城市照片一起存，不拦着网页先能用
 open(os.path.join(R, 'sw.js'), 'w', encoding='utf8').write(read('sw.js').replace('__FILES__', json.dumps(FILES, separators=(',', ':'))).replace('__SHELL__', json.dumps(SHELL, separators=(',', ':'))))
 print('sw.js', len(FILES), '个文件，先存', len(SHELL), '个')
 save = lambda d, s: open(os.path.join(d, 'index.html'), 'w', encoding='utf8').write(s)
@@ -59,7 +71,7 @@ if '--proto' in sys.argv:
         p = os.path.join(R, f)
         if os.path.isdir(p) and f in DIRS: shutil.copytree(p, W + '/' + f)
         elif f.endswith(('.webp', '.woff2', '.mp3')): shutil.copy(p, W)
-    save(W, page('', day).replace('爱出行 1.7 交互原型', TITLE)); print('原型', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')
+    save(W, page('', day)); print('原型', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')
 if '--website' in sys.argv:
     W = os.path.join(sys.argv[sys.argv.index('--website') + 1], 'public/words/vibe-coding')
     if not os.path.isdir(W): sys.exit('没找到 ' + W)
@@ -68,5 +80,5 @@ if '--website' in sys.argv:
         p = os.path.join(R, f)
         if os.path.isdir(p) and f in DIRS: shutil.copytree(p, W + '/' + f)
         elif f.endswith(('.webp', '.woff2', '.jpg', '.js', '.mp3', '.webmanifest')): shutil.copy(p, W)
-    json.dump(WXC, open(W + '/weather-cities.json', 'w'), separators=(',', ':'))
+    json.dump(WXC, open(W + '/weather-cities.json', 'w'), separators=(',', ':')); json.dump(WXN, open(W + '/weather-near-cities.json', 'w'), separators=(',', ':'))
     save(W, page(WEB)); print('个人网站', W, sum(len(f) for _, _, f in os.walk(W)), '个文件')

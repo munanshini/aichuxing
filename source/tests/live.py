@@ -23,6 +23,7 @@ with sync_playwright() as p:
     def ctx(sw='block',**k):
         c=b.new_context(service_workers=sw,viewport={'width':390,'height':760},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**k);c.wx=None;c.hits=[]
         def h(r):
+            if 'wind_gusts' in r.request.url:return r.abort()# 附近的那份另外查，见 nearlive.py
             c.hits.append(r.request.url);w=c.wx
             if w is None:r.abort()
             elif isinstance(w,int):r.fulfill(status=w,body='{"error":true,"reason":"Daily API request limit exceeded."}')
@@ -30,7 +31,7 @@ with sync_playwright() as p:
         c.site=None;c.sh=[]
         def st(r):
             c.sh.append(1);r.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body=c.site) if c.site is not None else r.fulfill(status=404)
-        c.route('https://zhangnanai.com/**/weather.json',st);c.route('https://api.open-meteo.com/**',h);return c
+        c.route('https://zhangnanai.com/**/weather.json',st);c.route('https://zhangnanai.com/**/weather-near.json',lambda r:r.abort());c.route('https://api.open-meteo.com/**',h);return c
     def at(c,cst,h='',u=U):
         g=c.new_page();g.set_default_timeout(6000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]))
         if cst:g.clock.set_fixed_time(Z(cst))
@@ -38,7 +39,7 @@ with sync_playwright() as p:
     T=lambda g,s:g.locator(s).first.inner_text().replace('\n',' ')
     txt=lambda g,s:g.evaluate("s=>document.querySelector(s).textContent",s)
     E=lambda g,s:g.evaluate(s)
-    def guest(g):g.click('.lgb .lk2');g.click('.pk footer .lk2');g.wait_for_timeout(150)
+    def guest(g):g.click('.lgb .lk2');g.click('.sp footer .lk2');g.click('.pk:not(.sp) footer .lk2');g.wait_for_timeout(150)
     def new(g,to,a,z,k='work',f='14:00'):
         E(g,"(home(),trip(null,'%s'),NT.a='%s',NT.b='%s',NT.k='%s',NT.f='%s',ntOk(),null)"%(to,a,z,k,f));g.wait_for_timeout(200);return E(g,'TR.id')
     W="document.querySelector('#inf .wxd')"
@@ -155,7 +156,7 @@ with sync_playwright() as p:
     v.shutdown();v.server_close();g.reload();g.wait_for_timeout(1200);ck('断网能打开',g.locator('.tc').count()==1 and T(g,'.tc b')=='东京',g.url);BAD="[...document.querySelectorAll('.phone img')].filter(i=>i.offsetParent&&i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src'))";ck('断网首页图都在',E(g,BAD)==[],E(g,BAD));g.click('.tc');E(g,"(stage('night'),null)");n0=E(g,'cnt().in');g.click('#belt .go');g.wait_for_timeout(300);ck('断网能装箱',E(g,'cnt().in')==n0+1);E(g,"(bigMap('tokyo',0),null)");g.wait_for_timeout(600);ck('断网能看地图',E(g,"[...document.querySelectorAll('.bm img')].every(i=>i.naturalWidth>0)") and '没网也能看' in T(g,'.bm h2'));E(g,"(popAll(),login(),null)");g.wait_for_timeout(300);E(g,"(picker(true),null)");g.wait_for_timeout(500);ck('断网选城市的小图都在',E(g,"[...document.querySelectorAll('.pw img')].filter(i=>i.complete).every(i=>i.naturalWidth>0)"));E(g,"closeFs()");E(g,"(openTrip(TRIPS[0].id),document.querySelector('#inf').scrollIntoView(),null)");g.wait_for_timeout(700);ck('断网行程页照片都在',E(g,BAD)==[],E(g,BAD))
     q=c.new_page();q.goto(Q+'?v=abc#t=tokyo.'+a+'.'+z+'.work.1400');q.wait_for_timeout(700);ck('断网时带参数的网址也能打开',T(q,'#tt').startswith('东京'));q.close();ck('没报错10',not g.er,g.er)
     # 换新版：改了标题和一张图，重新拼一次
-    s=open(S+'/source/build.py',encoding='utf8').read().replace("TITLE = '爱出行 1.7'","TITLE = '爱出行 新版'");open(S+'/source/build.py','w',encoding='utf8').write(s);shutil.copy(S+'/s/coat.webp',S+'/s/tee.webp');shutil.copy(S+'/p/tokyo-2.webp',S+'/p/tokyo-1.webp');subprocess.run([sys.executable,S+'/source/build.py'],check=True,capture_output=True)
+    s=open(S+'/source/build.py',encoding='utf8').read().replace("TITLE = '爱出行 1.8'","TITLE = '爱出行 新版'");open(S+'/source/build.py','w',encoding='utf8').write(s);shutil.copy(S+'/s/coat.webp',S+'/s/tee.webp');shutil.copy(S+'/p/tokyo-2.webp',S+'/p/tokyo-1.webp');subprocess.run([sys.executable,S+'/source/build.py'],check=True,capture_output=True)
     v=up(port);g.reload();g.wait_for_timeout(800);ck('有网一打开就是新版',g.title()=='爱出行 新版',g.title());same=lambda f,o:E(g,"async([f,o])=>{const h=async u=>{const b=await(await fetch(u,{cache:'reload'})).arrayBuffer();return[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()};return await h(f)==await h(o)}") if 0 else g.evaluate("async([f,o])=>{const h=async u=>{const b=await(await fetch(u)).arrayBuffer();return[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()};return await h(f)==await h(o)}",[f,o])
     t=0
     while t<30 and not(same('s/tee.webp','s/coat.webp') and same('p/tokyo-1.webp','p/tokyo-2.webp')):g.wait_for_timeout(500);t+=1
@@ -171,7 +172,7 @@ with sync_playwright() as p:
     c=ctx('allow',user_agent=WXI);c.add_init_script("delete Navigator.prototype.serviceWorker");g=at(c,'2026-12-26T10:00');guest(g);E(g,"(me(),null)");ck('微信里写存不了','这里存不了' in T(g,'#ofs'));g.click('[data-act=ofl]');x=T(g,'.sheet');ck('提示换到 Safari','Safari' in x and '微信里存不了' in x,x);g.click('[data-act=mvc]');g.wait_for_timeout(100);ck('复制的是带清单的链接','#m=' in E(g,'navigator.clipboard.readText()'));ck('没报错12',not g.er,g.er);c.close()
     # ---- 新弹层在各种屏幕上放得下 ----
     for w,h in((320,568),(360,640),(390,664),(430,932)):
-        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');c.route(re.compile('api.open-meteo.com|weather.json'),lambda r:r.abort());g=at(c,'2026-12-26T10:00');lg=E(g,"(()=>{const a=document.querySelector('.lgt').getBoundingClientRect(),b=document.querySelector('.lgc h1').getBoundingClientRect(),c=document.querySelector('.agr').getBoundingClientRect(),n=document.querySelector('.lgn').getBoundingClientRect();return[a.bottom<=b.top+1,c.bottom<=innerHeight+1,n.left>=0&&n.right<=innerWidth]})()");ck(f'{w}×{h} 登录页放得下',all(lg),lg);guest(g);new(g,'london','2027-01-04','2027-01-07');E(g,"(ORDER.forEach(k=>U.st[k]='2026-12-01'),C.note.passport='一二三四五六七八九十一二三四五六七八',null)")
+        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN');c.route(re.compile('api.open-meteo.com|weather[a-z-]*.json'),lambda r:r.abort());g=at(c,'2026-12-26T10:00');lg=E(g,"(()=>{const a=document.querySelector('.lgt').getBoundingClientRect(),b=document.querySelector('.lgc h1').getBoundingClientRect(),c=document.querySelector('.agr').getBoundingClientRect(),n=document.querySelector('.lgn').getBoundingClientRect();return[a.bottom<=b.top+1,c.bottom<=innerHeight+1,n.left>=0&&n.right<=innerWidth]})()");ck(f'{w}×{h} 登录页放得下',all(lg),lg);guest(g);new(g,'london','2027-01-04','2027-01-07');E(g,"(ORDER.forEach(k=>U.st[k]='2026-12-01'),C.note.passport='一二三四五六七八九十一二三四五六七八',null)")
         for n,s in(('我的','me()'),('贴纸','stkS()'),('离线','oflS2()'),('搬家','mvo()'),('隐私',"A.doc({dataset:{v:'隐私政策'}})"),('清空','A.again0()'),('两地时间','zone()')):
             E(g,f"({s},null)");g.wait_for_timeout(100);r=E(g,"(()=>{const s=[...document.querySelectorAll('.sheet .sh')].at(-1),q=s.getBoundingClientRect(),o=[...s.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('svg,.two')}).length;return[s.scrollWidth<=s.clientWidth+1,q.top>=0,!o]})()");ck(f'{w}×{h} {n} 放得下',all(r),r);E(g,'popAll()')
         E(g,"(S.k='door',S.hit=1,all().forEach(i=>S.st[i.id]=1),party(),null)");g.wait_for_timeout(900);r=E(g,"(()=>{const a=document.querySelector('.pu').getBoundingClientRect();return[a.top,a.bottom<=innerHeight]})()");ck(f'{w}×{h} 起飞结尾放得下',r[0]>40 and r[1],r);ck(f'{w}×{h} 没报错',not g.er,g.er);c.close()

@@ -20,7 +20,7 @@ SPY="""(()=>{const f=CanvasRenderingContext2D.prototype.fillText;window.CDX=[];C
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(w=390,h=760,**k):
-        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],accept_downloads=True,**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather.json',lambda r:r.abort());return c
+        c=b.new_context(service_workers='block',viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],accept_downloads=True,**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather*.json',lambda r:r.abort());return c
     def at(c,cst,h=''):
         g=c.new_page();g.set_default_timeout(8000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]));g.add_init_script(SPY);g.clock.set_fixed_time(Z(cst));g.goto(U+h);g.wait_for_timeout(500);return g
     H=lambda to,a='2027-01-06',z='2027-01-10',k='work',f='1420':f'#t={to}.{a}.{z}.{k}.{f}'

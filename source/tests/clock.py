@@ -12,12 +12,12 @@ def utc(cst):  # 深圳时间 → 毫秒
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(ua=None,**k):
-        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);c.route(re.compile('api.open-meteo.com|weather.json'),lambda r:r.abort());return c
+        c=b.new_context(service_workers='block',viewport={'width':390,'height':700},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='zh-CN',permissions=['clipboard-read','clipboard-write'],**({'user_agent':ua} if ua else {}),**k);c.route(re.compile('api.open-meteo.com|weather[a-z-]*.json'),lambda r:r.abort());return c
     def at(c,cst,ins=False):
         g=c.new_page();g.set_default_timeout(5000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:300]));g.on('response',lambda r:g.er.append(f'{r.status} {r.url}') if r.status>=400 else None)
         g.clock.install(time=utc(cst)) if ins else g.clock.set_fixed_time(utc(cst));g.goto(U);g.wait_for_timeout(500);return g
     T=lambda g,s:g.locator(s).first.inner_text().replace('\n',' ')
-    def guest(g):g.click('.lgb .lk2');g.click('.pk footer .lk2');g.wait_for_timeout(200)
+    def guest(g):g.click('.lgb .lk2');g.click('.sp footer .lk2');g.click('.pk:not(.sp) footer .lk2');g.wait_for_timeout(200)
     # 第一次打开
     c=ctx();g=at(c,'2026-12-25T14:46');ck('登录页写明只是体验流程','体验流程' in T(g,'.lgn') and '只在这台手机上' in T(g,'.lgn'));guest(g);ck('示例行程是明天出发','明天 14:20 起飞' in T(g,'.tc') and '12月26日到12月30日' in T(g,'.tc'),T(g,'.tc'));ck('首页是真实时间','那边 10:46' in T(g,'.tc'),T(g,'.tc'))
     g.click('.tc');g.wait_for_timeout(300);ck('两地时间是现在',T(g,'#ta')=='深圳 周五 14:46' and T(g,'#tb')=='迪拜 周五 10:46',T(g,'#ta')+T(g,'#tb'));ck('下次提醒是今晚','今晚 21:00 叫你' in T(g,'#nx'),T(g,'#nx'));ck('停在前一晚',g.evaluate('S.k')=='night')
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     g.click('.dock [data-v=back]');g.wait_for_timeout(200);ck('看返程时两边对调',T(g,'#ta')=='迪拜 周五 10:46' and T(g,'#tb')=='深圳 周五 14:46' and '5 天后返程' in T(g,'#td'),T(g,'#ta')+T(g,'#tb')+T(g,'#td'))
     g.wait_for_timeout(300);g.close();g=at(c,'2026-12-25T22:30');ck('关掉再开，进度还在',f'已带 {n1}' in T(g,'.tc .ft') and g.locator('.fs.lg').count()==0,T(g,'.tc .ft'));g.click('.tc');g.wait_for_timeout(200);ck('回到真实的那一步',g.evaluate('S.k')=='night' and g.evaluate('cnt().in')==n1);ck('过了 21 点，提醒说明早','明早 9:20 叫你' in T(g,'#nx'),T(g,'#nx'));ck('没报错1',not g.er,g.er)
     # 建一趟真的
-    g.click('.hub');g.click('.hub');g.click('.sm .wn[data-v=barcelona]') if g.locator('.sm .wn[data-v=barcelona]').count() else None
+    g.click('.hub');g.click('.hub');g.click('.sct.in [data-v=work]');g.click('.sm .wn[data-v=barcelona]') if g.locator('.sm .wn[data-v=barcelona]').count() else None
     g.evaluate("(NT.a='2027-01-04',NT.b='2027-01-07',NT.f='14:00',rCal(),null)");g.click('[data-act=ntok]');g.wait_for_timeout(400);tid=g.evaluate('TR.id');ck('新行程从零开始',g.evaluate("[S.k,todoLeft()==TODO.length,cnt().in].join()")=='prep,true,0',g.evaluate("[S.k,todoLeft(),TODO.length,cnt().in].join()"));ck('写着几天后','10 天后起飞' in T(g,'#td'),T(g,'#td'));ck('下次提醒写日期','1/1 20:00 叫你' in T(g,'#nx') or '20:00 叫你' in T(g,'#nx'),T(g,'#nx'));print('  新行程',T(g,'#tt'),'|',T(g,'#nx'))
     g.click('.mon [data-act=todo]');g.click('.dock [data-v=night]');g.wait_for_timeout(200);ck('前一晚也是空箱子',g.evaluate('cnt().in')==0);ck('还早，不说明早','明早' not in T(g,'#belt') and '出门前' in T(g,'#belt'),T(g,'#belt'));g.click('#belt .go');g.wait_for_timeout(500);g.close()
     for cst,k,w in(('2026-12-31T10:00','prep','4 天后起飞'),('2027-01-03T19:00','night','明天 14:00 起飞'),('2027-01-04T08:00','door','今天 14:00 起飞'),('2027-01-04T16:00','back','3 天后返程'),('2027-01-06T09:00','back','明天返程'),('2027-01-07T09:00','back','今天返程')):

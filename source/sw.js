@@ -1,7 +1,7 @@
 /* 没网也能用。build.py 会把文件清单填进来，放到网页旁边。
    - 网页本身：有网就取最新的，3 秒没取到先用存着的那份，后台接着取，下次打开就是新的
    - 图片和字体：每个文件带着内容的指纹。指纹没变就用存着的，变了就重新下载，下好了才删旧的
-   - 只存首页要用的和常去城市的，别的照旧从网上取 */
+   - 只存首页要用的、常去城市的和短途要用的，别的照旧从网上取 */
 const F = __FILES__, SHELL = __SHELL__, C = 'aichuxing-16', B = new URL('./', self.location).pathname, WAIT = 3000
 const key = f => f + '?h=' + F[f], rel = u => new URL(u).pathname.replace(B, ''), hashed = r => rel(r.url) + new URL(r.url).search
 const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 5).map(x => x.toString(16).padStart(2, '0')).join('')

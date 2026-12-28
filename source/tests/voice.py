@@ -18,14 +18,14 @@ TTS="""(()=>{window.SAID=[];class U0{constructor(t){this.text=t}}window.SpeechSy
 with sync_playwright() as p:
     b=p.chromium.launch()
     def ctx(w=390,h=760,sw='block',**k):
-        c=b.new_context(service_workers=sw,viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='zh-CN',**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather.json',lambda r:r.abort());return c
+        c=b.new_context(service_workers=sw,viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='zh-CN',**k);c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather*.json',lambda r:r.abort());return c
     def pg(c,u,init='',now=''):
         g=c.new_page();g.set_default_timeout(8000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]))
         if init:g.add_init_script(init)
         if now:g.clock.install(time=Z(now));g.clock.resume()
         g.goto(U+u);g.wait_for_timeout(500);return g
     def demo(c,k='night',init=''):
-        g=pg(c,'?d=2026-12-26',init);E(g,"(A.guest({dataset:{}}),A.pkno(),null)");g.wait_for_timeout(350);E(g,f"(openTrip('demo','{k}'),null)");g.wait_for_timeout(350);E(g,LOG);return g
+        g=pg(c,'?d=2026-12-26',init);E(g,"(A.guest({dataset:{}}),A.spno({}),A.pkno(),null)");g.wait_for_timeout(350);E(g,f"(openTrip('demo','{k}'),null)");g.wait_for_timeout(350);E(g,LOG);return g
     def until(g,js,ms=9000):
         try:g.wait_for_function(js,timeout=ms);return True
         except Exception:return False
@@ -55,6 +55,25 @@ with sync_playwright() as p:
     ck('数字够用',E(g,"[...Array(40)].every((_,i)=>has(VC,i+1+'样'))&&[...Array(12)].every((_,i)=>has(VC,i+1+'件'))&&[...Array(24)].every((_,i)=>has(VC,i+'点'))"))
     ck('录音都解得开、长短对得上',E(g,"(async()=>{const L=Object.keys(VC);let bad=[];for(const k of L){const x=await vGet(k),ms=x.p.length/x.R*1000;let m=0;for(const v of x.p)m=Math.max(m,Math.abs(v));if(Math.abs(ms-VC[k][2])>3||m<.1||m>1.15)bad.push([k,ms|0,m.toFixed(2)])}return bad.length?bad.slice(0,8).join(' '):''})()")=='',E(g,"(async()=>{const L=Object.keys(VC);let bad=[];for(const k of L){const x=await vGet(k);let m=0;for(const v of x.p)m=Math.max(m,Math.abs(v));if(m<.1||m>1.15)bad.push(k+m.toFixed(2))}return bad.slice(0,9).join(' ')})()"))
     ck('没报错1',not g.er,g.er);c.close()
+
+    # ---- 短途：30 个去处和自己写的地方、冷热晴雨、四个环节、装到不同程度 ----
+    c=ctx();g=demo(c);c.near=[]
+    g.on('request',lambda q:c.near.append(q.url) if 'voice-near' in q.url else None)
+    r=E(g,"""()=>{const bad=[],miss=new Set;let n=0;const num=(t,u)=>parseInt(t.find(x=>x.t.endsWith(' '+u))?.t||'0'),WV=[[20,12,5,'partly',0,10,20,2],[34,27,70,'rain',30,20,55,95],[16,8,40,'rain',1,15,42,61],[3,-6,10,'clear',0,20,60,0],[38,30,5,'clear',0,5,10,0],[6,-2,65,'snow',3,10,20,73]],from=dn(SNAP.from,'2027-01-01');
+     const say=x=>x.map(t=>t.t.trim()+t.p).join('');
+     for(const h of['shenzhen','@guangzhou','@shanghai'])for(const s of SCO.filter(k=>!SCN[k].far))for(const p of[...plOf(SCN[s],h),''])for(const q of SCN[s].ask?.[2].map(x=>x[0])||['1'])for(const v of WV){
+      const t={id:'v'+n++,near:1,k:'near',s,to:p,hc:h,pn:p?'':'某地',go:60,len:4,q,a:'2027-01-02',f:p?NPL[p].leave:'09:00',two:p?0:s=='camp'||s=='city'};t.b=(p?NPL[p].two:t.two)?dd(t.a,1):t.a;regN(t);for(const k of[t.to,h])for(let i=0;i<4;i++)(SNAP.d[k]=[...SNAP.d[k]])[from+i]=v;pin(t);use(t);
+      for(const st of['prep','night','door','back'])for(const f of[0,.4,1]){S.k=st;S.hit=1;S.st={};S.todo={};S.spot={};const A=all();A.forEach((i,j)=>{if((j*7+n)%10<f*10)S.st[i.id]=1});TODO.forEach((d,j)=>S.todo[d[0]]=(j*3+n)%10<f*10);for(let j=0;j<4;j++)if(j<f*4)S.spot[j]=1;const tag=[p||'自己写的',h,s,q,v[0],st,f].join();
+       for(const full of[true,false]){const P=voT(full),[I,O,M]=P.map(s=>s.t),is=s=>s.filter(x=>x.r[0]=='i').map(x=>x.r.slice(1)).sort().join(),ids=a=>a.map(i=>i.id).sort().join(),tx=say(I)+say(O)+say(M);
+        for(const x of[...I,...O,...M]){if(!has(VC,x.k)&&x.t!='去某地')miss.add(x.k||x.t);if(/undefined|NaN|null/.test(x.k+x.t))bad.push(tag+' 坏词 '+x.t)}
+        for(const s of[I,O,M]){if(!s.length)bad.push(tag+' 有一段是空的');else if(s.at(-1).p!='。')bad.push(tag+' 没说完就停 '+say(s))}
+        if(/旅客|登箱|安检|退房|箱子|航班|起飞/.test(tx.replace(/保温箱/g,'')))bad.push(tag+' 说了出差的话 '+tx);
+        const lf=A.filter(i=>!on(i.id)),L=st=='night'?lf.filter(i=>i.t=='night'):lf;if(st=='night'||st=='door'){if(is(O)!=ids(L))bad.push(tag+' 还差的不对');if(P[1].n!=L.length||L.length&&num(O,'样')!=L.length)bad.push(tag+' 还差的数不对')}
+        const F=nfit();if(st!='back'&&F.v==0&&!say(M).includes('这天别去'))bad.push(tag+' 该别去的没说 '+say(M));if(st!='back'&&F.v==2&&/别去|凑合/.test(say(M)))bad.push(tag+' 适合的说成别去');if(st=='night'&&!/那天最低.+最高.+天黑时间/.test(say(M)))bad.push(tag+' 没说冷热和天黑 '+say(M));if(st=='door'&&!/出门时间/.test(say(M)))bad.push(tag+' 没说几点出门')}}
+      for(const k in STG)for(const x of voR(k))if(!has(VC,x.k)&&x.t!='去某地')miss.add('试听 '+x.k);delete SS[t.id];delete KT[t.id]}
+     use(TRIPS[0]);return{n,bad:[...new Set(bad)].slice(0,8),miss:[...miss]}}""")
+    ck('短途 %d 趟，念的和画面对得上'%r['n'],not r['bad'],r['bad']);ck('短途每个词都有录音',not r['miss'],r['miss']);ck('出差的播报不下载短途那份录音',not c.near)
+    E(g,"(nearB(null,'hike','baiyun'),nbOk(),null)");g.wait_for_timeout(300);g.click('#vob');ck('短途真的在放，这时才下载那份录音',until(g,"VO&&VO.go&&!VA.paused&&VA.currentTime>.4") and len(set(c.near))==1,(c.near,T(g,'#belt')));ck('先说去哪',E(g,'LOG.at(-1)').startswith('去白云山，正在装包。') or E(g,'LOG.at(-1)').startswith('去白云山，提前要办的事'),E(g,'LOG.at(-1)'));E(g,fast);ck('短途念得完',until(g,"VO&&VO.st=='end'",15000));ck('没报错15',not g.er,g.er);c.close()
 
     # ---- 点一下就报，念到哪亮到哪，念完回到原来的样子 ----
     c=ctx();g=demo(c);tab=E(g,'S.tab');ck('按钮在',T(g,'#vob')=='播报');bb=g.locator('#vob').bounding_box();ck('按钮够大',bb['height']>=32 and bb['width']>=32,bb)
@@ -150,14 +169,14 @@ with sync_playwright() as p:
         ck('没报错12',not g.er,g.er);c.close()
 
     # ---- 电脑上看，旁边的目录点一下就能听 ----
-    c=b.new_context(service_workers='block',viewport={'width':1280,'height':800},locale='zh-CN');c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather.json',lambda r:r.abort());g=pg(c,'?d=2026-12-26');g.click('#gd [data-v=talk]');ck('目录里点得到',until(g,"VO&&VO.go&&!VA.paused"));ck('没报错13',not g.er,g.er);c.close()
+    c=b.new_context(service_workers='block',viewport={'width':1280,'height':800},locale='zh-CN');c.route('https://api.open-meteo.com/**',lambda r:r.abort());c.route('https://zhangnanai.com/**/weather*.json',lambda r:r.abort());g=pg(c,'?d=2026-12-26');g.click('#gd [data-v=talk]');ck('目录里点得到',until(g,"VO&&VO.go&&!VA.paused"));ck('没报错13',not g.er,g.er);c.close()
 
     # ---- 断网也能报：自己开一个小服务器，存好以后关掉 ----
     R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'))
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(s,*a):pass
     v=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=R));threading.Thread(target=v.serve_forever,daemon=True).start();u=f'http://127.0.0.1:{v.server_port}/'
-    c=ctx(sw='allow');g=c.new_page();g.set_default_timeout(8000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]));g.goto(u);g.wait_for_timeout(500);E(g,"(A.guest({dataset:{}}),A.pkno(),U.cities=['dubai'],save(),null)")
+    c=ctx(sw='allow');g=c.new_page();g.set_default_timeout(8000);g.er=[];g.on('pageerror',lambda e:g.er.append(str(e)[:400]));g.goto(u);g.wait_for_timeout(500);E(g,"(A.guest({dataset:{}}),A.spno({}),A.pkno(),U.cities=['dubai'],save(),null)")
     ck('声音跟着城市一起存',any(E(g,"oflKeys().then(()=>OFF0.has(VF)&&oflOk())") or g.wait_for_timeout(500) for _ in range(90)),E(g,'[...OFF0].filter(f=>/voice/.test(f))'));g.wait_for_timeout(600)
     v.shutdown();v.server_close();g.reload();g.wait_for_timeout(900);E(g,"(openTrip(TRIPS[0].id,'night'),null)");g.wait_for_timeout(500);g.click('#vob');ck('断网也出声',until(g,"VO&&VO.go&&!VA.paused&&VA.currentTime>.3"),T(g,'.toast'));ck('没报错11',not g.er,g.er);c.close();b.close()
 print(f'{ok} 项通过，{no} 项没过');sys.exit(no>0)
