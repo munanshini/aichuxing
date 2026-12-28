@@ -113,7 +113,7 @@ function vo(i=0,full,auto){if(V!='trip'||!TR)return;if(!U.vo){U.vo=true;save()}c
   end:(ok,e)=>{if(VO!=my)return;voMark('');voTop();my.y=0;my.lv=0;if(!ok&&auto)return voStop();if(!ok&&e!='tap')toast('这里放不出声音，先看字幕');my.st=e=='tap'?'tap':'end';if(S.tab!=tab){S.tab=tab;rMon()}rVob();if(auto)return void setTimeout(()=>VO==my&&voStop(),700);voCard()}})}
 /* keep：用户自己点了别的，就停在他正看的地方 */
 function voStop(keep){clearTimeout(vaT);if(!VO)return;const o=VO;o.h?.stop();if(!keep)voTop();VO=null;P.classList.remove('voc');voMark('');$('#belt').setAttribute('aria-live','polite');rVob();if(V!='trip'||!TR||S.k!=o.k)return;if(!keep&&S.tab!=o.tab){S.tab=o.tab;rMon()}rBelt()}
-const VI='<path d="M4 10v4h3.200l8.300 4.300V5.700L7.200 10zM18.300 9.300a4 4 0 0 1 0 5.400M7.600 14.300l1.200 4.700h2.300l-.9-3.300"/>',rVob=()=>{const b=$('#vob'),p=VO&&!VO.st;b.className='vob'+(p?' on':'');b.innerHTML=p?'<u><i></i><i></i><i></i></u><span>停下</span>':ic(VI)+'<span>播报</span>';b.setAttribute('aria-label',p?'停下播报':'播报这一步：已经有什么，还差什么')};rVob();
+const VI='<path d="M4 10v4h3.200l5 4V6l-5 4zM16 9.200a4 4 0 0 1 0 5.600M18.500 6.800a7.500 7.500 0 0 1 0 10.400"/>',rVob=()=>{const b=$('#vob'),p=VO&&!VO.st;b.className='vob'+(p?' on':'');b.innerHTML=p?'<u><i></i><i></i><i></i></u>':ic(VI);b.setAttribute('aria-label',p?'停下播报':'念给我听：已经有什么，还差什么')};rVob();
 /* 已经存在手机里的先读进来，点了马上就响。没存的，听过播报的人才提前下，不白费流量 */
 const voPre=()=>{if(OFF0.has(VF)||!OFOK&&(U.vo||U.va)&&!navigator.connection?.saveData)setTimeout(()=>{if(V=='trip')for(const n of TR?.near?[0,1]:[0])vFile(n).catch(()=>{})},1500)};
 /* ===== 自动播报：换到一个环节报一遍，装好一样报一声 ===== */

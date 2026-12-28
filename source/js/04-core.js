@@ -9,7 +9,7 @@ const LAB=$('meta[name=lab]')?.content||'',WEB=!!LAB,PT=WEB?'现在只是体验�
 /* 今天和现在几点，都按深圳时间。网址带 ?d=2026-12-26 就定在那一天，四个时间点各用自己的钟点，方便演示和测试 */
 const PROTO=$('meta[name=sim]')?.content||'',SIM=(new URLSearchParams(location.search).get('d')||PROTO).match(/^20\d\d-\d\d-\d\d$/)?.[0]||'',szNow=()=>new Date(Date.now()+288e5).toISOString(),NOW0=SIM||szNow().slice(0,10),nowH=()=>{const s=szNow();return+s.slice(11,13)+s.slice(14,16)/60};
 /* ===== 存在这台手机上的：C 我的清单（跟着人走），U 登录和常去城市，TRIPS 行程 ===== */
-const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,va:false,vo:false,un:{},st:{},me:'',sc:[],nc:{},go:[]}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,PROTO?9:1),b:dd(NOW0,PROTO?13:5),k:'work',f:'14:20',l:'19:20',g:'16:10'},/* 短途的示例：下一个周六，去住的城市附近那个目的的头一处。没有整理好的去处就不摆 */DEMN=(k='hike')=>{const c=scn(k),to=plOf(c)[0],p=NPL[to],n=(6-new Date(dz(NOW0)).getUTCDay()+7)%7,a=dd(NOW0,n<2?n+7:n);return p&&{id:'near0',near:1,s:k,to,hc:hcK(),a,b:p.two?dd(a,1):a,k:'near',f:p.leave,q:c.ask?.[3]||'1'}},DEMOS=()=>PROTO?[DEMN(),{...DEMO}]:[{...DEMO}];
+const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,va:false,vo:false,un:{},st:{},me:'',sc:[],nc:{},go:[],big:0}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,PROTO?9:1),b:dd(NOW0,PROTO?13:5),k:'work',f:'14:20',l:'19:20',g:'16:10'},/* 短途的示例：下一个周六，去住的城市附近那个目的的头一处。没有整理好的去处就不摆 */DEMN=(k='hike')=>{const c=scn(k),to=plOf(c)[0],p=NPL[to],n=(6-new Date(dz(NOW0)).getUTCDay()+7)%7,a=dd(NOW0,n<2?n+7:n);return p&&{id:'near0',near:1,s:k,to,hc:hcK(),a,b:p.two?dd(a,1):a,k:'near',f:p.leave,q:c.ask?.[3]||'1'}},DEMOS=()=>PROTO?[DEMN(),{...DEMO}]:[{...DEMO}];
 let C=C0(),CF=C,U=U0(),TRIPS=DEMOS();
 const KEY=PROTO?'aichuxing-1.8p':'aichuxing-1.6';
 /* 装到哪了也一起存，关掉再打开还在。按固定日期演示时不存进度 */
@@ -51,12 +51,12 @@ function preset(){const k=S.k,D=isD(TR);S.st={};S.todo={};if(!SIM&&!D){S.umb=2;S
  if(k=='night'&&D)for(const i of TR.near?['trash','masks','whistle','towel','sunscreen']:['scarf','sunscreen','sneaker','under','pen','cards'])if(BASE[i]||!TR.near)S.st[i]=1;if(k=='door')for(const i of all())if(i.t=='night'&&i.id!=(BASE.glasses?'glasses':'masks'))S.st[i.id]=1;if(k=='back')for(const i of all())S.st[i.id]=1;S.umb=D&&!TR.near&&k=='night'&&!BASE.umbrella?0:2;S.pass=S.fin=S.mdone=false}
 const hit=()=>S.hit=1;
 const cnt=()=>{const a=all(),m=a.filter(i=>i.must),r=a.filter(i=>!i.must),f=x=>x.filter(i=>on(i.id)).length;return{t:a.length,in:f(a),mt:m.length,mi:f(m),rt:r.length,ri:f(r),late:a.filter(i=>!on(i.id)&&i.t=='door').length}};
-/* 传送带的顺序：先箱子后随身包，每个包里必带的先来 */
-function queue(){if(S.k=='prep'||S.k=='back')return[];return all().filter(i=>!on(i.id)&&i.bag!='body'&&(S.k=='door'||i.t=='night')).map((i,k)=>[(i.bag=='case'?0:100)+(i.must?0:50)+(S.k=='door'&&i.t=='night'?-40:0)+k/100,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+/* 装的顺序：正在看的包先来，再是箱子、随身包；每个包里必带的先来 */
+function queue(){if(S.k=='prep'||S.k=='back')return[];return all().filter(i=>!on(i.id)&&i.bag!='body'&&(S.k=='door'||i.t=='night')).map((i,k)=>[(i.bag==S.tab?-200:i.bag=='case'?0:100)+(i.must?0:50)+(S.k=='door'&&i.t=='night'?-40:0)+k/100,i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const now=()=>S.sel?item(S.sel):S.umb==1||AL().length||VD()?null:queue()[0];
 const todoLeft=()=>TODO.filter(t=>!S.todo[t[0]]).length;
 /* 这一刻进度条该显示什么 */
-const wing=()=>{const c=cnt();return S.k=='prep'?[['t',TODO.length,TODO.length-todoLeft()]]:S.k=='back'?[['t',4,Object.keys(S.spot).length]]:[['m',c.mt,c.mi],['r',c.rt,c.ri]]},WL=()=>({prep:['已办','件'],back:['已看','处']}[S.k]||['已带','样']);
+const wing=()=>{const c=cnt();return S.k=='prep'?[['t',TODO.length,TODO.length-todoLeft()]]:S.k!='back'?[['m',c.mt,c.mi],['r',c.rt,c.ri]]:onWay()?[['r',c.mt,c.mi],['r',c.rt,c.ri]]:[['t',4,Object.keys(S.spot).length]]},WL=()=>S.k=='back'&&onWay()?['已带','样']:({prep:['已办','件'],back:['已看','处']}[S.k]||['已带','样']);
 const prog=()=>{const G=wing(),t=G.reduce((s,g)=>s+g[1],0),d=G.reduce((s,g)=>s+g[2],0);return{G,t,d,p:t?d/t:0}};
 /* ===== 物品在包里的位置：预设的用排好的，自己加的找最空的地方 ===== */
 const PB=b=>TR.near?npack(b):b=='case'?POS.case[ZN]:POS.pack;
@@ -71,9 +71,8 @@ const noise=(t,f0,f1,v,w=0)=>{if(!U.snd)return;try{const a=ac(),n=a.currentTime+
 const TAP=$('#tap'),buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p);else if(!still())TAP.click()}catch{}};
 const PENTA=[523,587,659,784,880,1047,1175,1319,1568];
 const snd={put:(k=0)=>{tone(170,.09,.16,0,'triangle');tone(PENTA[Math.min(k,8)],.09,.045,.05);buzz(10)},lit:k=>tone(PENTA[Math.min(k,8)]*2,.12,.028),ok:()=>{tone(1180,.1,.06);tone(1570,.14,.05,.09)},bad:()=>{tone(210,.16,.05,0,'square');tone(180,.22,.05,.2,'square');buzz([30,60,30])},tick:i=>{tone(620+i*130,.09,.06);buzz(12)},soft:()=>{tone(740,.05,.035);buzz(8)},chime:()=>[659,784,988,784].forEach((f,i)=>tone(f,.8,.07,i*.26)),stamp:()=>{tone(95,.2,.3,0,'triangle');tone(1570,.3,.05,.16);buzz(24)},lock:()=>{tone(130,.12,.24,0,'triangle');tone(900,.04,.07,.05,'square');buzz([14,40,22])},up:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,.055,i*.08))};
-/* ===== 提示条、翻牌数字、飞行 ===== */
+/* ===== 提示条、飞行 ===== */
 let tt;const toast=(s,t=2200)=>{const e=$('.toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),t)};
-function flap(el,v){v=[...String(v).padStart(2,'0')];if(el.children.length!=v.length)el.innerHTML=v.map(c=>`<span class="fl" data-v="${c}"><i class="a">${c}</i><i class="b">${c}</i></span>`).join('');v.forEach((c,k)=>{const f=el.children[k],o=f.dataset.v;if(o==c)return;f.dataset.v=c;f.innerHTML=`<i class="a">${c}</i><i class="b">${still()?c:o}</i>`;if(still())return;const mkI=(q,t)=>{const e=document.createElement('i');e.className=q;e.textContent=t;f.append(e);return e},x=mkI('c',o),y=mkI('d',c);y.style.transform='rotateX(90deg)';x.animate([{transform:'none'},{transform:'rotateX(-90deg)'}],{duration:130,easing:'ease-in',fill:'forwards'}).onfinish=()=>{x.remove();y.animate([{transform:'rotateX(90deg)'},{transform:'none'}],{duration:170,easing:'ease-out',fill:'forwards'}).onfinish=()=>{$('.b',f).textContent=c;y.remove()}}})}
 /* 手机外框可能被整体缩放，先换算成外框里的坐标 */
 const loc=r=>{const p=P.getBoundingClientRect(),Z=p.width/P.offsetWidth||1;return{left:(r.left-p.left)/Z-P.clientLeft,top:(r.top-p.top)/Z-P.clientTop,width:r.width/Z,height:r.height/Z}};
 function fly(img,a,b,rot,end){if(still()||!a||!b)return end();[a,b]=[loc(a),loc(b)];const g=new Image;g.src=src(img);g.className='fly';g.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;P.append(g);const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,s=rot?b.height/a.width:b.width/a.width;

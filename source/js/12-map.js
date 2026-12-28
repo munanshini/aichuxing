@@ -1,7 +1,7 @@
 /* ===== 顺便逛逛：几张实景卡片，配一张没网也能看的地图 ===== */
 /* 照片裁成竖图时，主角在横向的百分之几 */
 const PF={dubai:[47,56,52,45],barcelona:[52,56,46],singapore:[80,45,56],tokyo:[50,45,42],bangkok:[53,46,38],seoul:[50,50,33],london:[58,50,46],paris:[64,60,48],newyork:[80,44,46,46],hongkong:[50,58,50],beijing:[34,50,50],shanghai:[44,45,50],chengdu:[50,50,42],harbin:[12,42,60],sanya:[50,82,30]};
-const ph=(k,i)=>`p/${k}-${i+1}.webp`,tripOf=k=>V=='trip'&&TR?.to==k?TR:nextUp().find(t=>t.to==k);
+const ph=(k,i)=>`p/${k}-${i+1}.webp`,tripOf=k=>(V=='trip'||V=='place')&&TR?.to==k?TR:nextUp().find(t=>t.to==k);
 const nameOf=id=>raw(id)?.n||CAT[id]?.n||LIB.find(l=>l[0]==id)?.[1]||'';
 /* 去这里要带的东西，在不在这一趟的箱子里 */
 function need(k,i){const[id,why]=PL[k][i][4],t=tripOf(k);if(!t)return{s:'',n:CAT[id]?.n||'',why,id};return within(t,()=>{const h=raw(id)&&!off0(id);return{s:h?on(id)?'have':'miss':'plus',n:nameOf(id),why,id,t}})}
@@ -42,5 +42,5 @@ function hotel(){const{d,v,k}=BM,h=U.hotel[k];d.classList.add('aiming');$('foote
 function drv(k,i){const p=PL[k][i],y=SAY[k];if(!y)return copy(p[1],'地名复制好了，打车时直接粘贴');const n=[...p[1]].length,z=n<8?66:n<13?52:n<20?42:34;ov(`<button class="x" data-act="close" aria-label="关闭">${ic(I.x)}</button><div class="dr"><img src="${ph(k,i)}" alt="" style="object-position:${PF[k][i]}% 50%"><p ${y[1]?'dir="rtl"':''}>${y[0]}</p><h2 ${y[1]?'dir="rtl"':''} style="font-size:${z}px">${p[1]}</h2></div><footer><b>${p[0]}</b><span>把手机递给司机就行${WEB&&!oflHas(k)?'':'，没网也能用'}</span></footer>`,'drv',{label:'给司机看'})}
 /* 点「还没装」跳回箱子里那一样，点「加进箱子」就加上 */
 function needGo(k,i){const n=need(k,i);if(!n.t)return;if(n.s=='have'){snd.soft();return toast(`${n.n}已经在箱子里了`)}
- if(n.s=='plus'){within(n.t,()=>{unNo(n.id);if(!raw(n.id))S.own.push({...(CAT[n.id]||{bag:'case'}),id:n.id,n:n.n,s:CAT[n.id]?.s||n.n,w:PL[k][i][0]+'要用',img:CAT[n.id]?.img||n.id,t:'night',must:0});S.pass=S.fin=false;hit()});save();snd.put(3);toast(`${n.n}加进箱子了`);if(V=='trip')rAll();else rNeed();return}
+ if(n.s=='plus'){within(n.t,()=>{unNo(n.id);if(!raw(n.id))S.own.push({...(CAT[n.id]||{bag:'case'}),id:n.id,n:n.n,s:CAT[n.id]?.s||n.n,w:PL[k][i][0]+'要用',img:CAT[n.id]?.img||n.id,t:'night',must:0});S.pass=S.fin=false;hit()});save();snd.put(3);toast(`${n.n}加进箱子了`);rNeed();return}
  if(V!='trip')openTrip(n.t.id);if(S.k=='prep'||S.k=='back')stage('night');const it=item(n.id);S.sel=it.id;S.tab=it.bag=='body'?'body':it.bag;S.lid=false;rMon();rBelt(1);APP.scrollTo({top:0,behavior:still()?'auto':'smooth'})}

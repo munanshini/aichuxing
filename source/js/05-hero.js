@@ -30,25 +30,49 @@ const NX=()=>{const k=SIM?{prep:'night',night:'door',door:'back'}[S.k]:['prep','
 const flyNow=()=>{const n=dn(NOW0,TR.a),e=dn(NOW0,TR.b),w=goW(TR);if(S.k=='back'||n<0||!n&&nowH()>hh(TR.f))return e>1?`${e} 天后返程`:e==1?'明天返程':TR.g?`今天 ${nt(TR.g)} 起飞`:'今天返程';return n>2?`${n} 天后${w}`:`${dayW(NOW0,TR.a)} ${nt(TR.f)} ${w}`};
 /* 当晚还要用的那几样，什么时候再装 */
 const MW=()=>SIM||NOW0==STG.night.ds?STG.door.mw:'出门前';
-let HS='';function rTime(){if(TR.near)return nTime();const s=STG[S.k],D=duo(),[ha,da,hb,db]=clk();
- $('#ta').innerHTML=`<small>${D.a} ${wk(da)}</small><b>${hm(ha)}</b>`;$('#tb').innerHTML=`<small>${D.b} ${wk(db)}</small><b>${hm((hb+24)%24)}</b>`;$('#td').innerHTML=`<em>${diff()}</em><small>${SIM?s.fly:flyNow()}</small>`;$('#tz').setAttribute('aria-label',`${D.a} ${hm(ha)}，${D.b} ${hm((hb+24)%24)}，${diff()}。点开看通话时间和天气`);
- $('#tt').innerHTML=`<b>${CT().n}</b><small>${sl(TR.a)} – ${TR.a.slice(0,7)==TR.b.slice(0,7)?+TR.b.slice(8):sl(TR.b)}</small>${ic(I.down)}`;$('#tt').setAttribute('aria-label',`${CT().n}，${md(TR.a)}到${md(TR.b)}，改日期`);
- const[k,d]=NX(),e=$('#nx'),of=k&&!S.rem[k];e.className='nx'+(of?' off':'');e.innerHTML=ic(I.bell)+(!k?'都叫完了':of?'提醒没开':`${d} ${nt(T(k))} 叫你`);fitT();rSky()}
+/* ===== 头部只说一句话：这个时候最要紧的是什么。返回 [大字, 小字]，大字里的 <u> 是数字 ===== */
+const N0=()=>SIM?STG[S.k].ds:NOW0,H0=()=>SIM?STG[S.k].h:nowH();
+/* 哪天几点出门：国内外的航班要从起飞往前推，短途就是自己选的那个点 */
+const lvOf=t=>{const l=leaveAt(t);return[dd(t.a,Math.floor(l/24+1e-6)),h24(l)]},durH=m=>m>=60?`${m/60|0} 小时${m%60?` ${m%60} 分钟`:''}`:`${m} 分钟`;
+/* 飞过去了、还没到回来那天 */
+const away=()=>!SIM&&S.k=='back'&&!TR.near&&NOW0<TR.b&&stgNow(TR)=='back';
+/* 今天、明天、后天、周几；一周以外写日期 */const dayN=(a,b)=>{const n=dn(a,b);return n>=0&&n<3?dayW(a,b):n>0&&n<7?wk(b):md(b)};
+/* 哪天晚上开始装 */const nD=()=>SIM&&TR.near?dayN(STG[S.k].ds,STG.night.ds):lab('night');
+/* 到了当地还没点开返程四处的，先看附近 */
+const isLoc=()=>away()&&!S.lq&&!S.ph&&!Object.keys(S.spot).length;
+/* 在当地、在短途的路上，四处还没开始看：飞机和小路留着装好的样子，不用一上来就是空的 */
+const onWay=()=>{if(SIM||S.ph||Object.keys(S.spot).length)return false;if(!TR.near)return isLoc();const h=nowH()-dn(NOW0,TR.a)*24;return h>hh(TR.f)&&h<planOf(TR).home};
+function hd(){const c=cnt(),k=S.k,NR=TR.near,[ld,lt]=lvOf(TR),B=N0(),L=nt(lt),go=`${dayN(B,ld)} ${L} 出门`,got=`已带 ${c.in} / ${c.t} 样`,m=c.mt-c.mi,n=c.t-c.in;
+ if(k=='prep'){const t=todoLeft();return t?[`还有<u>${t}</u>件事要办`,go]:['要办的都办好了',`${nD()} ${nt(T('night'))} 开始${NR?'装包':'装箱'}`]}
+ if(k=='night'){const q=queue(),a=q.filter(i=>i.must).length;return S.pass||!n?['都带齐了',go]:a?[`还差<u>${m}</u>样必带`,`${go}，${got}`]:q.length?[`还差<u>${q.length}</u>样`,`必带的${m?` ${m} 样${MW()}装`:'齐了'}，${got}`]:[SIM||NOW0==STG.night.ds?'今晚装好了':'先装的都装好了',n?`剩下 ${n} 样${MW()}装，${nt(T('door'))} 叫你`:go]}
+ if(k=='door'){const x=S.pass||!n?'都带齐了，路上慢点':m?`还差 ${m} 样必带`:`必带的齐了，推荐的还有 ${n} 样`,w=Math.round((dn(B,ld)*24+hh(lt)-H0())*60),fl=dn(B,TR.a)*24+hh(TR.f)-H0();
+  return w>0&&w<=240?[`<u>${L}</u>出门`,`还有 ${durH(w)}，${x}`]:w<=0&&fl>0&&!NR&&(S.pass||!n)?[`<u>${nt(TR.f)}</u>${goW(TR)}`,x]:w<=0?['该出门了',`原定 ${L}，${x}`]:[`<u>${L}</u>出门`,`${dn(B,ld)>0?dayN(B,ld)+'，':''}${x}`]}
+ const s4=4-Object.keys(S.spot).length;
+ if(NR){const P=planOf(TR),o24=P.two?24:0,ss=P.two?sunOf(TR.to,TR.b)[1]:P.ss,out=!SIM&&NOW0==TR.b&&(TR.a!=TR.b||nowH()>hh(TR.f)),at=out?nowH():hh(STG.back.at),tn=nGo(P)-o24,hm1=P.home-o24,left=ss-at;
+  if(!SIM&&NOW0<TR.b)return[`<u>${nt(hm(tn))}</u>往回走`,`${dayN(NOW0,TR.b)}，${nt(hm(hm1))} 左右到家`];
+  return at<(P.turn&&!P.two?P.turn:tn)&&at<hm1?[`<u>${nt(hm(P.turn&&!P.two?P.turn:tn))}</u>往回走`,`天黑 ${hm(ss)}，${nt(hm(hm1))} 左右到家`]:at<hm1?[`<u>${nt(hm(hm1))}</u>到家`,left>0?`离天黑还有 ${hmD(Math.round(left*6)/6)}`:'天已经黑了，慢点走']:['该到家了','给家里报个平安']}
+ if(away()){const d=dn(NOW0,TR.b);if(OFF){const h=nowH();return[`深圳<u class="sp">${hm(h)}</u>`,`比这边${OFF<0?'快':'慢'} ${Math.abs(OFF)} 小时，${h>=8&&h<22?'家里还没睡，能打电话':'家里正在睡觉'}`]}return[`还有<u>${d}</u>天回来`,`${md(TR.b)}返程`]}
+ const bk=`${dayN(B,TR.b)}${TR.g?` ${nt(TR.g)} 起飞`:'回深圳'}`;return s4?[`退房前看<u>${s4}</u>处`,bk]:['都看过了，回家吧',bk]}
+const txt=h=>h.replace(/<[^>]+>/g,'');
+/* 城市名下面那一行：那边几点、差几小时。手机顶上本来就有自己这边的时间，不再写一遍 */
+const ttSub=()=>{const D=duo(),[,,hb]=clk();if(away()){const w=wx(TR.to,NOW0);return`${sl(TR.a)} 到 ${sl(TR.b)}${w.live?`，今天 ${w.hi} 度`:''}`}return!D.o?`${sl(TR.a)} 到 ${sl(TR.b)}`:`${D.b==CT().n?'当地':D.b} ${hm((hb+48)%24)}，${D.o<0?'慢':'快'} ${Math.abs(D.o)} 小时`};
+function rHd(){const[b,s]=hd(),e=$('#hb');if(e.dataset.h!=b){const o=e.dataset.h;e.dataset.h=b;e.innerHTML=b;if(o&&!still()&&e.dataset.t==TR.id+S.k)$('u',e)?.animate([{transform:'translateY(35%)',opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'});e.dataset.t=TR.id+S.k}$('#hs').textContent=s}
+let HS='';function rTime(){if(TR.near)return nTime();$('#tt').innerHTML=`<b>${CT().n}</b><small>${ttSub()}</small>`;$('#tt').setAttribute('aria-label',`${CT().n}，${ttSub()}。点开看两地时间和天气`);rHd();rSky()}
 function rSky(){if(TR.near)return nSky();const cv=$('#sky'),w=cv.clientWidth,H=cv.clientHeight,D=duo(),h=SIM?STG[S.k].h:Math.round(clk()[0]*4)/4,g=[w,H,D.ka,D.kb,h,OFF].join();if(!w||HS==g)return;HS=g;const o=document.createElement('canvas');duoSky(o,w,H,D.ka,h,D.kb,h+D.o,Math.min(2,devicePixelRatio||1)).then(()=>{if(HS!=g)return;cv.width=o.width;cv.height=o.height;cv.getContext('2d').drawImage(o,0,0);if(!still())cv.animate([{opacity:.2},{opacity:1}],{duration:260})})}
-addEventListener('resize',()=>V=='trip'&&(fitT(),rSky()));
+addEventListener('resize',()=>V=='trip'&&rSky());
 /* 舷窗：左边一段是必带，右边一段是推荐 */
 const winsH=G=>G.map(([k,n])=>`<span class="${k}" style="flex:${n||.01}">${'<i></i>'.repeat(n)}</span>`).join('');
-function rCount(quiet){const{G,t:tot,d:don,p}=prog(),W=$('#wins'),sig=TR.id+G.map(g=>g[0]+g[1]).join(),c=cnt();if(TR.near)trCount(W,tot,don,G.length>1?c.mt-c.mi:0,quiet);else if(W.dataset.s!=sig){W.dataset.s=sig;W.className='wins '+(G.length<2?'few':'');W.innerHTML=winsH(G);quiet=1}
+function rCount(quiet){const{G,t:tot,d:don,p}=prog(),W=$('#wins'),sig=TR.id+G.map(g=>g[0]+g[1]).join(),c=cnt();if(TR.near)trCount(W,tot,don,G[0][0]=='m'?c.mt-c.mi:0,quiet);else if(W.dataset.s!=sig){W.dataset.s=sig;W.className='wins '+(G.length<2?'few':'');W.innerHTML=winsH(G);quiet=1}
  if(!TR.near)G.forEach(([k,n,d],g)=>[...W.children[g].children].forEach((e,j)=>{const v=j<d;if(v!=e.classList.contains('on')){e.classList.toggle('on',v);if(v&&!quiet&&!still())e.animate([{transform:'scale(2.300)',filter:'brightness(1.6)'},{transform:'none',filter:'none'}],{duration:380,easing:'cubic-bezier(.2,1.400,.4,1)'})}}));
- const pc=Math.floor(p*100),L=WL();
- $('#ap1').textContent=L[0];flap($('#fl'),don);$('#ap2').textContent=`/ ${tot} ${L[1]}`;$('#ap3').textContent=pc+'%';W.setAttribute('aria-label',`${L[0]} ${don} ${L[1]}，共 ${tot} ${L[1]}，${pc}%`);
- const m=$('#cm'),r=$('#cr'),n=$('#cn');m.hidden=r.hidden=S.k=='prep'||S.k=='back';n.hidden=!m.hidden;n.textContent=S.k=='prep'?TR.near?'东西前一晚再装':'行李前一晚再装':`带出来 ${c.t} 样`;m.classList.toggle('ok',c.mi==c.mt);m.innerHTML=c.mi==c.mt?ic(I.ok)+'必带齐了':`必带 <b>${c.mi}/${c.mt}</b>`;r.classList.toggle('ok',c.ri==c.rt);r.innerHTML=c.ri==c.rt?ic(I.ok)+'推荐齐了':`推荐 <b>${c.ri}/${c.rt}</b>`;
- $('#mini').innerHTML=`<b>${L[0]} ${don}/${tot}</b><span class="mb">${G.map(([k,n,d])=>`<i class="${k}" style="flex:${n||.01}"><u style="width:${n?d/n*100:0}%"></u></i>`).join('')}</span><span class="num">${TR.near?'天黑 '+hm(planOf(TR).ss):duo().b+' '+hm((clk()[2]+48)%24)}</span>`;rBar()}
+ const L=WL();W.setAttribute('aria-label',`${L[0]} ${don} ${L[1]}，共 ${tot} ${L[1]}`);rHd();
+ $('#mini').innerHTML=`<b>${txt(hd()[0])}</b><span class="mb">${G.map(([k,n,d])=>`<i class="${k}" style="flex:${n||.01}"><u style="width:${n?d/n*100:0}%"></u></i>`).join('')}</span>`;rBar()}
 /* 这一样装好以后，该亮的是哪扇窗 */
 const winOf=i=>{const c=cnt(),W=$('#wins');if(TR.near)return $$('.ds i',W)[c.in-1];return i.must?W.children[0]?.children[c.mi-1]:W.children[1]?.children[c.ri-1]};
-/* ===== 底部菜单：四个时间点，中间的标在行程里是回首页，在首页是新建一趟 ===== */
+/* ===== 四个时间点：放在头部下面，一页只有这一组切换。做完的打勾 ===== */
 const TABS=[['prep','3 天前'],['night','前一晚'],['door','出门前'],['back','返程']],TBN=['提前','前一晚','出门前','回家前'];
-function rBar(){$('.ck1').textContent=hm(TR&&V=='trip'?clk()[0]:clock());const b=$('#bar'),trip=V=='trip',o=TABS.map(t=>t[0]),at=trip?o.indexOf(S.k):-1;let R=0,left=[];if(trip){const c=cnt();R=c.t?c.in/c.t:0;left=[todoLeft(),all().filter(i=>i.t=='night'&&!on(i.id)).length,c.t-c.in,4-Object.keys(S.spot).length]}
- $$('.tbt',b).forEach((e,j)=>{const cur=j==at,n=left[j],k=trip&&j<=at&&n==0;e.setAttribute('aria-current',cur?'page':'false');const d=$('em',e);d.className=k?'k':'';d.innerHTML=k?ic(I.ok):cur&&n?n:'';d.hidden=!k&&!(cur&&n);const nr=trip?TR.near:nextUp()[0]?.near,nm=nr?TBN[j]:TABS[j][1];$('b',e).textContent=nm;e.setAttribute('aria-label',nm+(k?'，都好了':cur&&n?`，还剩 ${n} ${j==0?'件':j==3?'处':'样'}`:''))});
- const h=$('.hub',b);h.classList.toggle('new',!trip&&V!='city');h.style.setProperty('--r',R);$('b',h).textContent=trip||V=='city'?'首页':'新行程';h.setAttribute('aria-label',trip||V=='city'?'回首页':'新建一趟行程')}
-$('#bar').innerHTML=`<span class="bb" aria-hidden="true"><i></i><svg viewBox="0 0 108 60" preserveAspectRatio="none"><path d="M0 0H7C17 0 18.500 5 21 12.500C25 26.500 38 36.500 54 36.500S83 26.500 87 12.500C89.500 5 91 0 101 0H108V60H0Z"/></svg><i></i></span>`+[...TABS.slice(0,2),0,...TABS.slice(2)].map(t=>t?`<button class="tbt" data-act="stage" data-v="${t[0]}"><span>${ic(I[t[0]])}</span><b>${t[1]}</b><em hidden></em></button>`:`<button class="hub" data-act="hub"><span class="hb"><svg class="rg0" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.500"/><circle class="p" cx="32" cy="32" r="29.500" pathLength="1"/></svg><span class="hm0">${MK}<i>${ic(I.plus)}</i></span></span><b></b></button>`).join('');
+function rTms(){const c=cnt(),at=TABS.findIndex(t=>t[0]==S.k),left=[todoLeft(),all().filter(i=>i.t=='night'&&!on(i.id)).length,c.t-c.in,4-Object.keys(S.spot).length];
+ $('#tms').innerHTML=TABS.map((t,j)=>{const cur=j==at,k=j<=at&&!left[j],nm=TR.near?TBN[j]:t[1];return`<button class="tbt${k?' k':''}" role="tab" data-act="stage" data-v="${t[0]}" aria-selected="${cur}" aria-label="${nm}${k?'，都好了':(cur||!j&&at<3)&&left[j]?`，还剩 ${left[j]} ${j==0?'件':j==3?'处':'样'}`:''}">${k?ic(I.ok):''}<b>${nm}</b>${!j&&at&&at<3&&left[0]?`<em class="bdg" aria-hidden="true">${left[0]}</em>`:''}</button>`}).join('');
+ /* 一次最多说一句：前面有事没办，才提一声 */const e=$('#tip1'),n=S.k=='night'||S.k=='door'?todoLeft():0;e.hidden=!n;e.dataset.act='stage';e.dataset.v='prep';e.innerHTML=n?`<span>还有 ${n} 件事没办</span><b>去办</b>${ic(I.go)}`:''}
+/* ===== 底部菜单：只在首页和「我的」，中间的标是新建一趟 ===== */
+function rBar(){$('.ck1').textContent=hm(TR&&V=='trip'?clk()[0]:clock());if(V=='trip'&&TR)rTms();$$('.dkb').forEach(e=>e.setAttribute('aria-current',e.dataset.v==V?'page':'false'))}
+$('#bar').innerHTML=`<span class="bb" aria-hidden="true"><i></i><svg viewBox="0 0 108 60" preserveAspectRatio="none"><path d="M0 0H7C17 0 18.500 5 21 12.500C25 26.500 38 36.500 54 36.500S83 26.500 87 12.500C89.500 5 91 0 101 0H108V60H0Z"/></svg><i></i></span><button class="dkb" data-act="home" data-v="home"><span>${ic(I.case)}</span><b>行程</b></button><button class="hub" data-act="hub" aria-label="新建一趟行程"><span class="hb"><span class="hm0">${MK}<i>${ic(I.plus)}</i></span></span></button><button class="dkb" data-act="me" data-v="me"><span>${ic(I.user)}</span><b>我的</b></button>`;

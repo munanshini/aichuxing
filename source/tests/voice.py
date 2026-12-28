@@ -10,6 +10,7 @@ def ck(n,c,x=''):
 Z=lambda s:(d.datetime.fromisoformat(s)-d.timedelta(hours=8)).replace(tzinfo=d.timezone.utc)
 E=lambda g,s,*a:g.evaluate(s,*a)
 T=lambda g,s:g.locator(s).first.inner_text()
+lb=lambda g:{'播报':'播报','停':'停下'}['停' if '停' in g.locator('#vob').get_attribute('aria-label') else '播报']
 H=lambda to,a='2027-01-06',z='2027-01-10',k='work',f='1420':f'#t={to}.{a}.{z}.{k}.{f}'
 # 把要念的词记下来
 LOG="(()=>{const r=vRun;window.LOG=[];vRun=(t,o)=>{LOG.push(t.map(x=>x.t.trim()+x.p).join(''));return r(t,o)}})()"
@@ -76,8 +77,8 @@ with sync_playwright() as p:
     E(g,"(nearB(null,'hike','baiyun'),nbOk(),null)");g.wait_for_timeout(300);g.click('#vob');ck('短途真的在放，这时才下载那份录音',until(g,"VO&&VO.go&&!VA.paused&&VA.currentTime>.4") and len(set(c.near))==1,(c.near,T(g,'#belt')));ck('先说去哪',E(g,'LOG.at(-1)').startswith('去白云山，正在装包。') or E(g,'LOG.at(-1)').startswith('去白云山，提前要办的事'),E(g,'LOG.at(-1)'));E(g,fast);ck('短途念得完',until(g,"VO&&VO.st=='end'",15000));ck('没报错15',not g.er,g.er);c.close()
 
     # ---- 点一下就报，念到哪亮到哪，念完回到原来的样子 ----
-    c=ctx();g=demo(c);tab=E(g,'S.tab');ck('按钮在',T(g,'#vob')=='播报');bb=g.locator('#vob').bounding_box();ck('按钮够大',bb['height']>=32 and bb['width']>=32,bb)
-    g.click('#vob');ck('马上出字幕',g.locator('#belt .vot').count()==1 and '已放 6' in T(g,'#belt .voh') and '还差 14' in T(g,'#belt .voh'),T(g,'#belt'));ck('按钮变成停下',T(g,'#vob')=='停下')
+    c=ctx();g=demo(c);tab=E(g,'S.tab');ck('按钮在',lb(g)=='播报',lb(g));bb=g.locator('#vob').bounding_box();ck('按钮够大',bb['height']>=44 and bb['width']>=44,bb)
+    g.click('#vob');ck('马上出字幕',g.locator('#belt .vot').count()==1 and '已放 6' in T(g,'#belt .voh') and '还差 14' in T(g,'#belt .voh'),T(g,'#belt'));ck('按钮变成停下',lb(g)=='停下',lb(g))
     ck('真的在放',until(g,"VA&&!VA.paused&&VA.currentTime>.5"));ck('箱子的嘴在动',until(g,"VO.lv>.2"));t0=E(g,'VA.duration');ck('整段 25 到 50 秒',25<t0<50,t0)
     E(g,fast);seen=set();mark=set()
     for _ in range(400):
@@ -92,15 +93,15 @@ with sync_playwright() as p:
     E(g,"(stage('door'),null)");g.wait_for_timeout(300);ck('换环节就停',not E(g,'VO') and E(g,'VA.paused') and g.locator('#belt .bc').count()==1);g.click('#vob');until(g,"VO&&VO.go");ck('多的先不全念','推荐的17 样，也都在。' in E(g,'LOG.at(-1)'),E(g,'LOG.at(-1)'));ck('说最晚几点出门','最晚出门时间，10:20' in E(g,'LOG.at(-1)').replace('10:20。','10:20'),E(g,'LOG.at(-1)'))
     g.click('#belt [data-act=vog][data-v="0"]');until(g,"VO&&VO.go");ck('点「已带」就一样一样念','针织开衫' in E(g,'LOG.at(-1)') and '也都在' not in E(g,'LOG.at(-1)'),E(g,'LOG.at(-1)'))
     # 各种停法
-    g.click('#vob');ck('再点一下就停',not E(g,'VO') and E(g,'VA.paused') and T(g,'#vob')=='播报')
-    for n,js in(('点箱子里的东西',"document.querySelector('#mon .slot').click()"),('打开清单',"document.querySelector('#cm').click()"),('按 Esc',"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"),('切到别的应用',"(Object.defineProperty(document,'hidden',{value:true,configurable:true}),document.dispatchEvent(new Event('visibilitychange')),delete document.hidden)")):
+    g.click('#vob');ck('再点一下就停',not E(g,'VO') and E(g,'VA.paused') and lb(g)=='播报')
+    for n,js in(('点箱子里的东西',"document.querySelector('#mon .slot').click()"),('打开清单',"document.querySelector('#mon .bh [data-act=list]').click()"),('按 Esc',"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"),('切到别的应用',"(Object.defineProperty(document,'hidden',{value:true,configurable:true}),document.dispatchEvent(new Event('visibilitychange')),delete document.hidden)")):
         g.click('#vob');until(g,"VO&&VO.go");E(g,f"({js},null)");g.wait_for_timeout(120);ck('会停：'+n,not E(g,'VO') and E(g,'VA.paused'));E(g,"(popAll(),null)");g.wait_for_timeout(60)
     ck('没报错2',not g.er,g.er);c.close()
 
     # ---- 四个环节各报一遍 ----
     c=ctx();g=demo(c,'prep')
     for k,w in(('prep',('提前要办的事，6 件。','已经办好2 件：护照有效期、旅行保险。','还差4 件：境外流量','行李前一晚再装，不用急。','提醒还没写进手机日历')),('night',('行李正在登箱。','还差14 样。')),('door',('最后召集。','还差10 样。','走之前过一遍安检。')),('back',('退房前请看四个地方。','还没开始看。','插座上有：充电器、转换插头、充电宝。','口袋里再摸一遍：身份证、手机、钥匙、钱包。'))):
-        E(g,f"(stage('{k}'),null)");g.wait_for_timeout(320);g.click('#vob');until(g,"VO&&VO.go");s=E(g,'LOG.at(-1)');ck('说得对：'+k,all(x in s for x in w),s);n0=E(g,"VO.P[1].n");bd=T(g,'#bar [aria-current=page] em');ck('还差的数和底部菜单一样：'+k,str(n0)==bd,(n0,bd));E(g,fast);ck('能念完：'+k,until(g,"VO&&VO.st=='end'",15000));E(g,"(voStop(),null)")
+        E(g,f"(stage('{k}'),null)");g.wait_for_timeout(320);g.click('#vob');until(g,"VO&&VO.go");s=E(g,'LOG.at(-1)');ck('说得对：'+k,all(x in s for x in w),s);n0=E(g,"VO.P[1].n");bd=g.locator('.tbt[aria-selected=true]').get_attribute('aria-label');ck('还差的数和时间点上念出来的一样：'+k,f'还剩 {n0} ' in bd,(n0,bd));hb=T(g,'#hb').replace('\n','');ck('和头部那句对得上：'+k,k not in('prep','back') or str(n0) in hb,(n0,hb));E(g,fast);ck('能念完：'+k,until(g,"VO&&VO.st=='end'",15000));E(g,"(voStop(),null)")
     ck('没报错3',not g.er,g.er);c.close()
 
     # ---- 装完了、一样没装、天气有变、放错地方 ----
@@ -136,7 +137,7 @@ with sync_playwright() as p:
     # ---- 自动播报：默认关；打开以后换环节就报，装一样报一声 ----
     c=ctx();g=demo(c);E(g,"(stage('door'),null)");g.wait_for_timeout(700);ck('默认不出声',not E(g,'LOG.length') and not E(g,'U.va'))
     E(g,"(stage('night'),null)");g.click('#vob');until(g,"VO&&VO.go");E(g,fast);until(g,"VO&&VO.st=='end'",15000);g.click('#belt [data-act=va]');ck('能打开',E(g,'U.va') and g.locator('#belt [data-act=va]').get_attribute('aria-checked')=='true');ck('存下来',E(g,"JSON.parse(localStorage['aichuxing-1.6']).U.va")==True);g.click('#belt [data-act=vox]');E(g,'(LOG.length=0,null)')
-    g.click('#bar [data-v=door]');ck('换环节自己报',until(g,"VO&&VO.auto&&VO.go") and '最后召集' in E(g,'LOG[0]'),E(g,'LOG'));E(g,fast);ck('报完自己收起来',until(g,"!VO",15000) and g.locator('#belt .bc').count()==1)
+    g.click('.tbt[data-v=door]');ck('换环节自己报',until(g,"VO&&VO.auto&&VO.go") and '最后召集' in E(g,'LOG[0]'),E(g,'LOG'));E(g,fast);ck('报完自己收起来',until(g,"!VO",15000) and g.locator('#belt .bc').count()==1)
     E(g,'(LOG.length=0,null)');g.click('#belt [data-act=put]');ck('装一样报一声',until(g,"LOG.length==1") and E(g,'LOG[0]')=='牙刷牙膏，放好了。还差9 样。',E(g,'LOG'));g.wait_for_timeout(400);ck('不挡着接着装',g.locator('#belt .bc').count()==1)
     E(g,"(VS?.stop(),stage('prep'),null)");g.wait_for_timeout(200);E(g,'(voStop(),LOG.length=0,null)');g.click('#belt [data-act=todo]') if g.locator('#belt [data-act=todo]').count() else E(g,"(S.todo[TODO[0][0]]=false,A.todo({dataset:{id:TODO[0][0]}}),null)");ck('办一件报一声',until(g,"LOG.length==1") and '办好了。' in E(g,'LOG[0]'),E(g,'LOG'))
     E(g,"(VS?.stop(),stage('back'),null)");g.wait_for_timeout(100);E(g,'(voStop(),LOG.length=0,null)');g.click('#belt [data-act=spot]');ck('看一处报一声',until(g,"LOG.length==1") and E(g,'LOG[0]')=='插座上，看过了。还差3 处。',E(g,'LOG'))
@@ -149,10 +150,10 @@ with sync_playwright() as p:
     for w,h in((320,568),(360,640),(375,667),(390,760),(430,932)):
         c=ctx(w,h);g=demo(c)
         for k in('prep','night','door','back'):
-            E(g,f"(stage('{k}'),null)");g.wait_for_timeout(300);o=E(g,"(()=>{const a=document.querySelector('.apron');return a.scrollWidth-a.clientWidth})()");ck(f'跑道那一条不出框 {w} {k}',o<=0,o)
-            v=E(g,"(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#vob'),b=r('#fl');return a.right<=b.left+1})()");ck(f'按钮不压数字 {w} {k}',v)
+            E(g,f"(stage('{k}'),null)");g.wait_for_timeout(300);o=E(g,"(()=>{const a=document.querySelector('.hline');return a.scrollWidth-a.clientWidth})()");ck(f'头部那一条不出框 {w} {k}',o<=0,o)
+            v=E(g,"(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#vob'),b=r('#hb');return b.right<=a.left+1&&a.right<=innerWidth})()");ck(f'喇叭不压大字 {w} {k}',v)
         E(g,"(stage('night'),null)");g.wait_for_timeout(300);h0=g.locator('#belt').bounding_box()['height'];g.click('#vob');until(g,"VO&&VO.go")
-        J="(()=>{const q=s=>document.querySelector(s),v=q('#belt .vo').getBoundingClientRect(),d=q('#bar').getBoundingClientRect(),f=e=>e?e.scrollWidth-e.clientWidth:0;return[v.bottom-d.top,f(q('.voh')),f(q('.voe')),f(q('.vo .act')),v.right-innerWidth]})()"
+        J="(()=>{const q=s=>document.querySelector(s),v=q('#belt .vo').getBoundingClientRect(),d={top:q('.phone').getBoundingClientRect().bottom},f=e=>e?e.scrollWidth-e.clientWidth:0;return[v.bottom-d.top,f(q('.voh')),f(q('.voe')),f(q('.vo .act')),v.right-innerWidth]})()"
         r=E(g,J);ck(f'播报卡片放得下 {w}',r[0]<=2 and max(r[1:])<=0,r);h1=g.locator('#belt').bounding_box()['height'];ck(f'不比原来的卡片高多少 {w}',h1-h0<=16,(h0,h1));E(g,fast);until(g,"VO&&VO.st=='end'",15000);r=E(g,J);ck(f'念完的样子放得下 {w}',r[0]<=2 and max(r[1:])<=0,r);c.close()
 
     # ---- 念到的那一样要看得见，不能藏在卡片后面 ----

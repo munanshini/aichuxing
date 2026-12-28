@@ -9,7 +9,7 @@ B = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://munanshini.github.io/aichuxing/'          # 这份网页自己的网址
 WEB = 'https://zhangnanai.com/words/vibe-coding/aichuxing-next/'   # 个人网站上那份的网址，不让搜索引擎收录
 LAB = 'https://zhangnanai.com/words/vibe-coding/'         # 「返回实验室」去哪；留空就不显示
-TITLE = '爱出行 1.8'
+TITLE = '爱出行 1.9'
 PDESC = '「爱出行」1.8 的可点原型：在长途出差、旅行之外，加上爬山、周末出游、露营、去海边、骑行、带娃出门这些一两天的短途。先选去干嘛，再选去哪、哪天，按天气和天黑的时间配好清单、提醒和那天的走法，也能自己定一个目的。手机画面在左，右边是目录和每一屏的规则。蓝色为主，有一个会走路的小背包。'
 DESC = '出门前，该带的都带上。出差旅行有 15 座城市的行李清单，爬山、露营、周末出游这些短途看天气挑日子，带了什么、还差什么能念给你听，到点提醒。'
 ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M48 0V34A14 14 0 0 1 20 34V28L19.5 27.5L47 0Z' fill='%2303C8FF'/%3E%3Cpath d='M48 0H14A14 14 0 0 0 14 28H20Z' fill='%230065F5'/%3E%3C/svg%3E\">"
