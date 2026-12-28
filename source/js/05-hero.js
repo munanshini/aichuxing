@@ -50,7 +50,8 @@ function hd(){const c=cnt(),k=S.k,NR=TR.near,[ld,lt]=lvOf(TR),B=N0(),L=nt(lt),go
  const s4=4-Object.keys(S.spot).length;
  if(NR){const P=planOf(TR),o24=P.two?24:0,ss=P.two?sunOf(TR.to,TR.b)[1]:P.ss,out=!SIM&&NOW0==TR.b&&(TR.a!=TR.b||nowH()>hh(TR.f)),at=out?nowH():hh(STG.back.at),tn=nGo(P)-o24,hm1=P.home-o24,left=ss-at;
   if(!SIM&&NOW0<TR.b)return[`<u>${nt(hm(tn))}</u>往回走`,`${dayN(NOW0,TR.b)}，${nt(hm(hm1))} 左右到家`];
-  return at<(P.turn&&!P.two?P.turn:tn)&&at<hm1?[`<u>${nt(hm(P.turn&&!P.two?P.turn:tn))}</u>往回走`,`天黑 ${hm(ss)}，${nt(hm(hm1))} 左右到家`]:at<hm1?[`<u>${nt(hm(hm1))}</u>到家`,left>0?`离天黑还有 ${hmD(Math.round(left*6)/6)}`:'天已经黑了，慢点走']:['该到家了','给家里报个平安']}
+  const by=tBy(P),dk=`天黑 ${hm(ss)}`;if(at<by&&at<hm1)return[`最晚<u>${nt(hm(by))}</u>往回走`,tn>by?`没到山顶也往回走，${dk}`:at<tn?`按计划 ${nt(hm(tn))}，${dk}`:`${dk}，下山要 ${hmD(P.back-tn)}`];
+  return at<tn&&at<hm1?[`<u>${nt(hm(tn))}</u>往回走`,`${dk}，${nt(hm(hm1))} 左右到家`]:at<hm1?[`<u>${nt(hm(hm1))}</u>到家`,left>0?`离天黑还有 ${hmD(Math.round(left*6)/6)}`:'天已经黑了，慢点走']:['该到家了','给家里报个平安']}
  if(away()){const d=dn(NOW0,TR.b);if(OFF){const h=nowH();return[`深圳<u class="sp">${hm(h)}</u>`,`比这边${OFF<0?'快':'慢'} ${Math.abs(OFF)} 小时，${h>=8&&h<22?'家里还没睡，能打电话':'家里正在睡觉'}`]}return[`还有<u>${d}</u>天回来`,`${md(TR.b)}返程`]}
  const bk=`${dayN(B,TR.b)}${TR.g?` ${nt(TR.g)} 起飞`:'回深圳'}`;return s4?[`退房前看<u>${s4}</u>处`,bk]:['都看过了，回家吧',bk]}
 const txt=h=>h.replace(/<[^>]+>/g,'');

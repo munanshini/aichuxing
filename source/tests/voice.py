@@ -161,8 +161,8 @@ with sync_playwright() as p:
         c=ctx(w,h,reduced_motion='reduce');g=demo(c)
         for k in('prep','night','door','back'):
             E(g,f"(stage('{k}'),null)");g.wait_for_timeout(250);g.click('#vob');until(g,"VO&&VO.go");E(g,"(VA.pause(),null)")
-            r=E(g,"(()=>{const L=[],A=document.querySelector('.phone').getBoundingClientRect().top;let n=0;for(const t of VO.P.flatMap(s=>s.t)){if(!t.r)continue;voMark(t.r);const e=document.querySelector('.sayn');if(!e)continue;n++;const a=e.getBoundingClientRect(),b=document.querySelector('#belt').getBoundingClientRect().top;if(a.bottom>b+1||a.top<A+(VO.y?50:0))L.push([t.t,a.top|0,a.bottom|0,b|0])}return[n,L]})()")
-            ck(f'念到的都看得见 {w} {k}',r[0]>=4 and not r[1],r)
+            r=E(g,"(()=>{const L=[],A=document.querySelector('.phone').getBoundingClientRect().top;let n=0;for(const t of VO.P.flatMap(s=>s.t)){if(!t.r)continue;voMark(t.r);const e=document.querySelector('.sayn');if(!e)continue;n++;const a=e.getBoundingClientRect(),b=document.querySelector('#belt').getBoundingClientRect().top;if(a.bottom>b+1||a.top<A+(VO.y?50:0))L.push([t.t,a.top|0,a.bottom|0,b|0]);const c=getComputedStyle(e,'::before');if(c.display=='none'||!c.boxShadow.includes('255, 176, 31'))L.push([t.t,'没亮'])}return[n,L]})()")
+            ck(f'念到的都看得见，也都亮了 {w} {k}',r[0]>=4 and not r[1],r)
             if k=='back' and h<600:
                 y=E(g,'APP.scrollTop');ck('往上挪了一点',y>20,y);E(g,"(voStop(),null)");ck('停了就回到最上面',E(g,'APP.scrollTop')==0,E(g,'APP.scrollTop'))
                 g.click('#vob');until(g,"VO&&VO.go");E(g,"(VA.pause(),APP.dispatchEvent(new Event('touchmove')),voMark('s3'),null)");ck('用户自己在滑，就不跟他抢',E(g,'APP.scrollTop')==0 and g.locator('.sayn').count()==1,E(g,'APP.scrollTop'))

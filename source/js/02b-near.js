@@ -162,6 +162,7 @@ function planOf(t){const p=plc(t),l=hh(t.f),v=t.s=='hike'?+(t.q||1):1,[sr,ss]=su
  const lim=Math.min(ss-1/3,(p.close||24)-1/3);if(p.two){const b=p.back||14;for(const[q,n,x]of p.d2||[])S.push([24+q,n,x,'leg']);S.push([24+b,'往回走','','turn'],[24+b+(p.home||p.go/60),'到家','','home']);return{p,S,sr,ss,sr2:sunOf(t.to,t.b)[0],home:24+b+(p.home||p.go/60),back:24+b,arr:S[1][0],two:1,W}}
  const back=S.at(-1)[0];S.push([back+p.go/60,'到家','','home']);const o={p,S,sr,ss,home:back+p.go/60,back,arr:S[1][0],W};if(p.turn){o.turn=Math.floor((lim-down)*6)/6;o.late=Math.floor((l+lim-dk)*6)/6;o.lim=lim;o.over=dk>lim+1e-6;o.dk=dk;o.top=S[2][0]}return o}
 /* 照计划几点往回走：爬山是从山顶往下走的时候，别的是离开那里的时候 */const nGo=P=>P.two?P.back:(P.S.find(s=>s[3]=='turn')||[P.back])[0];
+/* 最晚几点往回走。照计划那会儿早就下山了的，不提这个时间，免得和到家时间打架 */const tBy=P=>P.turn&&!P.two&&P.turn<P.back?P.turn:0;
 /* ===== 短途的东西 ===== */
 const NC={
 bottle:{n:'饮用水',s:'水',u:'升',bag:'pack',t:'night',must:1},snack:{n:'路餐',u:'份',bag:'pack',t:'night',must:1},headlamp:{n:'头灯',u:'个',bag:'pack',t:'night',must:1},shell:{n:'冲锋衣',u:'件',bag:'pack',t:'night'},hboots:{n:'登山鞋',u:'双',w:'鞋底要抓地，穿着走',bag:'body',t:'door',must:1},aid:{n:'急救包',u:'包',bag:'pack',t:'night',must:1},poles:{n:'登山杖',u:'对',bag:'pack',t:'night'},fleece:{n:'抓绒衣',u:'件',img:'knit',bag:'pack',t:'night'},tee:{n:'换的速干衣',s:'速干衣',u:'件',bag:'pack',t:'night'},hat:{n:'遮阳帽',u:'顶',w:'晒一天，头顶先受不了',bag:'pack',t:'night'},sunscreen:{n:'防晒霜',u:'支',w:'两小时补一次',bag:'pack',t:'night'},glasses:{n:'墨镜',u:'副',w:'海边和山顶都晃眼',bag:'pack',t:'night'},towel:{n:'毛巾',u:'条',bag:'pack',t:'night'},trash:{n:'垃圾袋',u:'卷',w:'果皮纸巾都带下来',bag:'pack',t:'night'},masks:{n:'纸巾和湿巾',s:'纸巾湿巾',u:'包',w:'路上的厕所常没纸',bag:'pack',t:'night'},whistle:{n:'口哨',u:'个',w:'迷路就吹，比喊省力气',bag:'pack',t:'night'},spray:{n:'驱蚊液',u:'瓶',w:'草丛和水边都有虫',bag:'pack',t:'night'},gloves:{n:'手套',u:'双',bag:'pack',t:'night'},beanie:{n:'毛线帽',u:'顶',w:'山顶风一吹，耳朵先冷',bag:'pack',t:'night'},power:{n:'充电宝',u:'个',w:'今晚先充满',d:'昨晚充着电，拔下来',bag:'pack',t:'door',must:1},
@@ -206,7 +207,7 @@ const nspot=(t,B)=>{const L=NSP[t.s]||(()=>{const k=Object.keys(B).filter(i=>B[i
 /* 四个时间点之外，路上再叫两回：该往回走了、到家报平安。自己定的提醒也排进来 */
 function nstg(t){const P=planOf(t),l=hh(t.f),c=Math.floor((l-(l<8?.5:.75))*12)/12,N=dd(t.a,-1),A=t.a,B=t.b,o24=P.two?24:0,m=(s,h)=>({d:md(s),w:wk(s),ds:s,at:hm(h),h:((h%24)+24)%24}),am=l<11,x={},R=[];
  /* 后天以内就走的，来不及提前两天，改成今天 */const p2=dd(t.a,-2),p0=p2<NOW0&&t.a>NOW0?NOW0:p2;R.push(['prep',{t:'提前',...m(p0,20),n:'备好',fly:`${wk(A)} ${nt(t.f)} 出门`}],['night',{t:'前一晚',...m(N,21),n:'装包',fly:`明天 ${nt(t.f)} 出门`}],['door',{t:'出门前',...m(A,c),n:'最后几样',fly:`今天 ${nt(t.f)} 出门`,nx:am?'明早':'明天',mw:am?'明早':'明天'}]);
- /* 照计划那会儿早下山了的，就不再叫 */if(P.turn&&P.turn<P.back)R.push(['turn',{t:'路上',...m(A,Math.max(P.turn,P.top)),n:'该往回走了',x:'没到山顶也往回走，天黑前要下到山脚。'}]);
+ if(tBy(P))R.push(['turn',{t:'路上',...m(A,Math.max(P.turn,P.top)),n:'该往回走了',x:'没到山顶也往回走，天黑前要下到山脚。'}]);
  R.push(['back',{t:'回家前',...m(B,P.back-o24),n:'回家前四看',fly:`${hm(P.home-o24)} 左右到家`}],['home',{t:'到家',...m(B,Math.ceil((P.home-o24+.25)*4)/4),n:'报个平安',x:'知道你去哪的那个人，还在等你消息。'}]);
  const M=scn(t.s).mine;if(M)M.rm.forEach(([w,x],i)=>{if(w=='2d')return;const[ds,h]={'1n':[N,21],go:[A,c],at:[A,P.arr],bk:[B,P.back-o24-.25]}[w]||[N,21];R.push(['u'+i,{t:'自己定的',...m(ds,h),n:x,x:'这一条是你自己定的。',me:1}])});
  R.sort((a,b)=>a[1].ds<b[1].ds?-1:a[1].ds>b[1].ds?1:hh(a[1].at)-hh(b[1].at));for(const[k,v]of R)x[k]=v;return x}
