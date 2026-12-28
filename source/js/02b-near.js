@@ -142,7 +142,7 @@ kids:[['推车和座椅下面',['toy','kcup'],'小东西都滚在底下'],['吃�
 const nspot=(t,B)=>{const L=NSP[t.s]||(()=>{const k=Object.keys(B).filter(i=>B[i].bag=='pack'),n=Math.ceil(k.length/3)||1;return[['坐过的地方',k.slice(0,n),'起身回头看一眼'],['吃东西的地方',k.slice(n,2*n),'垃圾一起带走'],['放包的地方',k.slice(2*n),'拉链拉好再走'],['身上的口袋',['phone','keys'],'上车前摸一遍']]})();return L.map(s=>[s[0],s[1].filter(i=>B[i]).slice(0,3),s[2]])};
 /* 四个时间点之外，路上再叫两回：该往回走了、到家报平安。自己定的提醒也排进来 */
 function nstg(t){const P=planOf(t),l=hh(t.f),c=Math.floor((l-(l<8?.5:.75))*12)/12,N=dd(t.a,-1),A=t.a,B=t.b,o24=P.two?24:0,m=(s,h)=>({d:md(s),w:wk(s),ds:s,at:hm(h),h:((h%24)+24)%24}),am=l<11,x={},R=[];
- R.push(['prep',{t:'提前',...m(dd(t.a,-2),20),n:'备好',fly:`${wk(A)} ${nt(t.f)} 出门`}],['night',{t:'前一晚',...m(N,21),n:'装包',fly:`明天 ${nt(t.f)} 出门`}],['door',{t:'出门前',...m(A,c),n:'最后几样',fly:`今天 ${nt(t.f)} 出门`,nx:am?'明早':'明天',mw:am?'明早':'明天'}]);
+ /* 后天以内就走的，来不及提前两天，改成今天 */const p2=dd(t.a,-2),p0=p2<NOW0&&t.a>NOW0?NOW0:p2;R.push(['prep',{t:'提前',...m(p0,20),n:'备好',fly:`${wk(A)} ${nt(t.f)} 出门`}],['night',{t:'前一晚',...m(N,21),n:'装包',fly:`明天 ${nt(t.f)} 出门`}],['door',{t:'出门前',...m(A,c),n:'最后几样',fly:`今天 ${nt(t.f)} 出门`,nx:am?'明早':'明天',mw:am?'明早':'明天'}]);
  if(P.turn)R.push(['turn',{t:'路上',...m(A,Math.max(P.turn,P.top)),n:'该往回走了',x:'没到山顶也往回走，天黑前要下到山脚。'}]);
  R.push(['back',{t:'回家前',...m(B,P.back-o24),n:'回家前四看',fly:`${hm(P.home-o24)} 左右到家`}],['home',{t:'到家',...m(B,Math.ceil((P.home-o24+.25)*4)/4),n:'报个平安',x:'知道你去哪的那个人，还在等你消息。'}]);
  const M=scn(t.s).mine;if(M)M.rm.forEach(([w,x],i)=>{if(w=='2d')return;const[ds,h]={'1n':[N,21],go:[A,c],at:[A,P.arr],bk:[B,P.back-o24-.25]}[w]||[N,21];R.push(['u'+i,{t:'自己定的',...m(ds,h),n:x,x:'这一条是你自己定的。',me:1}])});
