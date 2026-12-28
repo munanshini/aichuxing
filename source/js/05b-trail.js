@@ -26,7 +26,7 @@ const nfit=(t=TR)=>fitOf(t.s,t.to,t.a,planOf(t).two);
 /* 去处的名字有长有短：放不下就先把字缩小，再不写周几，再不写日期，最后才省略名字 */
 const fitT=()=>{const t=$('#tt');t.className='tt';for(const c of['t1','t1 t2','t1 t3']){if(t.scrollWidth<=t.clientWidth+1)break;t.className='tt '+c}};document.fonts?.ready?.then(()=>TR?.near&&V=='trip'&&fitT());
 function nTime(){const k=S.k,P=planOf(TR),f=nfit(),w=wx(TR.to,TR.a),bk=k=='back',o24=P.two?24:0,ss=bk&&P.two?sunOf(TR.to,TR.b)[1]:P.ss,n=dn(NOW0,TR.a),f0=(SIM?k=='prep'?wk(TR.a):k=='night'?'明天':'今天':n>=0&&n<3?dayW(NOW0,TR.a):wk(TR.a))+'出门',/* 真的在路上，就按现在几点算离天黑多久；不在，就按计划几点往回走 */out=!SIM&&NOW0==TR.b&&(TR.a!=TR.b||nowH()>hh(TR.f)),at=out?nowH():hh(STG.back.at),left=ss-at,tn=P.turn&&at<P.turn;
- $('#ta').innerHTML=bk?`<small>${SIM||out?'现在':'往回走'}</small><b>${hm(at)}</b>`:`<small>${f0}</small><b>${TR.f}</b>`;$('#tb').innerHTML=`<small>天黑</small><b>${hm(ss)}</b>`;
+ $('#ta').innerHTML=bk?`<small>${SIM||out?'现在':P.turn?'下到山脚':'往回走'}</small><b>${hm(at)}</b>`:`<small>${f0}</small><b>${TR.f}</b>`;$('#tb').innerHTML=`<small>天黑</small><b>${hm(ss)}</b>`;
  $('#td').innerHTML=bk?`<em>${left>0?'离天黑 '+hmD(Math.round(left*6)/6):'天已经黑了'}</em><small>${tn?`最晚 ${hm(P.turn)} 往回走`:out&&at>=P.home-o24?'该到家了，说一声':`${hm(P.home-o24)} 左右到家`}</small>`:`<em class="fv${fvC(f)}">${FVG[f.v]}</em><small>${f.v<0?`往年 ${deg(w.lo)} 到 ${deg(w.hi)}`:f.why[0]||`${deg(w.lo)} 到 ${deg(w.hi)}，${WN[w.w]}`}</small>`;
  $('#tz').setAttribute('aria-label',`${f0} ${TR.f}，天黑 ${hm(ss)}，${FV[f.v]}。点开看那天的天气`);
  $('#tt').innerHTML=`<b>${esc(CT().n)}</b><small>${sl(TR.a)}${TR.b!=TR.a?` – ${+TR.b.slice(8)}`:`<i> ${wk(TR.a)}</i>`}</small>${ic(I.down)}`;$('#tt').setAttribute('aria-label',`${CT().n}，${md(TR.a)}，改日期`);
