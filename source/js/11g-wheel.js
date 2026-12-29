@@ -1,14 +1,17 @@
 /* ===== 滚轮：几点、多久、提前几天，都自己转出来 =====
    whl(e,cols,val,f)：cols 每列 {l 念出来叫什么, v 有哪些字, u 后面的单位, c 冒号}，val 现在停在第几个，f 停稳以后叫一声。返回 to(val)，点了常用的那几个就转过去；now() 马上算数 */
 const WHH=44;
-function whl(e,cols,val,f){let V0=[...val],t;e.className='whl';e.innerHTML=cols.map(c=>`${c.c?`<u aria-hidden="true">${c.c}</u>`:''}<div class="wc" role="listbox" tabindex="0" aria-label="${c.l}">${c.v.map((x,i)=>`<button role="option" tabindex="-1" data-i="${i}">${x}</button>`).join('')}</div>${c.u?`<i>${c.u}</i>`:''}`).join('');
+function whl(e,cols,val,f){let V0=[...val],t,D=0;e.className='whl';e.innerHTML=cols.map(c=>`${c.c?`<u aria-hidden="true">${c.c}</u>`:''}<div class="wc" role="listbox" tabindex="0" aria-label="${c.l}">${c.v.map((x,i)=>`<button role="option" tabindex="-1" data-i="${i}">${x}</button>`).join('')}</div>${c.u?`<i>${c.u}</i>`:''}`).join('');
  const C=$$('.wc',e),B=C.map(c=>[...c.children]),at=j=>clamp(Math.round(C[j].scrollTop/WHH),0,B[j].length-1),mark=j=>{const i=at(j);if(C[j].dataset.i==i)return 0;C[j].dataset.i=i;B[j].forEach((b,k)=>b.setAttribute('aria-selected',k==i));return 1},
-  go=(j,i,q)=>C[j].scrollTo({top:clamp(i,0,B[j].length-1)*WHH,behavior:q||still()?'auto':'smooth'}),end=()=>{if(!e.isConnected)return;const v=C.map((_,j)=>at(j));if(v.join()==V0.join())return;V0=v;f(v)};
+  G=C.map(()=>0),go=(j,i,q)=>{G[j]++;C[j].style.scrollSnapType='';C[j].scrollTo({top:clamp(i,0,B[j].length-1)*WHH,behavior:q||still()?'auto':'smooth'})},end=()=>{if(D||!e.isConnected)return;const v=C.map((_,j)=>at(j));if(v.join()==V0.join())return;V0=v;f(v)},
+  /* 鼠标拖完松手：顺着再转一点，正好停在格子上 */ease=(j,i)=>{const c=C[j],n=++G[j],a=c.scrollTop,b=clamp(i,0,B[j].length-1)*WHH,ms=clamp(220+Math.abs(b-a)*1.2,220,700),fin=()=>{c.scrollTop=b;c.style.scrollSnapType='';clearTimeout(t);t=setTimeout(end,60)};if(still()||Math.abs(b-a)<1)return fin();let t0;const r=q=>{if(n!=G[j]||!c.isConnected)return;t0??=q;const p=clamp((q-t0)/ms,0,1);c.scrollTop=a+(b-a)*(1-(1-p)**3);p<1?requestAnimationFrame(r):fin()};requestAnimationFrame(r)};
  C.forEach((c,j)=>{go(j,val[j],1);mark(j);
+  /* 电脑上没有手指，按住了也能拖着转；手指滑交给浏览器自己 */c.onpointerdown=p=>{G[j]++;c.style.scrollSnapType='';if(p.pointerType!='mouse'||p.button)return;const y=p.clientY,s=c.scrollTop,z=c.getBoundingClientRect().height/c.clientHeight||1;let on=0,v=0,y1=y,t1=p.timeStamp;
+   const mv=m=>{const d=(m.clientY-y)/z,dt=m.timeStamp-t1;if(!on&&Math.abs(d)<5)return;on=D=1;c.style.scrollSnapType='none';c.scrollTop=s-d;if(dt>0){v=v*.4+(y1-m.clientY)/z/dt*.6;y1=m.clientY;t1=m.timeStamp}},up=m=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!on)return;D=0;noClick('.whl');ease(j,Math.round((c.scrollTop+(m.timeStamp-t1>80?0:v*120))/WHH))};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
   /* 转的时候一格一声，停稳了才算数 */c.onscroll=()=>{if(mark(j)&&e.dataset.on)snd.lit(2);clearTimeout(t);t=setTimeout(end,130)};
-  c.onclick=q=>{const b=q.target.closest('button');if(b)go(j,+b.dataset.i)};
+  c.onclick=q=>{const b=q.target.closest('button');/* 刚拖完抬起来的那一下不算点 */if(b&&!(NCE=='.whl'&&performance.now()-NOCLICK<350))go(j,+b.dataset.i)};
   c.onkeydown=q=>{const d={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[q.key];if(!d)return;q.preventDefault();go(j,at(j)+d,1)}});
- e.onpointerdown=()=>e.dataset.on=1;return{to:v=>{V0=[...v];C.forEach((c,j)=>go(j,v[j]))},/* 还在转就关掉了，转到哪算哪 */now:()=>{clearTimeout(t);end()}}}
+ e.onpointerdown=()=>e.dataset.on=1;return{to:v=>{V0=[...v];C.forEach((c,j)=>go(j,v[j]))},/* 还在转就关掉了，转到哪算哪 */now:()=>{clearTimeout(t);D=0;end()}}}
 /* 值有三种写法：21:00 是几点，数字是多少分钟，3/20:00 是提前几天、几点。滚轮跟着写法变；原来不是整 5 分的，那一格也摆上 */
 const pkM=m=>[...new Set([...Array(12)].map((_,i)=>i*5).concat(m))].sort((a,b)=>a-b),pkC=(v,o)=>{if(typeof v=='number'){const M=pkM(v%60),H=[0,1,2,3,4,5,6];return{cols:[{l:'小时',v:H,u:'小时'},{l:'分钟',v:M,u:'分钟'}],to:v=>[Math.min(6,v/60|0),M.indexOf(v%60)],of:i=>clamp(H[i[0]]*60+M[i[1]],o.lo||5,360)}}
  const d=v.includes('/'),t=v.split('/').at(-1),M=pkM(+t.slice(3)),[h0,h1]=o.h||[0,23],H=[...Array(h1-h0+1)].map((_,i)=>h0+i),T1=[{l:'几点',v:H.map(pad)},{l:'几分',v:M.map(pad),c:':'}],h=i=>pad(H[i[0]])+':'+pad(M[i[1]]),p=t=>[clamp(+t.slice(0,2)-h0,0,H.length-1),M.indexOf(+t.slice(3))];

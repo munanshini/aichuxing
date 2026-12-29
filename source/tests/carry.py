@@ -93,6 +93,11 @@ with sync_playwright() as p:
     g.click('.hbz');w8(g);ck('一键都改回平常，常带的不动',E(g,'Object.keys(U.hb).length')==0 and E(g,'U.my.length')==2);ck('没有出错',not g.er,g.er);c.close()
     # 还在转就点了好了
     c=ctx(rm='no-preference');c.site=site();g=at(c,data=OLD,fix=False);E(g,"(hbS('n'),null)");w8(g,500);E(g,"(()=>{$('.wc').scrollTop=44*7;pop()})()");w8(g,60);ck('滚轮还在转就关掉，停在哪算哪',E(g,'hb("n")')=='19:00',E(g,'hb("n")'));w8(g,400);ck('没有出错',not g.er,g.er);c.close()
+    # 电脑上用鼠标按住拖
+    c=ctx(w=1280,h=900);c.site=site();g=at(c,data=OLD);E(g,"(hbS('n'),null)");w8(g,400);wz=lambda:E(g,"$$('.wc').map(c=>[c.querySelector('[aria-selected=true]').textContent,c.scrollTop%44,c.style.scrollSnapType].join())")
+    def dr(j,dy,hold=150,n=12):
+        q=g.locator('.wc').nth(j).bounding_box();x,y=q['x']+q['width']/2,q['y']+q['height']/2;z=q['height']/220;g.mouse.move(x,y);g.mouse.down();[(g.mouse.move(x,y+dy*z*i/n),g.wait_for_timeout(8)) for i in range(1,n+1)];w8(g,hold);v=E(g,'hb("n")');g.mouse.up();w8(g,500);return v
+    v=dr(0,88);ck('鼠标按住拖两格，正好转两格',wz()[0]=='19,0,' and E(g,'U.hb.n')=='19:00',(v,wz()));ck('没松手之前不算数',v=='21:00',v);dr(1,-60);ck('拖到一半松手，停在格子上',wz()[1]=='05,0,' and E(g,'U.hb.n')=='19:05',wz());dr(0,-60,0,5);ck('甩一下，顺着多转几格',int(wz()[0][:2])>20 and wz()[0].endswith(',0,'),wz());g.click('.wc >> nth=0 >> button >> nth=8');w8(g,700);ck('拖过以后，点一下照样管用',E(g,'U.hb.n')=='20:05',wz());g.mouse.wheel(0,0);dr(0,2);ck('轻轻一点不会跑偏',wz()[0]=='20,0,',wz());ck('没有出错',not g.er,g.er);c.close()
     # 自己写的名字，哪儿都不会当成网页
     c=ctx();c.site=site();dt=cp(OLD);dt['TRIPS'].append(NEAR('x1','u1','','2027-01-05','2027-01-05','16:00',pn='<img src=x>',go=60,len=6,two=0,nw={'d':NW['d'][:1],'c':NW['c']},w=[20,12,5,1]));dt['U'].update(sc=[{'id':'u1','n':'<i>钓','im':'fish','len':1,'w':{'rain':1,'wind':0,'sun':0,'cold':0},'it':[['bottle','水',1,'pack','night','c0']],'rm':[['1n','<img src=x>']]}],my=[{'i':'y1','n':'<img src=x>','g':'pouch','m':0,'b':'','w':'','q':1,'on':'wfn','z':0,'p':'<img src=x>'}],do=[{'i':'d1','n':'<img src=x>','w':'d','on':'wfn'},{'i':'d2','n':'<img src=x>','w':'p','on':'wfn'}]);g=at(c,data=dt);bad="[...document.querySelectorAll('img')].some(i=>i.getAttribute('src')=='x')"
     hbt(g)
