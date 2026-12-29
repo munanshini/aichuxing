@@ -9,9 +9,9 @@ B = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://munanshini.github.io/aichuxing/'          # 这份网页自己的网址
 WEB = 'https://zhangnanai.com/words/vibe-coding/aichuxing-next/'   # 个人网站上那份的网址，不让搜索引擎收录
 LAB = 'https://zhangnanai.com/words/vibe-coding/'         # 「返回实验室」去哪；留空就不显示
-TITLE = '爱出行 1.10'
-PDESC = '「爱出行」1.10 的可点原型：出门前的行李清单和提醒。先选这次去干嘛（出差、旅行、爬山、周末出游、露营、去海边、骑行、带娃出门，也能自己定），再选去哪、哪天，按天气配好清单；箱子和包左右滑着换，点一样装一样，头部一句大字说现在最要紧的事，还能念给你听。「我的」里有走完的行程、使用习惯和操作记录。手机画面，蓝天、飞机和实景照片；天气是样例，今天固定在 2026 年 12 月 28 日。也叫行李清单、打包清单、出行准备应用原型。'
-DESC = '出门前，该带的都带上。出差旅行有 15 座城市的行李清单，爬山、露营、周末出游这些短途看天气挑日子，带了什么、还差什么能念给你听，到点提醒。'
+TITLE = '爱出行 1.11'
+PDESC = '「爱出行」1.11 的可点原型：出门前的行李清单和提醒。先选这次去干嘛（出差、旅行、爬山、周末出游、露营、去海边、骑行、带娃出门，也能自己定），再选去哪、哪天，按天气配好清单；箱子和包左右滑着换，点一样装一样，头部一句大字说现在最要紧的事，还能念给你听。「我的」里按出差、旅行、附近分好行程，能记下自己常带的东西和出门要做的事，几点叫自己选。手机画面，蓝天、飞机和实景照片；天气是样例，今天固定在 2026 年 12 月 28 日。也叫行李清单、打包清单、出行准备应用原型。'
+DESC = '出门前，该带的都带上。出差旅行有 15 座城市的行李清单，爬山、露营、周末出游这些短途看天气挑日子，自己常带的东西每趟自动放进清单，还差什么能念给你听，到点提醒。'
 ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M48 0V34A14 14 0 0 1 20 34V28L19.5 27.5L47 0Z' fill='%2303C8FF'/%3E%3Cpath d='M48 0H14A14 14 0 0 0 14 28H20Z' fill='%230065F5'/%3E%3C/svg%3E\">"
 
 read = lambda f: open(os.path.join(B, f), encoding='utf8').read()
@@ -65,7 +65,7 @@ save = lambda d, s: open(os.path.join(d, 'index.html'), 'w', encoding='utf8').wr
 save(R, page(SITE)); print('index.html', len(page(SITE).encode()) // 1024, 'KB')
 # 交互原型：把「今天」定在某一天，登录后先选目的，示例行程换成短途。整份放进一个文件夹
 if '--proto' in sys.argv:
-    W, day = sys.argv[sys.argv.index('--proto') + 1:][:2]; TITLE = '爱出行 1.10 交互原型'
+    W, day = sys.argv[sys.argv.index('--proto') + 1:][:2]; TITLE = '爱出行 1.11 交互原型'
     shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
     for f in sorted(os.listdir(R)):
         p = os.path.join(R, f)

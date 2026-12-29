@@ -72,7 +72,7 @@ const winOf=i=>{const c=cnt(),W=$('#wins');if(TR.near)return $$('.ds i',W)[c.in-
 /* ===== 四个时间点：放在头部下面，一页只有这一组切换。做完的打勾 ===== */
 const TABS=[['prep','3 天前'],['night','前一晚'],['door','出门前'],['back','返程']],TBN=['提前','前一晚','出门前','回家前'];
 function rTms(){const c=cnt(),at=TABS.findIndex(t=>t[0]==S.k),left=[todoLeft(),all().filter(i=>i.t=='night'&&!on(i.id)).length,c.t-c.in,4-Object.keys(S.spot).length];
- $('#tms').innerHTML=TABS.map((t,j)=>{const cur=j==at,k=j<=at&&!left[j],nm=TR.near?TBN[j]:t[1];return`<button class="tbt${k?' k':''}" role="tab" data-act="stage" data-v="${t[0]}" aria-selected="${cur}" aria-label="${nm}${k?'，都好了':(cur||!j&&at<3)&&left[j]?`，还剩 ${left[j]} ${j==0?'件':j==3?'处':'样'}`:''}">${k?ic(I.ok):''}<b>${nm}</b>${!j&&at&&at<3&&left[0]?`<em class="bdg" aria-hidden="true">${left[0]}</em>`:''}</button>`}).join('');
+ $('#tms').innerHTML=TABS.map((t,j)=>{const cur=j==at,k=j<=at&&!left[j],nm=TR.near?TBN[j]:j?t[1]:STG.prep.t;return`<button class="tbt${k?' k':''}" role="tab" data-act="stage" data-v="${t[0]}" aria-selected="${cur}" aria-label="${nm}${k?'，都好了':(cur||!j&&at<3)&&left[j]?`，还剩 ${left[j]} ${j==0?'件':j==3?'处':'样'}`:''}">${k?ic(I.ok):''}<b>${nm}</b>${!j&&at&&at<3&&left[0]?`<em class="bdg" aria-hidden="true">${left[0]}</em>`:''}</button>`}).join('');
  /* 一次最多说一句：前面有事没办，才提一声 */const e=$('#tip1'),n=S.k=='night'||S.k=='door'?todoLeft():0;e.hidden=!n;e.dataset.act='stage';e.dataset.v='prep';e.innerHTML=n?`<span>还有 ${n} 件事没办</span><b>去办</b>${ic(I.go)}`:''}
 /* ===== 底部菜单：只在首页和「我的」，中间的标是新建一趟 ===== */
 function rBar(){$('.ck1').textContent=hm(TR&&V=='trip'?clk()[0]:clock());if(V=='trip'&&TR)rTms();$$('.dkb').forEach(e=>e.setAttribute('aria-current',e.dataset.v==V?'page':'false'))}
