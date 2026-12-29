@@ -1,5 +1,5 @@
 /* 没网也能用。build.py 会把文件清单填进来，放到网页旁边。
-   - 网页本身：有网就取最新的，3 秒没取到先用存着的那份，后台接着取，下次打开就是新的
+   - 网页本身：有网就取最新的，3 秒没取到先用存着的那份，后台接着取；换了版本就告诉页面一声，不理它，下次打开也是新的
    - 图片和字体：每个文件带着内容的指纹。指纹没变就用存着的，变了就重新下载，下好了才删旧的
    - 只存首页要用的、常去城市的和短途要用的，别的照旧从网上取 */
 const F = __FILES__, SHELL = __SHELL__, C = 'aichuxing-16', B = new URL('./', self.location).pathname, WAIT = 3000
@@ -42,12 +42,21 @@ self.addEventListener('message', e => {
     e.ports[0] && e.ports[0].postMessage({ ok })
   })())
 })
+/* 先拿出了存着的旧网页，后台取到的又换了版本：告诉开着的页面。等一会儿再说，页面这时候可能还没打开好 */
+const ver = t => (t.match(/name="ver" content="(\w+)"/) || [])[1]
+async function tell (a, b) {
+  const v = ver(b); if (!v || v === ver(a)) return
+  await new Promise(y => setTimeout(y, 1200)); for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) w.postMessage({ fresh: v })
+}
 async function nav (e) {
-  const c = await caches.open(C), old = await c.match('index')
-  const net = fetch(e.request.url, { cache: 'no-cache' }).then(async r => { if (isPage(r)) await c.put('index', r.clone()); return r })
+  const c = await caches.open(C), old = await c.match('index'), was = old && old.clone(); let late = 0
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(async r => {
+    if (!isPage(r)) return r
+    const b = r.clone(); await c.put('index', r.clone()); if (late) await tell(await was.text(), await b.text()).catch(() => {}); return r
+  })
   if (!old) return net.then(r => r.redirected ? fetch(e.request) : r)
   e.waitUntil(net.catch(() => {}))
-  return Promise.race([net.then(r => isPage(r) ? r : old), new Promise(y => setTimeout(y, WAIT, old))]).catch(() => old)
+  return Promise.race([net.then(r => isPage(r) ? r : old), new Promise(y => setTimeout(() => { late = 1; y(old) }, WAIT))]).catch(() => old)
 }
 async function asset (e, f) {
   const c = await caches.open(C), hit = await c.match(key(f)); if (hit) return hit

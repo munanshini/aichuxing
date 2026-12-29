@@ -4,7 +4,7 @@ const win=(k,o)=>{const h=o.h??12,d=dark(h),s=shot(k,h);return`<button class="wn
 /* ===== 换页 ===== */
 const VW={home:'#vh',trip:'#vt',city:'#vc',place:'#vp',me:'#vm',set:'#vs'},SY={};/* 改了设置以后，正在看的那一页跟着更新 */const rV=()=>V=='me'?me(1):V=='set'?setV(1):V=='home'&&rHome();
 function show(v,dir=1){voStop(1);const from=V&&$(VW[V]),to=$(VW[v]);if(from)SY[V]=from.scrollTop;const same=V==v;V=v;for(const k in VW)$(VW[k]).hidden=k!=v;P.dataset.v=v;P.classList.remove('lt');v=='home'?topIn():undoX();$('#mini').classList.remove('on');$('.toast').classList.remove('on');rBar();if(!same&&!still()&&from)to.animate([{opacity:.0,transform:dir?`translateX(${dir*34}px)`:'scale(.97)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'})}
-function home(){popAll();syncK();rHome();show('home',-1);$('#vh').scrollTop=0}
+function home(){popAll();syncK();rHome();show('home',-1);$('#vh').scrollTop=0;nvB()}
 function openTrip(id,k){const t=TRIPS.find(t=>t.id==id);if(!t)return home();popAll();if(!k)syncK();use(t);/* 回首页时停在这一趟 */if(!isD(t)){HID=id;NOT=0}BKV='';$('#bk1').setAttribute('aria-label','回首页');const was=V;HS='';show('trip',1);APP.scrollTop=0;if(k&&k!=S.k)stage(k);else rAll();if(was!='trip'&&!still()&&!t.near)$('.plane').animate([{transform:'translateX(-74%)'},{transform:'none'}],{duration:680,easing:'cubic-bezier(.15,.75,.25,1)'});voAuto();voPre()}
 /* ===== 首页：上面一张实景大图（11c-top.js），下面是目的和常去的城市 ===== */
 const nextUp=()=>TRIPS.filter(t=>t.b>=NOW0||SIM&&isD(t)).sort((a,b)=>a.a<b.a?-1:1);

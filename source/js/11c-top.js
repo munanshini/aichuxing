@@ -44,7 +44,7 @@ let CX=[],UB=0;
 function dropT(id){const i=TRIPS.findIndex(t=>t.id==id);if(i<0)return;const t=TRIPS[i],s=SS[id],n=within(t,()=>CT().n),L=ownT().map(t=>t.id),j=L.indexOf(id),c={s:t.s,to:t.to};TRIPS=TRIPS.filter(x=>x!=t);delete SS[id];delete KT[id];HID=L[j+1]||L[j-1]||'';CX.push(c);lg('drop',t,{t,s:s?{...s,set:0}:0});TR=null;const n0=first1();if(n0)use(n0);save();home();snd.soft();if(!still())$('.stg').animate([{opacity:.2},{opacity:1}],{duration:320});
  undoB(`${n}这趟取消了${t.cal?'，手机日历里的提醒要自己去删':''}`,()=>{TRIPS.splice(i,0,t);if(s)SS[id]=s;CX=CX.filter(x=>x!=c);/* 马上撤回的，就当没取消过 */const p=U.lg.findIndex(e=>e.k=='drop'&&e.i==id);if(p>=0)U.lg.splice(p,1);use(t);HID=id;save();home();snd.ok();toast('放回来了')},t.cal?1e4:8e3)}
 /* 带「撤回」的提示条。去别的页、打开弹层就收起来 */
-function undoB(s,f,ms){undoX();const e=document.createElement('div');e.className='toast ubar';e.setAttribute('role','status');P.append(e);UB=[e,setTimeout(undoX,ms)];requestAnimationFrame(()=>{e.innerHTML=`<span>${esc(s)}</span><button>撤回</button>`;$('button',e).onclick=()=>{undoX();f()};e.classList.add('on')})}
+function undoB(s,f,ms,l='撤回'){undoX();const e=document.createElement('div');e.className='toast ubar';e.setAttribute('role','status');P.append(e);UB=[e,setTimeout(undoX,ms)];requestAnimationFrame(()=>{e.innerHTML=`<span>${esc(s)}</span><button>${l}</button>`;$('button',e).onclick=()=>{undoX();f()};e.classList.add('on')})}
 function undoX(){if(!UB)return;const[e,t]=UB;UB=0;clearTimeout(t);e.classList.remove('on');setTimeout(()=>e.remove(),still()?0:220)}
 /* 看一趟示例：只选过短途的看短途，其余的看出差 */
 function demoGo(){const k=U.go.find(k=>SCN[k]&&!SCN[k].far),d=k&&!U.go.some(k=>SCN[k]?.far)&&DEMN(k)||{...DEMO};if(!TRIPS.some(t=>t.id==d.id)){if(d.near)pin(d);TRIPS.push(d)}openTrip(d.id)}

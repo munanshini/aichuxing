@@ -17,6 +17,8 @@ ICON = "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3
 read = lambda f: open(os.path.join(B, f), encoding='utf8').read()
 js = ''.join(read('js/' + f) for f in sorted(os.listdir(B + '/js')) if f.endswith('.js'))   # 按文件名前面的数字排先后
 meta = lambda k, v, a='name': f'<meta {a}="{k}" content="{v}">\n'
+# 这一版的指纹。网慢先打开了旧网页的，靠它认出有新版
+VER = lambda: hashlib.sha256((TITLE + read('style.css') + read('body.html') + js).encode()).hexdigest()[:10]
 def page(site, sim=''):
     head = (meta('claude:search', PDESC) + meta('sim', sim) + meta('color-scheme', 'light') if sim else meta('description', DESC) + (meta('robots', 'noindex') if site == WEB else '') + (meta('lab', LAB) if LAB else '') + f'<link rel="canonical" href="{site}">\n'
             + meta('apple-mobile-web-app-title', '爱出行') + meta('theme-color', '#0B1B44')
@@ -25,7 +27,7 @@ def page(site, sim=''):
     return f'''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE}</title>
-{head}{ICON}
+{meta('ver', VER())}{head}{ICON}
 <link rel="preload" as="image" href="plane.webp">
 <style>
 {read('style.css')}</style></head><body>

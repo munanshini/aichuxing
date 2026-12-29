@@ -166,6 +166,10 @@ with sync_playwright() as p:
     v.shutdown();v.server_close();g.reload();g.wait_for_timeout(800);ck('再断网，打开的是新版',g.title()=='爱出行 新版' and g.locator('.tb').count()==1,g.title())
     # 网很慢：先用存着的，不干等
     H.slow=8;v=up(port);t=time.time();g.goto(Q,wait_until='commit');t=time.time()-t;ck('网很慢时 3 秒多就打开',2<t<5,t);H.slow=0
+    g.wait_for_timeout(8200);UBR="document.querySelector('.ubar.on')?.textContent||''";ck('还是同一版，不多嘴',E(g,UBR)=='',E(g,UBR))
+    # 网慢先打开了旧的，后台取到新版：说一声，点一下换上，东西都在
+    s=open(S+'/source/build.py',encoding='utf8').read().replace("TITLE = '爱出行 新版'","TITLE = '爱出行 再新'");open(S+'/source/build.py','w',encoding='utf8').write(s);subprocess.run([sys.executable,S+'/source/build.py'],check=True,capture_output=True)
+    H.slow=4.5;g.goto(Q,wait_until='commit');g.wait_for_timeout(400);ck('网慢，先是旧的',g.title()=='爱出行 新版',g.title());ck('后台取到了新版，说一声',wait(g,f"({UBR}).includes('有新版了')",24),E(g,UBR));H.slow=0;n=E(g,"[TRIPS.length,Object.keys(SS[TRIPS[0].id]?.st||{}).length]");g.click('.ubar button');g.wait_for_timeout(1500);ck('点一下换上，行程和装到哪都在',g.title()=='爱出行 再新' and E(g,"[TRIPS.length,Object.keys(SS[TRIPS[0].id]?.st||{}).length]")==n and n[0]>0,(g.title(),n));g.wait_for_timeout(1500);ck('换上以后不再说',E(g,UBR)=='')
     # 不常去了就清掉
     g.wait_for_timeout(500);E(g,"(TRIPS=[],TR=null,U.cities=['paris'],save(),null)");ck('换了城市，旧的清掉新的存上',wait(g,"oflKeys().then(()=>oflHas('paris')&&!OFF0.has('c/tokyo.webp'))"),E(g,"[...OFF0].filter(f=>/^[cmp]/.test(f)).join()"));ck('没报错11',not g.er,g.er);c.close()
     # 装到一半断网：下次接着装
