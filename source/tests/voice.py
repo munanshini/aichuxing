@@ -141,7 +141,7 @@ with sync_playwright() as p:
     E(g,'(LOG.length=0,null)');g.click('#belt [data-act=put]');ck('装一样报一声',until(g,"LOG.length==1") and E(g,'LOG[0]')=='牙刷牙膏，放好了。还差9 样。',E(g,'LOG'));g.wait_for_timeout(400);ck('不挡着接着装',g.locator('#belt .bc').count()==1)
     E(g,"(VS?.stop(),stage('prep'),null)");g.wait_for_timeout(200);E(g,'(voStop(),LOG.length=0,null)');g.click('#belt [data-act=todo]') if g.locator('#belt [data-act=todo]').count() else E(g,"(S.todo[TODO[0][0]]=false,A.todo({dataset:{id:TODO[0][0]}}),null)");ck('办一件报一声',until(g,"LOG.length==1") and '办好了。' in E(g,'LOG[0]'),E(g,'LOG'))
     E(g,"(VS?.stop(),stage('back'),null)");g.wait_for_timeout(100);E(g,'(voStop(),LOG.length=0,null)');g.click('#belt [data-act=spot]');ck('看一处报一声',until(g,"LOG.length==1") and E(g,'LOG[0]')=='插座上，看过了。还差3 处。',E(g,'LOG'))
-    E(g,"(A.me(),null)");g.wait_for_timeout(200);ck('「我的」里能关',g.locator('.mel [data-act=va]').get_attribute('aria-checked')=='true');g.click('.mel [data-act=va]');ck('关掉了',not E(g,'U.va'));ck('没报错9',not g.er,g.er);c.close()
+    E(g,"(A.set(),null)");g.wait_for_timeout(200);ck('「我的」的设置里能关',g.locator('.mel [data-act=va]').get_attribute('aria-checked')=='true');g.click('.mel [data-act=va]');ck('关掉了',not E(g,'U.va'));ck('没报错9',not g.er,g.er);c.close()
 
     # ---- 试听提醒也用这套声音 ----
     c=ctx();g=demo(c,'door');E(g,"(lock('door'),null)");g.click('.lk [data-act=say]');ck('试听最后召集',until(g,"VS&&!VA.paused&&VA.currentTime>.2") and E(g,'LOG[0]')=='最后召集，最后召集。牙刷、充电器、身份证，请马上登箱。',E(g,'LOG'));E(g,"(pop(true),null)");g.wait_for_timeout(80);ck('关掉就停',E(g,'!VS&&VA.paused'),E(g,'[!!VS,VA.paused]'));ck('没报错10',not g.er,g.er);c.close()
