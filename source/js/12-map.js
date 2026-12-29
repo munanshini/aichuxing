@@ -1,7 +1,7 @@
 /* ===== 顺便逛逛：几张实景卡片，配一张没网也能看的地图 ===== */
 /* 照片裁成竖图时，主角在横向的百分之几 */
 const PF={dubai:[47,56,52,45],barcelona:[52,56,46],singapore:[80,45,56],tokyo:[50,45,42],bangkok:[53,46,38],seoul:[50,50,33],london:[58,50,46],paris:[64,60,48],newyork:[80,44,46,46],hongkong:[50,58,50],beijing:[34,50,50],shanghai:[44,45,50],chengdu:[50,50,42],harbin:[12,42,60],sanya:[50,82,30]};
-const ph=(k,i)=>`p/${k}-${i+1}.webp`,tripOf=k=>(V=='trip'||V=='place')&&TR?.to==k?TR:nextUp().find(t=>t.to==k);
+const ph=(k,i)=>`p/${k}-${i+1}.webp`,tripOf=k=>(V=='trip'||V=='place')&&TR?.to==k?TR:ownT().find(t=>t.to==k);
 const nameOf=id=>raw(id)?.n||CAT[id]?.n||LIB.find(l=>l[0]==id)?.[1]||'';
 /* 去这里要带的东西，在不在这一趟的箱子里 */
 function need(k,i){const[id,why]=PL[k][i][4],t=tripOf(k);if(!t)return{s:'',n:CAT[id]?.n||'',why,id};return within(t,()=>{const h=raw(id)&&!off0(id);return{s:h?on(id)?'have':'miss':'plus',n:nameOf(id),why,id,t}})}

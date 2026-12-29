@@ -29,7 +29,7 @@ const wxNew=L=>{const c=Date.now()-(L.ck||L.at);return L.at&&c>=0&&c<3*HR},wxOne
 let wxOn=0,wxTry=0;async function getWx(){if(!LIVE||wxOn)return;const a=!wxNew(LW),b=!wxNew(LN);if(!a&&!b)return wxShow();if(Date.now()-wxTry<3e5&&(WE||NE))return;wxOn=1;wxTry=Date.now();
  try{await Promise.all([a&&wxOne(LW,WXK,WXS,j=>{if(j.order?.join()!=ORDER.join())throw Error('o');return wxRead(j.data)},wxQ,wxRead).then(o=>{LW=o;WE=0},()=>WE=1),b&&wxOne(LN,WXNK,NXS,j=>nxRead(j.data,j.order),nxQ,nxRead).then(o=>{LN=o;NE=0},()=>NE=1)])}finally{wxOn=0}wxShow()}
 /* 有了新预报：先看清单要不要变，再把正在看的那一页更新一下。手指正按着、或者开着弹层，就先不动画面 */
-function wxShow(){wxSync();rWxd();if(OV.length||SW||$('.fs',P)){if($('.nb'))nbWx();return}if(V=='trip'&&TR)rAll();else if(V=='place'&&TR?.near)rInfo();else if(V=='home'){const x=$('#cds')?.scrollLeft;rHome();if(x)$('#cds').scrollLeft=x}}
+function wxShow(){wxSync();rWxd();if(OV.length||SW||$('.fs',P)){if($('.nb'))nbWx();return}if(V=='trip'&&TR)rAll();else if(V=='place'&&TR?.near)rInfo();else if(V=='home')rHome()}
 const wxAt=(L=LW)=>{const d=new Date(L.at+288e5).toISOString();return`${+d.slice(5,7)}月${+d.slice(8,10)}日 ${d.slice(11,16)}`};
 /* 天气是哪来的：一定写清是预报，还是估的 */
 const OMA='<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 的预报（CC BY 4.0）',wxSrc=(k,S0)=>{const f=SIM||S0.at(-1)<NOW0?S0:S0.filter(s=>s>=NOW0),q=clim(k,f),by=`${OMA}，${SIM?md(SNAP.at):wxAt()} 更新`;return q.n==f.length?by+'。':q.n?by+'。'+(f.slice(0,5).every(s=>wx(k,s).live)?md(f.find(s=>!wx(k,s).live))+'起':'浅色的那几天')+'还没有预报，按往年同期估的。':LIVE&&WE?'没连上天气服务，先按往年同期估的。':'按往年同期估的'+(dn(NOW0,f[0])>=WXDAYS?'，离出发 10 天内换成预报。':'。')},

@@ -5,7 +5,7 @@ const cityF=k=>[...BG[k].filter(Boolean).map(s=>s[0]),`m/${k}`,`m/${k}-far`,...P
 /* 短途：首页那排目的的小图人人都存；选过短途目的、或者建过短途的，再存住的城市那几处的小图、户外的物品图和短途的录音；要去的那几处存大图 */
 const nearU=()=>U.go.some(k=>!SCN[k]?.far)||TRIPS.some(t=>t.near&&!isD(t)&&t.b>=NOW0)||U.sc.length>0,nearF=()=>{const F=new Set(scCo().map(k=>SCN[k]).filter(c=>!c.far).map(c=>c.im+'-s'));for(const o of U.sc)F.add('n/'+o.im+'-s');if(nearU()){for(const c of Object.values(SCN))for(const k of plOf(c))F.add('n/'+NPL[k].im+'-s');NIT.forEach(i=>[i,i+'-0',i+'-1'].forEach(f=>F.add('s/'+f)));F.add('s/trunk');F.add('s/hpack')}for(const t of TRIPS)if(t.near&&t.b>=NOW0&&!isD(t))F.add(BG[t.to]?.[0]?.[0]);F.delete(undefined);return[...F].map(f=>f+'.webp').concat(nearU()?[VFN]:[])};
 /* 只有短途才用得上的物品图 */const NIT=[...new Set([...Object.keys(NC).map(k=>NC[k].img||k),...SLB.map(x=>x[0])])].filter(k=>!has(CAT,k)&&!LIB.some(l=>l[0]==k));
-const oflC=()=>ORDER.filter(k=>U.cities.includes(k)||TRIPS.some(t=>t.to==k&&t.b>=NOW0));
+/* 示例那座城市不存，免得白费流量 */const oflC=()=>ORDER.filter(k=>U.cities.includes(k)||TRIPS.some(t=>t.to==k&&t.b>=NOW0&&!isD(t)));
 let OFF0=new Set,OFB=0,OFE=0,OFN=0,ofW='';/* 存好的文件、总字节、出错没有、正在存几批 */
 const oflHas=k=>cityF(k).every(f=>OFF0.has(f)),oflT=k=>!WEB?'地图没网也能看':oflHas(k)?'照片和地图存好了，没网也能看':'配好了地图';
 const rOfn=()=>$$('.ofn',P).forEach(e=>{const t=oflT(e.dataset.c);if(e.textContent!=t)e.textContent=t});
