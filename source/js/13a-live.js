@@ -58,8 +58,8 @@ function alW(id){if(TR.near)return`预报变了，${kit(TR,1)[id]?.w||'多带一
  if(id=='umbrella'){const w=top(w=>w.pop*100+w.mm);return`预报 ${day(w)}${w.w=='snow'?'有雪':'有雨'}，降水概率 ${w.pop}%${w.mm>=.5?`，约 ${Math.round(w.mm)||1} 毫米`:''}`}
  if(HOTS.includes(id)){const w=top(w=>w.hi),n=w.hi-TR.w[0];return`预报 ${day(w)}最高 ${deg(w.hi)}${n>0?`，比配清单时高 ${n} 度`:''}`}
  const w=top(w=>-w.lo),n=TR.w[1]-w.lo;return`预报 ${day(w)}${low(w.lo)}${n>0?`，比配清单时低 ${n} 度`:''}`}
-function alH(){const L=AL(),i=L[0],no='<button data-act="alr" data-v="0">不用</button>';if(L.length<3)return card(i,`<p class="ty">临时广播</p><h3>${i.n}${TR.near?'也带上':'申请登箱'}</h3>`,`<p>${alW(i.id)}</p>`,go('alr',TR.near?'加进清单':'让它上','data-v="1"')+no,{g:1});
- return full(`临时广播：${L.length} 样${TR.near?'也带上':'申请登箱'}`,`${TR.near?`预报变了，${nfit().why[0]||`那天 ${rng(wx(TR.to,TR.a).lo,wx(TR.to,TR.a).hi)}`}`:alW(L.some(i=>HOTS.includes(i.id))?'hat':'coat')}。${L.slice(0,4).map(i=>i.s||i.n).join('、')}${L.length>4?'等':''}。`,go('alr','都加进清单','data-v="1"')+no)}
+function alH(){const L=AL(),i=L[0],no='<button data-act="alr" data-v="0">不用</button>';if(L.length<3)return card(i,`<p class="ty">临时广播</p><h3>${i.n}${MB()=='pack'?'也带上':'申请登箱'}</h3>`,`<p>${alW(i.id)}</p>`,go('alr',TR.near?'加进清单':'让它上','data-v="1"')+no,{g:1});
+ return full(`临时广播：${L.length} 样${MB()=='pack'?'也带上':'申请登箱'}`,`${TR.near?`预报变了，${nfit().why[0]||`那天 ${rng(wx(TR.to,TR.a).lo,wx(TR.to,TR.a).hi)}`}`:alW(L.some(i=>HOTS.includes(i.id))?'hat':'coat')}。${L.slice(0,4).map(i=>i.s||i.n).join('、')}${L.length>4?'等':''}。`,go('alr','都加进清单','data-v="1"')+no)}
 function alr(b){const L=AL(),one=L.length<3,X=one?L.slice(0,1):L,yes=+b.dataset.v;hit();S.sel=null;for(const i of X){S.al=S.al.filter(x=>x!=i.id);if(yes){unNo(i.id);S.own.push({...i,w:alW(i.id)})}else S.wno[i.id]=1}
  if(!yes){snd.soft();rBelt(1);cur();return toast(one?`${X[0].n}不带，这趟不再问了`:'都不带，这趟不再问了')}
  S.pass=S.fin=false;const i=X[0],r=$('#belt .tray img')?.getBoundingClientRect();if(i.bag!='body')S.tab=i.bag;S.lid=false;rMon();if(one)put(i.id,r);else{snd.ok();rBelt(1);rCount();toast(`${X.length} 样加进清单了，接着装`)}}

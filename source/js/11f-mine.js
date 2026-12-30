@@ -1,6 +1,6 @@
 /* ===== 我的：上面是封面、头像、几个数，下面三栏卡片——行程、习惯、记录。平常的设置收在右上角 ===== */
 /* 走完的行程一直留着。带了哪些当天就定下来，以后清单和习惯怎么改，都不影响它：it 每样（编号、图、名字、是不是必带），un 没用上的 */
-const pastT=()=>TRIPS.filter(t=>!isD(t)&&t.b<NOW0).sort((a,b)=>a.b<b.b?1:a.b>b.b?-1:a.a<b.a?1:-1);
+const pastT=()=>TRIPS.filter(t=>!isD(t)&&endT(t)).sort((a,b)=>a.b<b.b?1:a.b>b.b?-1:a.a<b.a?1:-1);
 function arcAll(){let n=0;for(const t of pastT()){if(t.rc)continue;const s=SS[t.id];t.rc=s?.hit?within(t,()=>({it:all().filter(i=>on(i.id)).map(i=>[i.id,i.img,i.s||i.n,i.must||i.bag=='body'?1:0]),un:Object.fromEntries(Object.keys(s.un||{}).filter(i=>s.un[i]).map(i=>[i,1]))})):{it:[],un:{}};/* 自己定的目的以后可能删掉，名字先记下 */if(t.near&&scn(t.s).mine)t.rc.kd=scn(t.s).n;delete SS[t.id];delete KT[t.id];n++}if(n)save()}
 /* 小图：附近的有现成的小图，城市用逛逛那几张，一趟换一张 */
 const hsh=s=>[...String(s)].reduce((h,c)=>(h*31+c.codePointAt(0))%9973,7),tnS=t=>{const s=shot(t.to,13);return s[0].startsWith('n/')?s[0]+'-s.webp':thumb(t.to,13)},tnB=t=>{const s=shot(t.to,13);return s[0].startsWith('n/')?[s[0]+'-s.webp',s[1],s[2]]:!PL[t.to]?[tnS(t),.5,.5]:[`p/${t.to}-${1+hsh(t.id)%Math.min(3,PL[t.to].length)}.webp`,.5,.5]};
@@ -46,7 +46,7 @@ function mTo(t,c){const o=MTS.findIndex(x=>x[0]==MT),n=MTS.findIndex(x=>x[0]==t)
 /* 左右一划也能换栏 */
 function mSw(p){let x,y,t0;p.ontouchstart=e=>{x=e.touches.length==1?e.touches[0].clientX:null;y=e.touches[0].clientY;t0=Date.now()};p.ontouchend=e=>{if(x==null)return;const d=e.changedTouches[0].clientX-x,h=e.changedTouches[0].clientY-y;if(Math.abs(d)<64||Math.abs(h)>Math.abs(d)*.6||Date.now()-t0>700)return;const i=MTS.findIndex(m=>m[0]==MT)-Math.sign(d);if(MTS[i]){noClick('#mpn');snd.soft();mTo(MTS[i][0])}}}
 /* 点一趟：还没走完的打开接着装，走完的看那次带了什么 */
-function mTr(id){const t=TRIPS.find(t=>t.id==id);if(!t)return;snd.soft();if(t.b<NOW0&&!isD(t))return hisS(id);openTrip(id);BKV='me';$('#bk1').setAttribute('aria-label','回我的')}
+function mTr(id){const t=TRIPS.find(t=>t.id==id);if(!t)return;snd.soft();if(!isD(t)&&endT(t))return hisS(id);openTrip(id);BKV='me';$('#bk1').setAttribute('aria-label','回我的')}
 /* ===== 走完的一趟 ===== */
 let HI='';
 function hisS(id){const t=TRIPS.find(t=>t.id==id);if(!t)return;arcAll();HI=id;const R=t.rc,[p,x,y]=tnB(t),n=dyN(t),q=t.near?t.nw?.d:t.w&&[t.w],hi=q&&Math.max(...q.map(d=>d[0])),lo=q&&Math.min(...q.map(d=>d[1])),un=R.un||{},sk=!t.near&&U.st[t.to];

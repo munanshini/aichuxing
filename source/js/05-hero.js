@@ -24,12 +24,13 @@ const duo=()=>S.k=='back'?{a:CT().n,b:hmN(),o:-OFF,ka:TR.to,kb:hmK()}:{a:hmN(),b
 const gap=(n,o)=>o?`${n}${o<0?'慢':'快'} ${Math.abs(o)} 小时`:'没有时差',diff=()=>gap(duo().b,duo().o);
 /* 两边此刻：左边钟点、左边日期、右边钟点（可以越过 0 或 24）、右边日期 */
 const clk=()=>{const o=duo().o;let a=STG[S.k].h,d=STG[S.k].ds;if(!SIM){a=nowH()+(S.k=='back'?OFF:0);d=dd(NOW0,Math.floor(a/24));a=(a+24)%24}return[a,d,a+o,dd(d,Math.floor((a+o)/24))]};
-const T=k=>S.tm[k]||STG[k].at,remAt=k=>dn(NOW0,STG[k].ds)*24+hh(T(k))-(k=='back'?off(TR.to,STG.back.ds):0);
+const T=k=>S.tm[k]||STG[k].at,isB=k=>k=='back'||k=='ret',remAt=k=>dn(NOW0,STG[k].ds)*24+hh(T(k))-(isB(k)?off(TR.to,STG[k].ds):0);
 /* 某一条提醒离今天多远：今晚、明早、后天、周几 */
-const lab=k=>{if(k=='back'&&!TR.near)return NOW0==STG.back.ds?'今天':+STG.back.ds.slice(8)+' 日';if(SIM)return k=='door'?STG.door.nx:'后天';const a=remAt(k),d=Math.floor(a/24),q=a-d*24,s=dd(NOW0,d);return d<=0?q>=18?'今晚':'今天':d==1?q<11?'明早':q>=18?'明晚':'明天':d==2?'后天':d<7?wk(s):sl(s)};
-const NX=()=>{const k=SIM?{prep:'night',night:'door',door:'back'}[S.k]:['prep','night','door','back'].find(k=>remAt(k)>nowH());return k?[k,lab(k)]:[]};
+const lab=k=>{if(isB(k)&&!TR.near)return locD()==STG[k].ds?'今天':+STG[k].ds.slice(8)+' 日';if(SIM)return k=='door'?STG.door.nx:'后天';const a=remAt(k),d=Math.floor(a/24),q=a-d*24,s=dd(NOW0,d);return d<=0?q>=18?'今晚':'今天':d==1?q<11?'明早':q>=18?'明晚':'明天':d==2?'后天':d<7?wk(s):sl(s)};
+const NX=()=>{const k=SIM?{prep:'night',night:'door',door:'back',back:STG.ret&&'ret'}[S.k]:Object.keys(STG).find(k=>remAt(k)>nowH());return k?[k,lab(k)]:[]};
+/* 正看的这趟，那边今天是几号 */const locD=()=>SIM||TR.near?NOW0:dd(NOW0,Math.floor((nowH()+OFF)/24));
 /* 这趟离出发还有多久，按真实日期说 */
-const flyNow=()=>{const n=dn(NOW0,TR.a),e=dn(NOW0,TR.b),w=goW(TR);if(S.k=='back'||n<0||!n&&nowH()>hh(TR.f))return e>1?`${e} 天后返程`:e==1?'明天返程':TR.g?`今天 ${nt(TR.g)} 起飞`:'今天返程';return n>2?`${n} 天后${w}`:`${dayW(NOW0,TR.a)} ${nt(TR.f)} ${w}`};
+const flyNow=()=>{const n=dn(NOW0,TR.a),e=dn(locD(),TR.b),w=goW(TR);if(S.k=='back'||n<0||!n&&nowH()>hh(TR.f))return e>1?`${e} 天后返程`:e==1?'明天返程':TR.g?`今天 ${nt(TR.g)} ${w}`:'今天返程';return n>2?`${n} 天后${w}`:`${dayW(NOW0,TR.a)} ${nt(TR.f)} ${w}`};
 /* 当晚还要用的那几样，什么时候再装 */
 const MW=()=>SIM||NOW0==STG.night.ds?STG.door.mw:'出门前';
 /* ===== 头部只说一句话：这个时候最要紧的是什么。返回 [大字, 小字]，大字里的 <u> 是数字 ===== */
@@ -37,13 +38,15 @@ const N0=()=>SIM?STG[S.k].ds:NOW0,H0=()=>SIM?STG[S.k].h:nowH();
 /* 哪天几点出门：国内外的航班要从起飞往前推，短途就是自己选的那个点 */
 const lvOf=t=>{const l=leaveAt(t);return[dd(t.a,Math.floor(l/24+1e-6)),h24(l)]},durH=m=>m>=60?`${m/60|0} 小时${m%60?` ${m%60} 分钟`:''}`:`${m} 分钟`;
 /* 飞过去了、还没到回来那天 */
-const away=()=>!SIM&&S.k=='back'&&!TR.near&&NOW0<TR.b&&stgNow(TR)=='back';
+const away=()=>!SIM&&S.k=='back'&&!TR.near&&locD()<TR.b&&stgNow(TR)=='back';
 /* 今天、明天、后天、周几；一周以外写日期 */const dayN=(a,b)=>{const n=dn(a,b);return n>=0&&n<3?dayW(a,b):n>0&&n<7?wk(b):md(b)};
 /* 哪天晚上开始装 */const nD=()=>SIM&&TR.near?dayN(STG[S.k].ds,STG.night.ds):lab('night');
+/* 当天来回，人在那边、还没到动身的点 */const dayOut=()=>{if(SIM||!isDay(TR)||S.k!='back'||stgNow(TR)!='back'||S.ph||Object.keys(S.spot).length)return false;const l=backAt(TR);return nowH()+OFF<(l==null?15:l-1)};
+/* 返程的飞机、高铁已经开了 */const goneB=()=>{if(SIM||!TR.g||TR.near||S.k!='back'||stgNow(TR)!='back')return false;const d=locD();return d>TR.b||d==TR.b&&(nowH()+OFF+48)%24>hh(TR.g)};
 /* 到了当地还没点开返程四处的，先看附近 */
 const isLoc=()=>away()&&PL[TR.to]&&!S.lq&&!S.ph&&!Object.keys(S.spot).length;
 /* 在当地、在短途的路上，四处还没开始看：飞机和小路留着装好的样子，不用一上来就是空的 */
-const onWay=()=>{if(SIM||S.ph||Object.keys(S.spot).length)return false;if(!TR.near)return PL[TR.to]?isLoc():away();const h=nowH()-dn(NOW0,TR.a)*24;return h>hh(TR.f)&&h<planOf(TR).home};
+const onWay=()=>{if(SIM||S.ph||Object.keys(S.spot).length)return false;if(!TR.near)return goneB()||(isDay(TR)?dayOut():PL[TR.to]?isLoc():away());const h=nowH()-dn(NOW0,TR.a)*24;return h>hh(TR.f)&&h<planOf(TR).home};
 function hd(){const c=cnt(),k=S.k,NR=TR.near,[ld,lt]=lvOf(TR),B=N0(),L=nt(lt),go=`${dayN(B,ld)} ${L} 出门`,got=`已带 ${c.in} / ${c.t} 样`,m=c.mt-c.mi,n=c.t-c.in;
  if(k=='prep'){const t=todoLeft();return t?[`还有<u>${t}</u>件事要办`,go]:['要办的都办好了',`${nD()} ${nt(T('night'))} 开始${NR?'装包':'装箱'}`]}
  if(k=='night'){const q=queue(),a=q.filter(i=>i.must).length;return S.pass||!n?['都带齐了',go]:a?[`还差<u>${m}</u>样必带`,`${go}，${got}`]:q.length?[`还差<u>${q.length}</u>样`,`必带的${m?` ${m} 样${MW()}装`:'齐了'}，${got}`]:[SIM||NOW0==STG.night.ds?'今晚装好了':'先装的都装好了',n?`剩下 ${n} 样${MW()}装，${nt(T('door'))} 叫你`:go]}
@@ -54,11 +57,14 @@ function hd(){const c=cnt(),k=S.k,NR=TR.near,[ld,lt]=lvOf(TR),B=N0(),L=nt(lt),go
   if(!SIM&&NOW0<TR.b)return[`<u>${nt(hm(tn))}</u>往回走`,`${dayN(NOW0,TR.b)}，${nt(hm(hm1))} 左右到家`];
   const by=tBy(P),dk=`天黑 ${hm(ss)}`;if(at<by&&at<hm1)return[`最晚<u>${nt(hm(by))}</u>往回走`,tn>by?`没到山顶也往回走，${dk}`:at<tn?`按计划 ${nt(hm(tn))}，${dk}`:`${dk}，下山要 ${hmD(P.back-tn)}`];
   return at<tn&&at<hm1?[`<u>${nt(hm(tn))}</u>往回走`,`${dk}，${nt(hm(hm1))} 左右到家`]:at<hm1?[`<u>${nt(hm(hm1))}</u>到家`,left>0?`离天黑还有 ${hmD(Math.round(left*6)/6)}`:'天已经黑了，慢点走']:['该到家了','给家里报个平安']}
- if(away()){const d=dn(NOW0,TR.b);if(OFF){const h=nowH();return[`${esc(hmN())}<u class="sp">${hm(h)}</u>`,`比这边${OFF<0?'快':'慢'} ${Math.abs(OFF)} 小时，${h>=8&&h<22?'家里还没睡，能打电话':'家里正在睡觉'}`]}return[`还有<u>${d}</u>天回来`,`${md(TR.b)}返程`]}
- const bk=`${dayN(B,TR.b)}${TR.g?` ${nt(TR.g)} 起飞`:'回'+hmN()}`;return s4?[`退房前看<u>${s4}</u>处`,bk]:['都看过了，回家吧',bk]}
+ if(away()){const d=dn(locD(),TR.b);if(OFF){const h=nowH();return[`${esc(hmN())}<u class="sp">${hm(h)}</u>`,`比这边${OFF<0?'快':'慢'} ${Math.abs(OFF)} 小时，${h>=8&&h<22?'家里还没睡，能打电话':'家里正在睡觉'}`]}return[`还有<u>${d}</u>天回来`,TR.g?`${dayN(locD(),TR.b)} ${nt(TR.g)} ${goW(TR)}，${backAt(TR)<0?'前一天 ':''}${nt(h24(backAt(TR)))} 得动身`:`${md(TR.b)}返程`]}
+ /* 填了返程几点走，就说得出几点得动身 */const bl=backAt(TR),lv=bl==null?'':`${nt(h24(bl))} 得动身`,bk=`${dayN(SIM?B:locD(),TR.b)}${TR.g?` ${nt(TR.g)} ${goW(TR)}，${lv}`:'回'+esc(hmN())}`,D1=isDay(TR);
+ if(goneB())return['在回家的路上了',`${nt(TR.g)} ${goW(TR)}，到家早点歇着`];
+ if(dayOut())return TR.g?[`<u>${nt(TR.g)}</u>${goW(TR)}`,`${lv}，走之前看四处`]:[`今天回${esc(hmN())}`,'走之前看四处，东西别落下'];
+ return s4?[`${D1?'走之前':'退房前'}看<u>${s4}</u>处`,bk]:['都看过了，回家吧',bk]}
 const txt=h=>h.replace(/<[^>]+>/g,'');
 /* 城市名下面那一行：那边几点、差几小时。手机顶上本来就有自己这边的时间，不再写一遍 */
-const ttSub=()=>{const D=duo(),[,,hb]=clk();if(away()){const w=wx(TR.to,NOW0);return`${sl(TR.a)} 到 ${sl(TR.b)}${w.live?`，今天 ${w.hi} 度`:''}`}return!D.o?`${sl(TR.a)} 到 ${sl(TR.b)}`:`${D.b==CT().n?'当地':D.b} ${hm((hb+48)%24)}，${D.o<0?'慢':'快'} ${Math.abs(D.o)} 小时`};
+const ttSub=()=>{const D=duo(),[,,hb]=clk();if(away()){const w=wx(TR.to,NOW0);return`${sl(TR.a)} 到 ${sl(TR.b)}${w.live?`，今天 ${w.hi} 度`:''}`}return!D.o?isDay(TR)?`${sl(TR.a)} ${wk(TR.a)}，当天来回`:`${sl(TR.a)} 到 ${sl(TR.b)}`:`${D.b==CT().n?'当地':D.b} ${hm((hb+48)%24)}，${D.o<0?'慢':'快'} ${Math.abs(D.o)} 小时`};
 function rHd(){const[b,s]=hd(),e=$('#hb');if(e.dataset.h!=b){const o=e.dataset.h;e.dataset.h=b;e.innerHTML=b;if(o&&!still()&&e.dataset.t==TR.id+S.k)$('u',e)?.animate([{transform:'translateY(35%)',opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'});e.dataset.t=TR.id+S.k}$('#hs').textContent=s}
 let HS='';function rTime(){if(TR.near)return nTime();const v=wy(TR).im+'.webp',p=$('.plane>img');if(p.getAttribute('src')!=v)p.src=v;$('#tt').innerHTML=`<b>${esc(CT().n)}</b><small>${ttSub()}</small>`;$('#tt').setAttribute('aria-label',`${CT().n}，${ttSub()}。点开看两地时间和天气`);rHd();rSky()}
 function rSky(){if(TR.near)return nSky();const cv=$('#sky'),w=cv.clientWidth,H=cv.clientHeight,D=duo(),h=SIM?STG[S.k].h:Math.round(clk()[0]*4)/4,g=[w,H,D.ka,D.kb,h,OFF].join();if(!w||HS==g)return;HS=g;const o=document.createElement('canvas');duoSky(o,w,H,D.ka,h,D.kb,h+D.o,Math.min(2,devicePixelRatio||1)).then(()=>{if(HS!=g)return;cv.width=o.width;cv.height=o.height;cv.getContext('2d').drawImage(o,0,0);if(!still())cv.animate([{opacity:.2},{opacity:1}],{duration:260})})}
