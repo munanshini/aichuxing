@@ -289,3 +289,23 @@ input[type=text]{width:100%;min-height:44px;padding:0 14px;border-radius:12px;bo
 .sth{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(var(--st) + 4px) 8px 6px}.sth h1{font:800 18px/1.4 var(--title);text-align:center}.sth .bk0{position:relative;left:auto;top:auto;width:44px;height:44px;color:var(--ink);display:grid;place-items:center}.sth .bk0::before{display:none}.sth+.mbd{padding-top:4px}
 @container ph (max-width:349px){.pfq{gap:7px}.pfq button{padding:0 9px}.pfq b{font-size:14px}.pfn{gap:18px}.pfe span{padding:8px 13px}.mtb{gap:18px}.hbc{padding-inline:12px}}
 @container ph (max-width:315px){.pf{padding-inline:16px}.pfq{gap:6px}.pfq button{padding:0 6px}}
+/* ===== 1.12：搜城市、怎么去、加到主屏幕、反馈 ===== */
+.csb{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;margin-top:12px;padding:0 14px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #B9CBE6;color:var(--ink3);font-size:15px;text-align:left}.csb svg{width:20px;color:var(--blue2)}
+.sh .csb{margin-top:12px;background:#F4F8FF}
+.cse{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.cin{position:relative;padding:4px 3px 10px}.cin svg{position:absolute;left:16px;top:16px;width:20px;color:var(--ink3);pointer-events:none}.cin input[type=text]{min-height:46px;padding-left:42px;border-radius:14px}
+#csr{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -14px;padding:0 14px calc(18px + var(--sb))}#csr::-webkit-scrollbar{display:none}
+#csr h3{margin:12px 0 0;font-size:16px;font-weight:600}#csr .pkc{margin-top:9px}#csr .hsn{margin:14px 0 0}
+.csl{margin:0}.csl li:first-child{border:0}.csl li>*{min-height:56px}.csl b{font-size:17px}.csl button:disabled{opacity:.55}
+.csn{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;width:100%;min-height:64px;margin-top:14px;padding:10px 14px;border-radius:14px;background:#F1F5FC;text-align:left}.csn svg{width:22px;color:var(--blue2)}.csn b{display:block;font-weight:600}.csn small{display:block;font-size:14px;line-height:1.45;color:var(--ink3)}
+.csz{margin:18px 0 4px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.cuz{grid-template-columns:1fr 1fr;margin-top:10px}.cuz button{min-height:62px;padding:9px 12px}.cuz b{font-size:16px}.cuz small{font-size:13px}
+#cuf>input{margin-top:14px}#cuf .doi{margin-top:14px;font-weight:600;color:var(--ink)}#cuf .wide{margin-top:12px}#cuf .stp2 b{font-size:16px;min-width:78px}
+.tmb{min-width:104px;min-height:44px;padding:0 14px;border-radius:12px;background:#E6EEFA;color:var(--ink);font-size:21px;line-height:1}
+.ntb #ntv .seg button{min-width:52px;padding:0 9px}
+.wn .lgn2{font-size:12.500px;letter-spacing:-.2px}
+.calx{display:block;margin:8px auto 0;min-height:44px}
+.hsb{display:grid;grid-template-columns:1fr 44px;align-items:center;margin:18px 18px 0;border-radius:18px;background:#fff;box-shadow:0 4px 16px rgba(20,60,130,.07)}.hsb>button:first-child{display:grid;grid-template-columns:26px 1fr;gap:13px;align-items:center;min-height:66px;padding:10px 0 10px 16px;text-align:left}.hsb svg{width:25px;color:var(--blue2)}.hsb b{display:block;font-weight:600}.hsb small{display:block;font-size:14px;line-height:1.4;color:var(--ink3)}.hsx{display:grid;place-items:center;width:44px;height:44px}.hsx svg{width:17px;color:var(--ink3)}
+.hst3{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.hst3 li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;min-height:56px;padding:8px 14px 8px 8px;border-radius:14px;background:#F1F5FC;font-size:16px;line-height:1.45}.hst3 svg{box-sizing:border-box;width:40px;height:40px;padding:8px;border-radius:11px;background:#fff;color:var(--blue2)}.hst3 b{font-weight:600}
+textarea{display:block;width:100%;padding:12px 14px;border-radius:14px;border:1px solid #B9CBE6;background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:none;-webkit-user-select:text;user-select:text}
+#fbt+.hsn{margin-top:9px}.fb2{margin-top:12px}.fb2+.hsn{margin-top:11px}.fb2>:only-child{grid-column:1/-1}.sh .hsn a{color:var(--blue2)}

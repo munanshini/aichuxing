@@ -9,12 +9,12 @@ const LAB=$('meta[name=lab]')?.content||'',WEB=!!LAB,PT=WEB?'现在只是体验�
 /* 今天和现在几点，都按深圳时间。网址带 ?d=2026-12-26 就定在那一天，四个时间点各用自己的钟点，方便演示和测试 */
 const PROTO=$('meta[name=sim]')?.content||'',SIM=(new URLSearchParams(location.search).get('d')||PROTO).match(/^20\d\d-\d\d-\d\d$/)?.[0]||'',szNow=()=>new Date(Date.now()+288e5).toISOString(),NOW0=SIM||szNow().slice(0,10),nowH=()=>{const s=szNow();return+s.slice(11,13)+s.slice(14,16)/60};
 /* ===== 存在这台手机上的：C 我的清单（跟着人走），U 登录和常去城市，TRIPS 行程 ===== */
-const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,va:false,vo:false,un:{},st:{},me:'',sc:[],nc:{},go:[],big:0,/* 习惯、操作记录、名字介绍头像封面 */hb:{},my:[],do:[],lg:[],nl:0,nm:'',bio:'',av:0,cv:''}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,PROTO?9:1),b:dd(NOW0,PROTO?13:5),k:'work',f:'14:20',l:'19:20',g:'16:10'},/* 短途的示例：下一个周六，去住的城市附近那个目的的头一处。没有整理好的去处就不摆 */DEMN=(k='hike')=>{const c=scn(k),to=plOf(c)[0],p=NPL[to],n=(6-new Date(dz(NOW0)).getUTCDay()+7)%7,a=dd(NOW0,n<2?n+7:n);return p&&{id:'near0',near:1,s:k,to,hc:hcK(),a,b:p.two?dd(a,1):a,k:'near',f:p.leave,q:c.ask?.[3]||'1'}},DEMOS=()=>PROTO?[DEMN(),{...DEMO}]:[{...DEMO}];
+const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,va:false,vo:false,un:{},st:{},me:'',sc:[],nc:{},go:[],big:0,/* 习惯、操作记录、名字介绍头像封面 */hb:{},my:[],do:[],lg:[],nl:0,nm:'',bio:'',av:0,cv:'',/* 自己写的城市；主屏幕那条提过几次 */cu:{},hsn:0}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,PROTO?9:1),b:dd(NOW0,PROTO?13:5),k:'work',f:'14:20',l:'19:20',g:'16:10'},/* 短途的示例：下一个周六，去住的城市附近那个目的的头一处。没有整理好的去处就不摆 */DEMN=(k='hike')=>{const c=scn(k),to=plOf(c)[0],p=NPL[to],n=(6-new Date(dz(NOW0)).getUTCDay()+7)%7,a=dd(NOW0,n<2?n+7:n);return p&&{id:'near0',near:1,s:k,to,hc:hcK(),a,b:p.two?dd(a,1):a,k:'near',f:p.leave,q:c.ask?.[3]||'1'}},DEMOS=()=>PROTO?[DEMN(),{...DEMO}]:[{...DEMO}];
 let C=C0(),CF=C,U=U0(),TRIPS=DEMOS();
-const KEY=PROTO?'aichuxing-1.8p':'aichuxing-1.6';
+const VERN='1.12',KEY=PROTO?'aichuxing-1.8p':'aichuxing-1.6';
 /* 装到哪了也一起存，关掉再打开还在。按固定日期演示时不存进度 */
 const save=()=>{try{const q={};if(!SIM)for(const t of TRIPS){const s=SS[t.id];if(s&&(s.hit||Object.keys(s.tm).length||Object.values(s.rem).some(v=>!v)))q[t.id]={...s,set:0}}localStorage.setItem(KEY,JSON.stringify({C:CF,U,TRIPS,...(SIM?{}:{P:q})}))}catch{}oflSync()};
-const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.C){C=CF={...C0(),...d.C};U={...U0(),...d.U};myOld();TRIPS=d.TRIPS.filter(t=>t.to||t.near).map(regN).filter(t=>CITIES[t.to]);tidy();
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.C){C=CF={...C0(),...d.C};U={...U0(),...d.U};for(const k in U.cu)regU(k);regH(U.hc);U.cities=U.cities.filter(k=>CITIES[k]);myOld();TRIPS=d.TRIPS.filter(t=>t.to||t.near).map(regN).filter(t=>CITIES[t.to]);tidy();
   /* 以前建的行程没记过天气，当时看到的是往年同期 */
   for(const t of TRIPS)if(t.id!='demo'&&(!t.w||t.near&&!t.nw))pin(t,1);
   /* 示例行程永远是明天出发，过期了就挪到下一天 */
@@ -31,12 +31,12 @@ let TR,BASE={},TODO=[],STG,SPOT,ZN='mild',OFF=0,S;const SS={},KT={};
 const stgNow=t=>{const s=stgOf(t),D=s.door.ds,N=s.night.ds;if(NOW0>D||NOW0==t.a&&nowH()>hh(t.f))return'back';if(NOW0==D&&(D!=N||nowH()>=s.door.h-2))return'door';return NOW0>=N?'night':'prep'},k0=t=>SIM?t.id=='demo'||t.near?'night':'prep':stgNow(t);
 /* 短途的清单按目的分开记：这次爬山改过的，下次爬山还是这样，不影响出差的箱子 */
 const cOf=t=>t.near?U.nc[t.s]=Object.assign(C0(),U.nc[t.s]):CF;
-function use(t){regN(t);BAGS=bagsOf(t);BN=t.near?BNN:BN0;C=cOf(t);const n=[t.id,t.to,t.a,t.b,t.k,t.f,t.w,t.s,t.q,t.go,t.len,t.two,U.scv,t.nw?.d,LW.at,LN.at,JSON.stringify([U.hb,U.my,t.nm])].join(),k=KT[t.id]?.n==n?KT[t.id]:KT[t.id]={n,b:fresher(t,kit(t)),z:zoneOf(qOf(t)),s:stgOf(t),o:off(t.to,t.a)};TR=t;BASE=k.b;ZN=k.z;STG=k.s;OFF=k.o;SPOT=t.near?nspot(t,BASE):spotOf(BASE);TODO=[...todoOf(t),...doOf(t,'p').map(d=>['h'+d.i,d.n,'你的习惯',d.n]),...(t.todo||[])];S=SS[t.id]||=fresh(k0(t));if(S.tab!='todo'&&!BAGS.some(b=>b[0]==S.tab))S.tab=BAGS[0][0];if(t.near)for(const k in STG)S.rem[k]??=1;if(!S.hit&&!S.set){S.set=1;preset()}}
+function use(t){regN(t);BAGS=bagsOf(t);BN=t.near?BNN:BN0;C=cOf(t);const n=[t.id,t.to,t.a,t.b,t.k,t.f,t.v,U.hc,t.w,t.s,t.q,t.go,t.len,t.two,U.scv,t.nw?.d,LW.at,LN.at,LX.at,JSON.stringify([U.hb,U.my,t.nm])].join(),k=KT[t.id]?.n==n?KT[t.id]:KT[t.id]={n,b:fresher(t,kit(t)),z:zoneOf(qOf(t)),s:stgOf(t),o:off(t.to,t.a)};TR=t;BASE=k.b;ZN=k.z;STG=k.s;OFF=k.o;SPOT=t.near?nspot(t,BASE):spotOf(BASE);TODO=[...todoOf(t),...doOf(t,'p').map(d=>['h'+d.i,d.n,'你的习惯',d.n]),...(t.todo||[])];S=SS[t.id]||=fresh(k0(t));if(S.tab!='todo'&&!BAGS.some(b=>b[0]==S.tab))S.tab=BAGS[0][0];if(t.near)for(const k in STG)S.rem[k]??=1;if(!S.hit&&!S.set){S.set=1;preset()}}
 const newId=()=>{let n=Date.now();while(TRIPS.some(t=>t.id=='t'+n)||SS['t'+n])n++;return't'+n};
 /* 临时换到另一趟算点东西，再换回来 */
 const within=(t,f)=>{const o=[TR,BASE,ZN,STG,OFF,SPOT,TODO,S,BAGS,BN,C];use(t);try{return f()}finally{if(o[0])[TR,BASE,ZN,STG,OFF,SPOT,TODO,S,BAGS,BN,C]=o}};
 const CT=()=>CITIES[TR.to];
-/* 此刻深圳几点：返程那天的钟点是当地的，要换算回来 */
+/* 此刻家里几点：返程那天的钟点是当地的，要换算回来 */
 const szh=()=>SIM?STG[S.k].h-(S.k=='back'?OFF:0):nowH();
 /* TR.x 是对方在链接里理好的：加的、去掉的、改的和小纸条，只管这一趟。自己再改，就以自己的为准 */
 const XT=(k,id)=>TR.x?.[k]?.[id],ux=(k,id)=>{if(TR.x?.[k])delete TR.x[k][id]},moved=id=>XT('bag',id)||C.bag[id];
@@ -44,7 +44,7 @@ const raw=id=>BASE[id]||C.own.find(o=>o.id==id)||S.own.find(o=>o.id==id)||TR.x?.
 const item=id=>{const o=raw(id),q=S.q[id]||XT('q',id)||o.q||1,n=C.n[id]||o.n;return{id,n,s:C.n[id]||o.s||n,q,u:o.u||'',qt:o.u?`${q} ${o.u}`:q>1?`× ${q}`:'',w:(S.k=='door'&&o.d)||o.w||'',img:o.img||id,own:!BASE[id],bag:moved(id)||o.bag,t:S.late[id]?'door':XT('t',id)||C.t[id]||o.t,must:mustOf(id),my:o.my,note:XT('note',id)??C.note[id]??o.p??(TR.id=='demo'&&DN[id]||'')}};
 /* TR.un：上次没用上的，这趟先不带；必带的不受影响 */
 const off0=i=>C.no[i]||S.no[i]||XT('no',i)||TR.nm?.[i]||TR.un?.[i]&&!mustOf(i),unNo=i=>{delete C.no[i];delete S.no[i];ux('no',i);delete U.un[i];if(TR.un)delete TR.un[i];if(TR.nm)delete TR.nm[i]},ids=()=>[...new Set([...Object.keys(BASE),...[C.own,S.own,TR.x?.own||[]].flat().map(o=>o.id)])],all=()=>ids().filter(i=>!off0(i)).map(item),gone=()=>ids().filter(off0).map(item),on=id=>!!S.st[id];
-const bad=i=>!TR.near&&i.img=='power'&&i.bag=='case'?'充电宝不能托运，只能随身带':'';
+const bad=i=>!TR.near&&wayOf(TR)=='p'&&i.img=='power'&&i.bag=='case'?'充电宝不能托运，只能随身带':'';
 /* 进度：动过手以后，四个时间点看到的是同一份进度；没动过手，就先摆一个示例 */
 const fresh=k=>({k,st:{},todo:{},no:{},own:[],late:{},q:{},pos:{},tab:k=='prep'?'todo':BAGS[0][0],lid:false,sel:null,umb:2,n:0,run:0,last:0,spot:{},ph:0,un:{},pass:false,mdone:false,fin:false,hit:0,al:[],wno:{},rem:{prep:1,night:1,door:1,back:1},tm:{}});
 function preset(){const k=S.k,D=isD(TR);S.st={};S.todo={};if(!SIM&&!D){S.umb=2;S.pass=S.fin=S.mdone=false;return}TODO.forEach((t,i)=>S.todo[t[0]]=k=='prep'?D&&i<2:k=='night'?i<TODO.length-1:true);

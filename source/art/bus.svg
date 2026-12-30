@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" width="1080" height="300">
+<defs>
+<linearGradient id="fu" x1="0" y1="24" x2="0" y2="86" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#F4F8FF"/><stop offset=".78" stop-color="#D3DFF2"/><stop offset="1" stop-color="#93ABD0"/></linearGradient>
+<linearGradient id="st" x1="0" y1="0" x2="356" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#0052D6"/><stop offset=".6" stop-color="#0065F5"/><stop offset="1" stop-color="#0A7BFF"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="42" x2="0" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#12347A"/><stop offset="1" stop-color="#0A2259"/></linearGradient>
+<linearGradient id="ck" x1="322" y1="32" x2="352" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#17305F"/><stop offset=".5" stop-color="#2C5CA8"/><stop offset="1" stop-color="#0A1D45"/></linearGradient>
+<clipPath id="b"><path d="M10 34Q11 25 20 25H326Q343 25 347 37L353 62Q355 67 355 72V80Q355 86 349 86H14Q8 86 8 80V50Z"/></clipPath>
+</defs>
+<rect x="92" y="21.500" width="60" height="5" rx="2.500" fill="#C3D2EA"/><rect x="206" y="21.500" width="46" height="5" rx="2.500" fill="#C3D2EA"/>
+<path d="M10 34Q11 25 20 25H326Q343 25 347 37L353 62Q355 67 355 72V80Q355 86 349 86H14Q8 86 8 80V50Z" fill="url(#fu)"/>
+<g clip-path="url(#b)">
+<path d="M0 68H300Q328 68 360 74V90H0Z" fill="url(#st)"/><path d="M0 64H298Q328 64 360 70V74Q328 68 300 68H0Z" fill="#03C8FF"/>
+<path d="M0 34H34Q46 54 66 64H0Z" fill="#0065F5" fill-opacity=".12"/>
+<path d="M0 80H360V90H0Z" fill="#0A2A66" fill-opacity=".24"/>
+<path d="M18 26.600H326Q340 26.600 344 36" fill="none" stroke="#fff" stroke-width="1.600" stroke-opacity=".9"/>
+</g>
+<!-- 行李舱 -->
+<g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.200"><rect x="112" y="71" width="46" height="11" rx="2.500"/><rect x="162" y="71" width="46" height="11" rx="2.500"/><rect x="212" y="71" width="30" height="11" rx="2.500"/></g>
+<g transform="translate(28 40) scale(.36)"><path d="M48 0V34A14 14 0 0 1 20 34V28L19.500 27.500L47 0Z" fill="#7BD4FF"/><path d="M48 0H14A14 14 0 0 0 14 28H20Z" fill="#0065F5"/></g>
+<!-- 窗带 -->
+<rect x="60" y="43" width="254" height="15" rx="7.500" fill="url(#bd)"/><rect x="60.500" y="43.500" width="253" height="14" rx="7" fill="none" stroke="#6FA4F5" stroke-opacity=".5" stroke-width=".8"/>
+<!-- 前风挡、车门 -->
+<path d="M322 33H335Q340 33 341.500 38L347.500 61Q348 63.500 345 63.500H327Q321 63.500 321 58V34Q321 33 322 33Z" fill="url(#ck)"/><path d="M331 33.500L333 63" stroke="#E8F0FC" stroke-width="1.100"/>
+<path d="M344 40Q352 40 352 46V52" fill="none" stroke="#5D718F" stroke-width="2" stroke-linecap="round"/><rect x="349.500" y="50" width="5" height="9" rx="2.200" fill="#24365C"/>
+<path d="M343 71Q349 70 354 73V77H345Q342.500 77 343 71Z" fill="#FFF3C4"/><rect x="8" y="66" width="4.500" height="11" rx="2" fill="#FF5A4F"/>
+<!-- 轮子 -->
+<path d="M58 86Q58 70 76 70Q94 70 94 86ZM264 86Q264 70 282 70Q300 70 300 86Z" fill="#0B1E46"/>
+<g fill="#16243F"><circle cx="76" cy="85" r="11.500"/><circle cx="282" cy="85" r="11.500"/></g><g fill="#8FA3C4"><circle cx="76" cy="85" r="5.400"/><circle cx="282" cy="85" r="5.400"/></g><g fill="#D5DFF0"><circle cx="76" cy="85" r="2"/><circle cx="282" cy="85" r="2"/></g>
+</svg>

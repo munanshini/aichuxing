@@ -135,7 +135,7 @@ const scn=k=>SCN[k]||scMine(k)||SCN.hike,scMine=k=>{const o=U.sc?.find(x=>x.id==
 /* 自己定的时候能挑的图 */
 const NIM={fish:['钓鱼',[.72,.5]],picnic:['野餐',[.48,.68]],show:['看演出',[.52,.5]],drive:['自驾',[.55,.55]],wutong:['山',[.5,.42]],dameisha:['海',[.5,.72]],szbay:['骑车',[.56,.74]],chaozhou:['古城',[.5,.42]],lianhua:['公园',[.46,.62]],xichong:['帐篷',[.46,.6]]};
 /* 自己写的去处：名字是自己的，天气按住的城市，照片用这个目的的 */
-const NID=t=>'x'+t.id.replace(/\W/g,''),regN=t=>{if(!t?.near||NPL[t.to])return t;t.to=NID(t);const s=scn(t.s);const h=hcOf(t);CITIES[t.to]=near0(t.pn||'附近',CITIES[h].ll,{clim:CITIES[h].clim,wk:h});SNAP.d[t.to]=SNAP.d[h];BG[t.to]=[[s.im,...s.f]];return t};
+const NID=t=>'x'+t.id.replace(/\W/g,''),regN=t=>{if(!t?.near||NPL[t.to])return t;regH(t.hc);t.to=NID(t);const s=scn(t.s);const h=hcOf(t);CITIES[t.to]=near0(t.pn||'附近',CITIES[h].ll,{clim:CITIES[h].clim,wk:h});SNAP.d[t.to]=SNAP.d[h];BG[t.to]=[[s.im,...s.f]];return t};
 /* 自己写的去处没有现成的走法，按目的和「多久」凑一份 */
 const plc=t=>{if(NPL[t.to])return NPL[t.to];const s=t.s,go=+(t.go||60),two=!!t.two,h=s=='hike'?[[120,'到山顶','慢慢上，别赶'],[30,'往回走','先把外套穿上'],[90,'下到山脚','走慢一点']]:two?[[60,'安顿好','']]:[[(t.len||4)*60,'收东西',''],[15,'往回走','']];return{n:t.pn||'附近',go,two,at:['到了',''],legs:h,...(s=='hike'?{dark:3,turn:2}:{}),leave:two?'10:00':'09:00',back:14,d2:two?[[9,'吃早饭','']]:0,fx:[],src:''}};
 /* ===== 日出日落：按经纬度和日期算，和天文台差一两分钟 ===== */

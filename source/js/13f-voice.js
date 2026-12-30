@@ -17,12 +17,14 @@ const undo=()=>TODO.filter(x=>!S.todo[x[0]]);
 /* 短途的说法不一样，换成另一套录音。自己写的地方没有录音，由手机念 */
 const VNR={行李前一晚再装:'东西前一晚再装',退房前请看四个地方:'走之前请看四个地方',行李正在登箱:'正在装包',最后召集:'最后看一遍',拉上箱子:'拉上背包',过一遍安检:'清点一遍'},voN=T=>T.map(x=>{const m=x.k.match(/^前往(.+)的旅客$/),y=x.k.endsWith('有')&&SPOT.some(s=>s[0]+'有'==x.k)&&x.k.slice(0,-1),k=VNR[x.k]||(m?'去'+m[1]:y);return k?{...x,k:vk(k),t:k}:x}),
  /* 几点几分，往早里取到 5 分钟；几度 */vH=(h,p='。')=>{const q=Math.floor(h*12+1e-6),H=(q/12|0)%24,m=q%12*5;return[vt(H+'点',m?'':p,' '+nt(hm(H+m/60))),...(m?[vt(m+'分',p,'')]:[])]},vDg=(n,p)=>[vt((n<0?'零下':'')+Math.abs(n)+'度',p,' '+dgr(n))];
+/* 开头叫一声「前往某地的旅客」。没录过的城市由手机念；手机也不会念，就只说「请注意」 */
+const voHi=()=>{const k=`前往${CT().n}的旅客`;return has(VC,vk(k))||zhV()?[vt(k,'，')]:[]};
 function voT(full){const R=voT0(full);if(!TR.near)return R;const P=planOf(TR),w=wx(TR.to,TR.a),f=nfit(),M=R[2].t.filter(x=>!/^(没有别的了|最晚出门时间|\d+点|\d+分)$/.test(x.k));
  if(S.k=='door')M.unshift(...(P.turn?[vt('最晚出门时间','，'),...vH(P.late,'，'),vt('最晚往回走','，'),...vH(P.turn)]:[vt('出门时间','，'),...vH(hh(TR.f))]));
  if(S.k!='back'&&w.live){if(f.v>=0&&f.v<2&&f.say.length)M.unshift(vt(f.v?'这天凑合能去':'这天别去','，'),...f.say.slice(0,2).map((k,i,a)=>vt(k,i==a.length-1?'。':'，')));if(S.k=='night')M.push(vt('那天最低'),...vDg(w.lo,'，'),vt('最高'),...vDg(w.hi,'。'))}if(S.k=='night')M.push(vt('天黑时间','，'),...vH(P.ss));if(!M.length)M.push(vt('没有别的了','。'));R[2].t=M;return R.map(x=>({...x,t:voN(x.t)}))}
-function voT0(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的旅客`,'，'),done=A.filter(i=>on(i.id)),left=A.filter(i=>!on(i.id)&&(k=='door'||i.t=='night'));let n=done.length,m=left.length;
+function voT0(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=TR.near?[vt(`前往${CT().n}的旅客`,'，')]:voHi(),done=A.filter(i=>on(i.id)),left=A.filter(i=>!on(i.id)&&(k=='door'||i.t=='night'));let n=done.length,m=left.length;
  if(k=='prep'){const u=undo(),d=TODO.filter(x=>S.todo[x[0]]);n=d.length;m=u.length;
-  I.push(hi,vt('提前要办的事','，'),vn(TODO.length,'件','。'),...(!n?[vt('还没开始办','。')]:m?[vt('已经办好'),vn(n,'件','：'),...vL(vD(d))]:[vt('都办好了','：'),...vL(vD(d))]));
+  I.push(...hi,vt('提前要办的事','，'),vn(TODO.length,'件','。'),...(!n?[vt('还没开始办','。')]:m?[vt('已经办好'),vn(n,'件','：'),...vL(vD(d))]:[vt('都办好了','：'),...vL(vD(d))]));
   O.push(...(m?[vt('还差'),vn(m,'件','：'),...vL(vD(u))]:[vt('没有要办的了','。')]));
   if(SIM||NOW0<STG.night.ds)M.push(vt('行李前一晚再装','，'),vt('不用急','。'));
   if(WEB&&!TR.cal&&rems().length)M.push(vt('提醒还没写进手机日历','，'),vt('写进去才会响','。'))}
@@ -31,7 +33,7 @@ function voT0(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的
   if(m){O.push(vt('还差'),vn(m,'处','。'));for(const[x,j]of u)O.push(...(x[1].length?[vt(x[0]+'有','：',x[0]+'有','s'+j),...vL(vI(x[1].map(item))).map(v=>({...v,r:'s'+j}))]:[vt(x[0],'。',x[0],'s'+j)]))}else O.push(vt('没有落下的','。'));
   if(pk.length)M.push(vt('口袋里再摸一遍','：'),...vL(vI(pk)).map(v=>({...v,r:''})));if(!m)M.push(vt('回家吧','。'))}
  else{const nt1=k=='night',mi=vM(done,true),ri=vM(done,false),mo1=vM(left,true),ro=vM(left,false);
-  I.push(hi,vt(nt1?'行李正在登箱':'最后召集','。'));
+  I.push(...hi,vt(nt1?'行李正在登箱':'最后召集','。'));
   if(!n)I.push(vt(nt1?'一样都还没放':'一样都还没装','。'));
   else if(n==A.length)I.push(vn(n,'样','，'),vt('都带齐了',full?'：':'。'),...(full?vL(vI([...mi,...ri])):[]));
   else if(full||n<=VMAX)I.push(vt(nt1?'已经放好':'已经带上'),vn(n,'样','：'),...vL(vI([...mi,...ri])));
@@ -50,7 +52,7 @@ function voT0(full){const k=S.k,A=all(),I=[],O=[],M=[],hi=vt(`前往${CT().n}的
  if(!M.length)M.push(vt('没有别的了','。'));
  return[{l:{prep:'已办',night:'已放',door:'已带',back:'已看'}[k],n,t:I},{l:'还差',n:m,t:O},{l:'还有',t:M}]}
 /* 「到点叫你」里试听的那几句 */
-const voRN=k=>{const c=vt('去'+vk(CT().n),'，','去'+CT().n),u=undo(),d=all().filter(i=>i.t=='door'),e=d.filter(i=>i.bag!='body');return({prep:()=>[vt(wk(TR.a)),c,...(u.length?[...vL(vD(u.slice(0,2)),'，'),vt('还没办','。')]:[vt('要办的都办好了','。')])],night:()=>[vt('明天'),c,vt('先把包装好','。'),...(e.length?vL(vI(e.slice(0,2)),'，'):[vt('最后几样','，')]),vt(STG.door.mw+'再拿','。')],door:()=>[...vL(vI(d.slice(0,3)),'，'),vt('拿上就能出门','。')],turn:()=>[vt('该往回走了','。'),vt('没到山顶也往回走','，'),vt('天黑前要下到山脚','。')],back:()=>[vt('走之前请看四个地方','。'),...vL(SPOT.map(s=>({k:s[0],t:s[0],r:'',u:'处'})))],home:()=>[vt('到家了','，'),vt('报个平安','。'),vt('还有人在等你消息','。')]}[k]||(()=>[{k:'',p:'。',t:STG[k].n,r:''}]))().map(x=>({...x,r:''}))},voR=k=>{if(TR.near)return voRN(k);const t=undo(),d=all().filter(i=>i.t=='door'),hi=[vt(`前往${CT().n}的旅客`,'，'),vt('请注意','，')],c=(a,x)=>d.filter(i=>a.includes(i.id)).slice(0,x).map(i=>{const s={charger:'充电器',brush:'牙刷'}[i.id]||i.s;return{k:vk(s),t:s,r:'',u:'样'}});return{
+const voRN=k=>{const c=vt('去'+vk(CT().n),'，','去'+CT().n),u=undo(),d=all().filter(i=>i.t=='door'),e=d.filter(i=>i.bag!='body');return({prep:()=>[vt(wk(TR.a)),c,...(u.length?[...vL(vD(u.slice(0,2)),'，'),vt('还没办','。')]:[vt('要办的都办好了','。')])],night:()=>[vt('明天'),c,vt('先把包装好','。'),...(e.length?vL(vI(e.slice(0,2)),'，'):[vt('最后几样','，')]),vt(STG.door.mw+'再拿','。')],door:()=>[...vL(vI(d.slice(0,3)),'，'),vt('拿上就能出门','。')],turn:()=>[vt('该往回走了','。'),vt('没到山顶也往回走','，'),vt('天黑前要下到山脚','。')],back:()=>[vt('走之前请看四个地方','。'),...vL(SPOT.map(s=>({k:s[0],t:s[0],r:'',u:'处'})))],home:()=>[vt('到家了','，'),vt('报个平安','。'),vt('还有人在等你消息','。')]}[k]||(()=>[{k:'',p:'。',t:STG[k].n,r:''}]))().map(x=>({...x,r:''}))},voR=k=>{if(TR.near)return voRN(k);const t=undo(),d=all().filter(i=>i.t=='door'),hi=[...voHi(),vt('请注意','，')],c=(a,x)=>d.filter(i=>a.includes(i.id)).slice(0,x).map(i=>{const s={charger:'充电器',brush:'牙刷'}[i.id]||i.s;return{k:vk(s),t:s,r:'',u:'样'}});return{
  prep:()=>t.length?[...hi,...vL(vD(t.slice(0,2)),'，'),vt('还没办','，'),vt('今天办还来得及','。')]:[...hi,vt('要办的都办好了','，'),vt('今晚早点休息','。')],
  night:()=>{const x=c(['brush','charger'],2);return[...hi,vt('行李现在开始登箱','。'),...(x.length?vL(x,'，'):[vt('留到最后的','，')]),vt(STG.door.mw+'再来','。')]},
  door:()=>{const x=c(['phone','charger','brush','keys','idcard'],3);return[vt('最后召集','，'),vt('最后召集','。'),...(x.length?vL(x,'，'):[vt('最后几样','，')]),vt('请马上登箱','。')]},
@@ -90,7 +92,7 @@ let VO=null,vaT;
 const VTX=T=>T.map((t,i)=>`<i${t.t.length>10?' data-w':''}>${esc(!i||T[i-1].p?t.t.trimStart():t.t)}</i>${t.p}`).join('');
 /* 站着喊话的箱子 */
 function voDraw(cv,x,t){const w=cv.clientWidth,h=cv.clientHeight,K=Math.min(3,devicePixelRatio||1);if(!w)return;if(cv.width!=Math.round(w*K)){cv.width=Math.round(w*K);cv.height=Math.round(h*K)}const c=cv.getContext('2d'),s=h/262,zz=S.k=='night'&&S.lid,q=still()?0:1;c.setTransform(K,0,0,K,0,0);c.clearRect(0,0,w,h);
- const sm=w<100,X=w*(sm?.37:.4),Y=h-5,b=q*x*.028;mascot(c,{x:X,y:Y,s,sx:1+b*.6,sy:1-b,r:q*Math.sin(t*2.2)*.018,h:.12,open:q?x>.06?.18+x*.82:0:x>.06?.45:0,mouth:.6,look:.55,cap:zz?1:0,cs:.72,lid:zz?.22:0,al:[1.6,-2],ar:[.35,-2.2],tag:CT().air.slice(0,3),sh:.5});
+ const sm=w<100,X=w*(sm?.37:.4),Y=h-5,b=q*x*.028;mascot(c,{x:X,y:Y,s,sx:1+b*.6,sy:1-b,r:q*Math.sin(t*2.2)*.018,h:.12,open:q?x>.06?.18+x*.82:0:x>.06?.45:0,mouth:.6,look:.55,cap:zz?1:0,cs:.72,lid:zz?.22:0,al:[1.6,-2],ar:[.35,-2.2],tag:TR.near?'':tagC(TR.to),sh:.5});
  c.save();c.translate(X,Y);c.scale(s,s);c.translate(26,-108);c.rotate(-.16+q*Math.sin(t*9)*x*.03);c.lineJoin='round';
  const g=c.createLinearGradient(0,-30,0,30);g.addColorStop(0,'#FFE27A');g.addColorStop(1,'#FFB01F');c.fillStyle=g;c.beginPath();c.moveTo(8,-9);c.lineTo(62,-31);c.quadraticCurveTo(70,0,62,31);c.lineTo(8,9);c.quadraticCurveTo(2,0,8,-9);c.fill();c.fillStyle='#8A4B00';c.beginPath();c.ellipse(63,0,7,30.500,0,0,7);c.fill();c.fillStyle='#FFF3CF';c.beginPath();c.ellipse(63,0,3,12,0,0,7);c.fill();rr(c,-1,-10,13,20,5);c.fillStyle='#0E2148';c.fill();rr(c,24,8,11,22,5);c.fillStyle='#E98A00';c.fill();c.fillStyle='#1450C4';c.strokeStyle='rgba(190,220,255,.9)';c.lineWidth=2.500;c.beginPath();c.arc(29,25,10,0,7);c.fill();c.stroke();
  c.strokeStyle='#7BE4FF';c.lineWidth=5.500;c.lineCap='round';for(let k=0;k<(sm?2:3);k++){c.globalAlpha=clamp(x*1.500-k*.3,0,1);c.beginPath();c.arc(56,0,(sm?20+k*11:26+k*13)+q*x*3,-.5,.5);c.stroke()}c.restore()}

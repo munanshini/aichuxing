@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 100" width="1080" height="300">
+<defs>
+<linearGradient id="fu" x1="0" y1="28" x2="0" y2="87" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#F4F8FF"/><stop offset=".78" stop-color="#D3DFF2"/><stop offset="1" stop-color="#93ABD0"/></linearGradient>
+<linearGradient id="st" x1="0" y1="0" x2="356" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#0052D6"/><stop offset=".6" stop-color="#0065F5"/><stop offset="1" stop-color="#0A7BFF"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="42" x2="0" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#12347A"/><stop offset="1" stop-color="#0A2259"/></linearGradient>
+<linearGradient id="ck" x1="318" y1="42" x2="344" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#17305F"/><stop offset=".5" stop-color="#2C5CA8"/><stop offset="1" stop-color="#0A1D45"/></linearGradient>
+<clipPath id="b"><path d="M4 34Q4 28 10 28H280Q314 28 333 45Q348 59 355 74Q358 81 351 83.500Q334 88 304 88H10Q4 88 4 82Z"/></clipPath>
+</defs>
+<!-- 受电弓 -->
+<g stroke="#7E95BC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M96 28L110 19L98 11"/><path d="M88 11H109" stroke-width="2.600" stroke="#5D718F"/></g>
+<rect x="84" y="25.500" width="34" height="4" rx="2" fill="#A9BEE0"/><rect x="176" y="25.800" width="52" height="3.600" rx="1.800" fill="#C3D2EA"/>
+<!-- 转向架和轮子 -->
+<g fill="#24365C"><rect x="48" y="84" width="52" height="7" rx="3.500"/><rect x="238" y="84" width="52" height="7" rx="3.500"/></g>
+<g fill="#16243F"><circle cx="60" cy="91" r="5.400"/><circle cx="88" cy="91" r="5.400"/><circle cx="250" cy="91" r="5.400"/><circle cx="278" cy="91" r="5.400"/></g><g fill="#8FA3C4"><circle cx="60" cy="91" r="2.100"/><circle cx="88" cy="91" r="2.100"/><circle cx="250" cy="91" r="2.100"/><circle cx="278" cy="91" r="2.100"/></g>
+<!-- 车尾和下一节连着的地方 -->
+<rect x="0" y="36" width="8" height="46" rx="2" fill="#16243F"/>
+<!-- 车身 -->
+<path d="M4 34Q4 28 10 28H280Q314 28 333 45Q348 59 355 74Q358 81 351 83.500Q334 88 304 88H10Q4 88 4 82Z" fill="url(#fu)"/>
+<g clip-path="url(#b)">
+<path d="M0 72H298Q334 72 360 84V94H0Z" fill="url(#st)"/><path d="M0 68H296Q334 68 360 81V85Q334 72 298 72H0Z" fill="#03C8FF"/>
+<path d="M0 82H360V90H0Z" fill="#0A2A66" fill-opacity=".22"/>
+<path d="M8 29.600H280Q310 29.600 329 44" fill="none" stroke="#fff" stroke-width="1.600" stroke-opacity=".9"/>
+<path d="M356 74Q342 72 330 78Q340 86 352 84Z" fill="#C3D2EA" fill-opacity=".55"/>
+</g>
+<!-- 车门 -->
+<rect x="28" y="38" width="20" height="42" rx="4" fill="none" stroke="#9DB3D6" stroke-width="1.300"/><rect x="32.500" y="43" width="11" height="15" rx="3" fill="url(#bd)"/>
+<g transform="translate(10.500 42) scale(.27)"><path d="M48 0V34A14 14 0 0 1 20 34V28L19.500 27.500L47 0Z" fill="#7BD4FF"/><path d="M48 0H14A14 14 0 0 0 14 28H20Z" fill="#0065F5"/></g>
+<!-- 窗带 -->
+<rect x="60" y="43" width="254" height="15" rx="7.500" fill="url(#bd)"/><rect x="60.500" y="43.500" width="253" height="14" rx="7" fill="none" stroke="#6FA4F5" stroke-opacity=".5" stroke-width=".8"/>
+<!-- 驾驶室 -->
+<path d="M320 42.500Q328 44 334 50Q340 55.500 343.500 61.500Q333 62 325 58.500Q319.500 56 319 50Z" fill="url(#ck)"/><path d="M331 47.500Q326 52 325.500 58.700" stroke="#E8F0FC" stroke-width="1.100" fill="none"/>
+<!-- 车灯 -->
+<path d="M340 70Q346 69 351 72.500Q347 74.500 341.500 73.500Z" fill="#FFF3C4"/>
+</svg>
