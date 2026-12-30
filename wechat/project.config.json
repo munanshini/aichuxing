@@ -9,14 +9,14 @@
   "simulatorType": "wechat",
   "setting": {
     "es6": true,
-    "enhance": false,
+    "enhance": true,
     "postcss": true,
     "minified": true,
     "minifyWXML": true,
     "minifyWXSS": true,
     "urlCheck": true,
     "uglifyFileName": false,
-    "babelSetting": {"ignore": ["lib/rules.js"], "disablePlugins": [], "outputPath": ""},
+    "babelSetting": {"ignore": ["lib/rules.js", "miniprogram/lib/rules.js"], "disablePlugins": [], "outputPath": ""},
     "packNpmManually": false,
     "ignoreUploadUnusedFiles": true
   },
