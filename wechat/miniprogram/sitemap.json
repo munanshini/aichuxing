@@ -1,0 +1,8 @@
+{
+  "desc": "只让微信搜得到首页和两份协议，自己的行程和清单不收录",
+  "rules": [
+    {"action": "allow", "page": "pages/home/home"},
+    {"action": "allow", "page": "pages/doc/doc"},
+    {"action": "disallow", "page": "*"}
+  ]
+}

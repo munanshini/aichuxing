@@ -1,0 +1,5 @@
+node_modules/
+package-lock.json
+project.private.config.json
+.shots/
+__pycache__/

@@ -1,0 +1,6 @@
+<view class="wn_wn {{pick&&on?'wn_sel':''}} {{on===false&&!pick?'wn_shut':''}} {{icon?'wn_ghost':''}}">
+  <view class="wn_wf"><block wx:if="{{icon}}"><view class="ic i-{{icon}}"></view></block><block wx:else><image class="wn_im" src="{{src}}" mode="aspectFill" lazy-load/><view class="wn_nt" style="opacity:{{nt||0}}"></view><view class="wn_sd"></view></block><view class="wn_ed"></view></view>
+  <text class="wn_n one">{{name}}</text>
+  <text wx:if="{{big}}" class="wn_b num">{{big}}</text>
+  <text wx:if="{{sub}}" class="wn_s one">{{sub}}</text>
+</view>

@@ -1,0 +1,10 @@
+<view wx:if="{{in}}" class="st_ov {{up?'st_up':''}}">
+  <view class="st_mk0" bind:tap="close" catch:touchmove="none" aria-role="button" aria-label="关闭"></view>
+  <view class="st_sh {{tall?'tall':''}}" style="max-height:{{max}}px;{{tall?'height:'+max+'px;':''}}{{dy?'transform:translateY('+dy+'px);transition:none':''}}" role="dialog" aria-modal="true" aria-label="{{title}}">
+    <view class="st_hd" catch:touchstart="ts" catch:touchmove="tm" catch:touchend="te" catch:touchcancel="te"><view class="st_gb"></view><view class="st_tt">{{title}}</view></view>
+    <view class="st_x" bind:tap="close" aria-role="button" aria-label="关闭"><view class="ic i-x"></view></view>
+    <slot name="top"/>
+    <scroll-view class="st_bd" scroll-y enhanced show-scrollbar="{{false}}" style="{{foot?'':'padding-bottom:'+(sb+18)+'px'}}"><slot/></scroll-view>
+    <view wx:if="{{foot}}" class="st_ft" style="padding-bottom:{{sb+14}}px"><slot name="foot"/></view>
+  </view>
+</view>

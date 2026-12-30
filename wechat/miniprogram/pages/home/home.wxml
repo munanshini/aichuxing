@@ -1,0 +1,31 @@
+<view class="top" style="height:{{topH}}px">
+  <swiper class="sw" current="{{k}}" bind:change="slide" duration="320" easing-function="easeOutCubic">
+    <swiper-item wx:for="{{L}}" wx:key="id" bind:tap="open" aria-role="button" aria-label="{{item.n}}，{{item.em}}，{{item.x}}">
+      <view class="tc {{item.none?'none':''}}">
+        <view class="ph"><image src="{{item.src}}" style="{{item.st}}" mode="{{item.none?'aspectFill':'scaleToFill'}}"/><view class="nt" style="opacity:{{item.nt}}"></view><view class="sd"></view></view>
+        <view class="tx" style="padding-top:{{bar.top+22}}px"><view wx:if="{{item.em}}" class="em">{{item.em}}</view><view class="nm {{item.big?'sm':''}}">{{item.n}}</view><view class="x">{{item.x}}</view></view>
+        <view wx:if="{{item.p}}" class="pn"><plane p="{{item.p}}"/></view>
+        <view class="ft"><view class="l"><text wx:for="{{item.l}}" wx:for-item="s" wx:for-index="j" wx:key="j" class="{{s.n?'u num':''}}">{{s.t}}</text></view><view class="go">{{item.b}}<view class="ic i-go"></view></view></view>
+      </view>
+    </swiper-item>
+  </swiper>
+  <view class="hn" style="top:{{bar.st}}px;height:{{bar.nh}}px;padding-right:{{bar.cap}}px"><view class="mk"></view><text class="b">爱出行</text><view wx:if="{{own}}" class="dt" catch:tap="dots" hover-class="hv" aria-role="button" aria-label="改行程，或者取消这一趟"><view><view class="ic i-pen"></view></view></view></view>
+  <view wx:if="{{L.length>1}}" class="pg"><view wx:for="{{L}}" wx:key="id" class="{{index===k?'on':''}}"></view></view>
+</view>
+
+<view wx:if="{{demo}}" class="lk dm" bind:tap="demo" hover-class="hv" aria-role="button">先看一趟示例<view class="ic i-go"></view></view>
+<view class="cw">
+  <view class="hd"><text>{{mine?'常去的城市':'想去哪'}}</text><view class="lk" bind:tap="add" hover-class="hv" aria-role="button"><view class="ic {{mine?'i-plus':'i-find'}}"></view>{{mine?'加一座':'搜城市'}}</view></view>
+  <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="wr"><view class="wi">
+    <view wx:for="{{W}}" wx:key="k" class="w" bind:tap="city" data-k="{{item.k}}" hover-class="hv" aria-role="button" aria-label="{{item.n}}，当地 {{item.h}}，建一趟"><win src="{{item.src}}" nt="{{item.nt}}" name="{{item.n}}" big="{{item.h}}" sub="{{item.s}}"/></view>
+    <view class="w" bind:tap="add" hover-class="hv" aria-role="button" aria-label="{{mine?'加一座常去的城市':'搜别的城市'}}"><win icon="{{mine?'plus':'find'}}" name="{{mine?'加一座':'搜城市'}}"/></view>
+  </view></scroll-view>
+</view>
+<view class="fn">清单只存在这台手机的微信里。换手机，去「我的」右上角的设置里搬。</view>
+<view style="height:{{tb+16}}px"></view>
+
+<sheet show="{{!!got}}" title="TA 发来一趟" foot bind:close="nogot">
+  <view class="gt"><view class="gi" style="height:{{got.ih}}px"><image src="{{got.src}}" style="{{got.st}}"/><view class="gs"></view><view class="gn">{{got.n}}</view></view>
+    <view class="gr"><view class="ic i-cal"></view><text>{{got.d}}</text></view><view class="gr"><view class="ic i-clock"></view><text>{{got.f}}</text></view><view class="gr"><view class="ic i-list"></view><text>{{got.o}}</text></view></view>
+  <view slot="foot"><view class="wide" bind:tap="take" hover-class="hv" aria-role="button">收下，看清单</view></view>
+</sheet>

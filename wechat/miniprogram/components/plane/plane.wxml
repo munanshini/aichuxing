@@ -1,0 +1,1 @@
+<view class="pl_pl"><image class="pl_im" src="{{p.im}}" mode="scaleToFill"/><view class="pl_wins {{p.few?'pl_few':''}}"><view wx:for="{{p.w}}" wx:for-item="g" wx:key="c" class="pl_g pl_{{g.c}}" style="flex:{{g.f}} 1 0%"><view wx:for="{{g.on}}" wx:for-item="o" wx:for-index="i" wx:key="i" class="pl_w {{o?'on':''}}"><view class="pl_b"></view></view></view></view></view>

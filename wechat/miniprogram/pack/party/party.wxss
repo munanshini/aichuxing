@@ -1,0 +1,47 @@
+.pt_o{position:fixed;z-index:80;left:0;top:0;right:0;bottom:0;overflow:hidden;background:linear-gradient(#4A4F9A,#B26F9A 26%,#FF9560 48%,#5A4696 66%,#13205A);animation:pt_in .3s}
+@keyframes pt_in{from{opacity:0}}
+.pt_sun{position:absolute;right:-20%;top:14%;width:120%;padding-top:120%;border-radius:50%;background:radial-gradient(rgba(255,236,190,.95) 2%,rgba(255,206,140,.55) 12%,rgba(255,170,120,0) 62%)}
+.pt_ct{position:absolute;left:0;right:0;top:9%;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 34%,#000 62%,transparent);animation:pt_up 1.2s .5s cubic-bezier(.2,1.2,.4,1) both}
+.pt_ct image{position:absolute;max-width:none}
+@keyframes pt_up{from{transform:translateY(24vh);opacity:0}}
+.pt_fg{position:absolute;left:0;right:0;top:52%;bottom:0;background:linear-gradient(rgba(84,66,154,0),rgba(74,58,146,.92) 20%,#13205A)}
+.pt_c{position:absolute;width:70%;animation:pt_dr 26s linear infinite}
+.pt_c1{left:-10%;top:7%;opacity:.55}
+.pt_c2{left:52%;top:15%;opacity:.5;animation-duration:34s}
+.pt_c3{left:10%;top:41%;width:100%;opacity:.8;animation-duration:22s}
+.pt_c4{left:-30%;top:46%;width:105%;opacity:.92;animation-duration:15s}
+.pt_c5{left:46%;top:49%;width:95%;opacity:.9;animation-duration:12s}
+@keyframes pt_dr{from{transform:translateX(18%)}to{transform:translateX(-46%)}}
+.pt_p{position:absolute;left:0;right:0;top:33%;animation:pt_fly 1.5s .35s cubic-bezier(.15,.85,.25,1) both}
+@keyframes pt_fly{from{transform:translate(-115%,14vh) rotate(-9deg)}}
+.pt_b{width:94%;margin:0 auto;transform:rotate(-3deg);animation:pt_bob 3.6s ease-in-out infinite;filter:drop-shadow(0 24rpx 30rpx rgba(20,10,60,.4))}
+@keyframes pt_bob{50%{transform:rotate(-2.2deg) translateY(-10rpx)}}
+.pt_g .pt_b{transform:none;animation:none}
+/* 高铁和大巴贴着地面走：前面不飘云，脚下有轨、有路 */
+.pt_g .pt_c3,.pt_g .pt_c4,.pt_g .pt_c5{display:none}
+.pt_rl{position:absolute;left:0;right:0;height:26rpx;background:linear-gradient(#E6EEFF 0 5rpx,rgba(230,238,255,0) 5rpx),repeating-linear-gradient(90deg,#8C9FD0 0 16rpx,transparent 16rpx 44rpx) 0 11rpx/100% 9rpx no-repeat;animation:pt_in .5s .2s both}
+.pt_rd{height:44rpx;background:repeating-linear-gradient(90deg,#F4D77A 0 40rpx,transparent 40rpx 84rpx) 0 24rpx/100% 5rpx no-repeat,#3B3F78}
+.pt_g .pt_p{top:36%;animation-name:pt_run}
+@keyframes pt_run{from{transform:translateX(-115%)}}
+.pt_f{position:absolute;top:-4%;opacity:0;animation:pt_cf 3s linear forwards}
+@keyframes pt_cf{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translate(30rpx,74vh) rotate(620deg)}}
+.pt_u{position:absolute;left:32rpx;right:32rpx;bottom:0;color:#fff;text-align:center}
+.pt_t{margin-bottom:28rpx;font-size:68rpx;line-height:1.2;font-weight:800;text-shadow:0 4rpx 28rpx rgba(40,10,70,.6);white-space:nowrap}
+.pt_t text{display:inline-block;animation:pt_let .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pt_let{from{transform:translateY(68rpx) scale(.3) rotate(-14deg);opacity:0}}
+.pt_bp{display:flex;border-radius:40rpx;background:#fff;color:#041E2D;text-align:left;animation:pt_bpi .55s 1.35s cubic-bezier(.2,1.15,.3,1) both}
+@keyframes pt_bpi{from{transform:translateY(130%) rotate(5deg);opacity:0}}
+.pt_l{flex:1;min-width:0;padding:24rpx 16rpx 24rpx 32rpx;border-right:4rpx dashed #C3D2E8}
+.pt_r{display:flex;align-items:center;gap:20rpx}
+.pt_r>view:not(.ic){min-width:0}
+.pt_r .ic{color:#0065F5}
+.pt_n{font-size:42rpx;line-height:1.2;font-weight:800}
+.pt_s{font-size:26rpx;line-height:1.3;font-weight:600;color:#566678}
+.pt_d{display:flex;justify-content:space-between;margin-top:16rpx;padding-right:12rpx;font-size:24rpx;color:#566678}
+.pt_d text{color:#041E2D;font-size:44rpx;line-height:1.15;font-weight:600}
+.pt_q{position:relative;flex:none;width:168rpx;display:flex;align-items:center;justify-content:center}
+.pt_bar{width:84rpx;height:152rpx;opacity:.85;background:repeating-linear-gradient(#0B1E46 0 4rpx,transparent 4rpx 10rpx,#0B1E46 10rpx 12rpx,transparent 12rpx 16rpx,#0B1E46 16rpx 22rpx,transparent 22rpx 26rpx)}
+.pt_seal{position:absolute;padding:8rpx 22rpx;border:6rpx solid #E0322F;border-radius:20rpx;color:#E0322F;background:rgba(255,255,255,.86);font-size:48rpx;line-height:1.3;font-weight:800;white-space:nowrap;animation:pt_se .3s 1.95s cubic-bezier(.2,1.4,.4,1) both;transform:rotate(-12deg)}
+@keyframes pt_se{from{transform:rotate(-30deg) scale(2.6);opacity:0}}
+.pt_a{display:flex;gap:20rpx;margin-top:28rpx;animation:pt_in .4s 1.7s both}
+.pt_a .pt_w{color:#fff}

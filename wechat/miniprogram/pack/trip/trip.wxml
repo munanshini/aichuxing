@@ -1,0 +1,76 @@
+<wxs module="u">
+function st(d) { return d ? 'transform:translateX(' + d + 'px) rotate(' + d * 0.018 + 'deg)' : '' }
+module.exports = {st: st}
+</wxs>
+<block wx:if="{{ok}}">
+<view class="hero" style="height:{{hero}}rpx">
+  <view class="ph"><image src="{{src}}" style="{{st}}"/><view class="nt" style="opacity:{{nt}}"></view><view class="sd"></view></view>
+  <nav title="{{title}}" sub="{{sub}}" dark><view class="mo" bind:tap="moreo" hover-class="hv" aria-role="button" aria-label="更多">更多</view></nav>
+  <view class="hl"><view class="big one"><text wx:for="{{big}}" wx:key="index" class="{{item.n?'u num':''}}">{{item.t}}</text></view><view class="sm one">{{small}}</view></view>
+  <view class="pn"><plane p="{{p}}"/></view>
+</view>
+<view class="core">
+  <view class="tms" aria-role="tablist"><view wx:for="{{tabs}}" wx:key="k" class="tb {{item.on?'on':''}} {{item.ok?'k':''}}" data-k="{{item.k}}" bind:tap="stage" aria-role="tab" aria-selected="{{item.on}}"><view wx:if="{{item.ok}}" class="ic i-ok"></view><text>{{item.n}}</text></view></view>
+  <view wx:if="{{n0}}" class="tip" data-k="prep" bind:tap="stage" hover-class="hv" aria-role="button"><text>还有 {{n0}} 件事没办</text><text class="gb">去办</text><view class="ic i-go"></view></view>
+
+  <block wx:if="{{k==='prep'}}">
+    <view class="bh"><text class="h">提前办好的事</text><view wx:if="{{typing}}" class="lk" bind:tap="addT" hover-class="hv" aria-role="button"><view class="ic i-plus"></view>加一件</view></view>
+    <view class="todo"><view wx:for="{{todo}}" wx:key="i" class="td {{item.on?'dn':''}}" data-i="{{item.i}}" bind:tap="todo" hover-class="hv" aria-role="checkbox" aria-checked="{{item.on}}"><view class="tx"><view>{{item.n}}</view><view class="s">{{item.s}}</view></view><view class="ck {{item.on?'on':''}}"><view class="ic i-ok"></view></view></view>
+      <button wx:if="{{left0}}" class="ask" open-type="share" data-v="help" hover-class="hv">请 TA 帮忙办</button></view>
+  </block>
+
+  <block wx:elif="{{k==='back'}}">
+    <view wx:if="{{spots.length}}" class="spots"><view wx:for="{{spots}}" wx:key="n" class="sp {{item.on?'ok':item.cur?'cur':''}}" data-v="{{index}}" bind:tap="spot" hover-class="hv" aria-role="checkbox" aria-checked="{{item.on}}"><text class="sb">{{item.n}}</text><view class="si"><image wx:for="{{item.im}}" wx:for-item="m" wx:key="index" src="{{m}}" mode="aspectFit"/></view><text class="ss">{{item.s}}</text><text wx:if="{{item.on}}" class="stp">拿了</text></view></view>
+    <view wx:if="{{pick.length}}" class="pick"><view wx:for="{{pick}}" wx:key="i" class="{{item.on?'on':''}}" data-i="{{item.i}}" bind:tap="unu" hover-class="hv" aria-role="checkbox" aria-checked="{{item.on}}"><image src="{{item.im}}" mode="aspectFit"/><text class="one">{{item.n}}</text><text class="ps">{{item.on?'没用上':''}}</text></view></view>
+  </block>
+
+  <block wx:else>
+    <view class="bh"><text class="h">{{bags[tab].n}}</text><text class="s">{{bags[tab].x}}</text><view class="lk" wx:if="{{bags[tab].shut}}" bind:tap="lidx" hover-class="hv" aria-role="button">打开</view><view wx:else class="lk" data-a="list" data-v="edit" bind:tap="act" hover-class="hv" aria-role="button"><view class="ic i-list"></view>清单</view></view>
+    <swiper class="mon" style="height:{{bx}}rpx" current="{{tab}}" bind:change="swp" previous-margin="56rpx" next-margin="56rpx" duration="260">
+      <swiper-item wx:for="{{bags}}" wx:for-item="b" wx:key="b">
+        <view class="bw {{index===tab?'':'far'}}">
+          <view wx:if="{{b.gate}}" class="gate"><view class="gs">{{b.say}}</view><view class="gg" style="grid-template-rows:repeat({{b.rows}},1fr)"><view wx:for="{{b.gate}}" wx:key="i" class="{{item.on?'ok':item.must?'must':''}}" data-i="{{item.i}}" bind:tap="gate" hover-class="hv" aria-role="checkbox" aria-checked="{{item.on}}"><text class="gc">{{item.c}}</text><image src="{{item.im}}" mode="aspectFit"/><text>{{item.n}}</text><text wx:if="{{item.note}}" class="nt1">{{item.note}}</text></view></view></view>
+          <view wx:elif="{{b.shut}}" class="lid {{k==='night'?'zz':''}}" bind:tap="lidx" style="width:{{bx*0.766}}rpx"><image src="{{b.lid}}" mode="aspectFit"/><block wx:if="{{k==='night'}}"><text class="z z1">z</text><text class="z z2">z</text><text class="z z3">Z</text></block></view>
+          <view wx:else class="bag" style="width:{{b.b==='pack'?bx*0.772:bx*0.861}}rpx"><image class="bg" src="/pack/i/{{b.b}}.png"/><view wx:for="{{b.slots}}" wx:key="i" id="s-{{item.i}}" class="slot {{item.c}}" style="{{item.s}}" data-i="{{item.i}}" bind:tap="tapS" aria-role="button" aria-label="{{item.n}}"><image src="{{item.im}}" style="{{item.z}}"/><view wx:if="{{item.late}}" class="lt"><view class="ic i-clock"></view></view><text wx:if="{{item.e}}" class="em">{{item.e}}</text></view></view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view wx:if="{{bags.length>1}}" class="dts"><view wx:for="{{bags}}" wx:key="b" class="{{index===tab?'on':''}}" data-i="{{index}}" bind:tap="toTab" aria-role="tab" aria-label="{{item.n}}，{{item.x}}"><view></view></view></view>
+  </block>
+  <view class="gap" style="height:{{gap}}rpx"></view>
+</view>
+
+<view wx:if="{{B.t}}" class="belt" style="padding-bottom:{{sb+9}}px">
+  <view wx:if="{{B.sw}}" class="hint {{dx>0?'r':dx<0?'l':''}} {{hot?'hot':''}}" style="bottom:{{sb+9}}px"><text>装进去</text><text>{{B.l}}</text></view>
+  <view wx:if="{{B.t==='card'}}" class="bc {{sw}}" style="{{u.st(dx)}}" bind:touchstart="ts" bind:touchmove="tm" bind:touchend="te" bind:touchcancel="te">
+    <view class="it" data-a="{{B.more?'item':''}}" data-v="{{B.id}}" bind:tap="{{B.more?'act':'none'}}"><view class="tray"><image src="{{B.im}}" mode="aspectFit"/><text wx:if="{{B.u}}" class="nt1">{{B.u}}</text></view><view class="say"><view wx:if="{{B.ty}}" class="ty">{{B.ty}}</view><view class="h3">{{B.h}}<text wx:if="{{B.must}}" class="tm">必带</text></view><view class="p {{B.w?'w':''}}">{{B.p}}</view></view><view wx:if="{{B.more}}" class="ic i-go"></view></view>
+    <view class="as"><view wx:for="{{B.a}}" wx:key="a" class="{{index?'a2':'go'}}" data-a="{{item.a}}" data-v="{{item.v}}" bind:tap="act" hover-class="hv" aria-role="button">{{item.n}}</view></view>
+  </view>
+  <view wx:elif="{{B.t==='slim'}}" class="slim"><view class="tx"><view class="sh">{{B.h}}</view><view class="s">{{B.p}}</view></view><view class="go" data-a="{{B.a[0].a}}" bind:tap="act" hover-class="hv" aria-role="button">{{B.a[0].n}}</view></view>
+  <view wx:elif="{{B.t==='zip'}}" class="full night"><view class="h3">{{B.h}}</view><view class="p">{{B.p}}</view>
+    <view class="zp" bind:tap="ztap"><view class="z0"></view><view class="z9 {{zd?'':'ani'}}" style="width:{{zx+34}}px"></view><text class="zt" style="opacity:{{zx?0:1}}">向右拉上</text><view class="pull {{zd?'':'ani'}}" style="transform:translateX({{zx}}px)" catch:touchstart="zs" catch:touchmove="zm" catch:touchend="ze" catch:touchcancel="ze" aria-role="button" aria-label="拉上"><view class="ic i-go"></view></view></view></view>
+  <view wx:else class="full"><view class="h3">{{B.h}}</view><view class="p">{{B.p}}</view>
+    <view class="as"><block wx:for="{{B.a}}" wx:key="a"><button wx:if="{{item.a==='share'}}" open-type="share" data-v="{{item.v}}" class="{{index?'a2':'go'}}" hover-class="hv">{{item.n}}</button><view wx:else class="{{index?'a2':'go'}}" data-a="{{item.a}}" data-v="{{item.v}}" bind:tap="act" hover-class="hv" aria-role="button">{{item.n}}</view></block></view></view>
+</view>
+
+<image wx:if="{{fly}}" class="fly" src="{{fly.im}}" style="{{fly.s}}" mode="aspectFit"/>
+<view wx:if="{{cb>2}}" class="cb {{cb%2?'cb1':''}}">连装 <text class="num">{{cb}}</text> 样</view>
+<view wx:if="{{band}}" class="band"><view class="b0"><view class="b1">必带齐了</view><view class="b2">剩下的忘了，也不用掉头回家拿</view></view></view>
+</block>
+
+<sheet show="{{!!more}}" title="{{title}}" bind:close="nomore">
+  <block wx:for="{{more}}" wx:key="a"><button wx:if="{{item.a==='share'}}" class="row mr" open-type="share" data-v="list" hover-class="hv"><view class="ic i-{{item.i}}"></view><view class="t"><view>{{item.n}}</view></view><text class="mx">{{item.s}}</text><view class="ic i-go"></view></button>
+  <view wx:else class="row mr" data-a="{{item.a}}" bind:tap="go" hover-class="hv" aria-role="button"><view class="ic i-{{item.i}}"></view><view class="t"><view>{{item.n}}</view></view><text class="mx">{{item.s}}</text><view class="ic i-go"></view></view></block>
+</sheet>
+
+<sheet show="{{!!tz}}" title="{{tz.t}}" bind:close="notz">
+  <view wx:if="{{tz.two.length}}" class="two"><view wx:for="{{tz.two}}" wx:key="n"><view class="wi"><image src="{{item.src}}" style="{{item.st}}"/><view class="nt" style="opacity:{{item.nt}}"></view><text wx:if="{{item.z}}" class="zz0">睡觉时间</text></view><view class="tn">{{item.n}}</view><view class="th num">{{item.h}}</view></view></view>
+  <view class="jet">{{tz.jet}}</view>
+  <view class="wh"><text>{{tz.h}}</text><text wx:if="{{tz.est}}" class="s">按往年同期</text></view>
+  <view wx:if="{{tz.w.length}}" class="ws"><view wx:for="{{tz.w}}" wx:key="s" class="{{item.es?'es':''}}"><text>{{item.d}}</text><text class="s num">{{item.s}}</text><view class="ic i-{{item.i}}"></view><text class="num">{{item.hi}}°</text><text class="s num">{{item.lo}}°</text></view></view>
+  <view class="wr0">{{tz.wear}}</view><view class="s wsr">{{tz.src}}</view>
+</sheet>
+
+<sheet show="{{!!add}}" title="加一件要办的事" foot bind:close="noadd"><input wx:if="{{add}}" class="adi" maxlength="16" placeholder="比如给猫找好寄养" bind:input="addI" bind:confirm="addOk" aria-label="要办的事"/><view slot="foot" class="wide" bind:tap="addOk" hover-class="hv" aria-role="button">加进要办的</view></sheet>
+<item id="{{edit}}" bind:change="redraw" bind:close="noedit"/>
+<party show="{{fin}}" bind:close="finx"/>

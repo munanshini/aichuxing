@@ -1,4 +1,4 @@
-"""1.13 的检查：返程几点走（问法、算法、提醒、日历、链接、搬家）、当天来回（清单、包、提醒、头部、安检）、城市的先后、那边和家里不是同一天、各种宽度。
+"""1.13 的检查：返程几点走（问法、算法、提醒、日历、链接、搬家）、当天来回（清单、包、提醒、头部、安检）、日历往后翻、城市的先后、那边和家里不是同一天、各种宽度。
 python3 back.py [网址]
 天气用假的返回，不真的去取。要装：pip install playwright"""
 import sys,json,re,datetime as d
@@ -107,10 +107,17 @@ with sync_playwright() as p:
     c=ctx();g=at(c,data=DT(U={'cities':['dubai','shanghai']}));E(g,"(trip(null),null)");w8(g,250);x=T(g,'#ntr').split(' ');ck('常去的还是排最前',x[1]=='迪拜' and x[2]=='上海',x);c.close()
     # ---- 7 示例和各种宽度 ----
     c=ctx();g=at(c,h='');E(g,"(home(),null)");c.close()
+    # ---- 日历往后翻：过年那几天也选得到 ----
+    c=ctx();g=at(c);E(g,"(trip(null,'shanghai'),null)");w8(g,250);D=lambda:E(g,"[...document.querySelectorAll('#cg button')].map(b=>b.dataset.v)")
+    ck('一页五周，写明是哪几个月',len(D())==35 and T(g,'#calm')=='12 月到 1 月',[len(D()),T(g,'#calm')]);ck('最前面，不能再往前',E(g,"[...document.querySelectorAll('#calh button')].map(b=>b.disabled).join()")=='true,false')
+    d0=D();g.click('#calh [data-v="1"]');w8(g);d1=D();ck('往后一翻四周，留一周接得上',d1[0]==d0[28] and d1[6]==d0[34],[d0[28],d1[0]]);ck('跨到明年写上年份',T(g,'#calm').startswith('2027 年'),T(g,'#calm'))
+    g.click('.cg [data-v="2027-02-20"]');w8(g);g.click('.cg [data-v="2027-02-25"]');w8(g);ck('点一天、再点一天，选到两个月后',E(g,"NT.a+' '+NT.b")=='2027-02-20 2027-02-25' and T(g,'#ntd').startswith('2/20'),T(g,'#ntd'))
+    g.click('#calh [data-v="-1"]');w8(g);ck('翻走了，选好的还在',E(g,'NT.a')=='2027-02-20' and T(g,'#ntd').startswith('2/20'));ck('焦点还在按钮上',E(g,"document.activeElement.closest('#calh')?1:0")==1);g.click('[data-act=ntok]');w8(g,300);ck('建得起来，四次提醒都在那几天',E(g,'TR.a')=='2027-02-20' and STG(g)['prep'].startswith('2027-02-17'),STG(g))
+    E(g,"(home(),trip(TR.id),null)");w8(g,250);ck('改这一趟，直接翻到那几周','2027-02-20' in D() and len(D())==35 and T(g,'#calm').startswith('2027 年'),D()[:1]);E(g,"(()=>{for(let i=0;i<40;i++)calT({dataset:{v:1}})})()");w8(g);ck('最远翻到两年后就停',E(g,'NT.w0')==100 and E(g,"document.querySelector('#calh [data-v=\"1\"]').disabled"),E(g,'NT.w0'));ck('翻日历没报错',not g.er,g.er);c.close()
     for w,h,big in((320,568,0),(360,640,0),(375,667,0),(390,664,0),(390,844,0),(430,932,0),(360,640,1),(390,844,1)):
         c=ctx(w,h);g=at(c,data=DT(FAR('t1','c4401','2026-12-28','2026-12-28',v='r',f='08:30',g='19:00'),FAR('t2','london','2026-12-28','2026-12-31',g='21:10'),U={'big':big}));bad=[]
         chk=lambda nm,s:bad.extend(nm+' '+x for x in E(g,"""s=>{const r=[],W=P.offsetWidth;for(const e of document.querySelectorAll(s)){const q=e.getBoundingClientRect(),z=P.getBoundingClientRect().width/W||1;if(!q.width)continue;if(q.right>W*z+1||q.left<-1)r.push('出界 '+e.innerText.slice(0,20));if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!='auto')r.push('裁字 '+e.innerText.slice(0,20))}return r}""",s))
-        E(g,"(trip(null,'shanghai'),NT.g='18:35',rBack(),null)");w8(g,200);chk('建一趟','.ntb dt b,.ntb dt small,.ntb dd,.ntb .tmb');E(g,"(NT.g='',rBack(),null)");w8(g,80);chk('还没定','.ntb dt b,.ntb dt small,.ntb .tmb');E(g,'(popAll(),null)')
+        E(g,"(trip(null,'shanghai'),NT.g='18:35',rBack(),null)");w8(g,200);chk('建一趟','.calh b,.calh button,.ntb dt b,.ntb dt small,.ntb dd,.ntb .tmb');E(g,"(NT.g='',rBack(),null)");w8(g,80);chk('还没定','.ntb dt b,.ntb dt small,.ntb .tmb');E(g,'(popAll(),null)')
         for i in('t1','t2'):
             E(g,f"(openTrip('{i}'),null)")
             for k in('night','back'):E(g,f"(stage('{k}'),null)");w8(g,120);chk(i+k,'.hline h1,.hline p,#tt,.spots b,.spots small,.tms button,.bh h2')

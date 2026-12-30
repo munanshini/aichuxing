@@ -1,0 +1,27 @@
+<nav title="{{title}}" sub="{{sub}}" solid/>
+<view class="hd"><view class="seg"><view class="{{m==='tick'?'on':''}}" data-m="tick" bind:tap="mode" aria-role="tab">勾一勾</view><view class="{{m==='edit'?'on':''}}" data-m="edit" bind:tap="mode" aria-role="tab">改清单</view></view></view>
+<view class="bx">
+  <view wx:if="{{m==='edit'}}" class="q">忘了会掉头回家拿的，点亮右上角的「必」。点图片能改数量、放哪、什么时候装。</view>
+  <block wx:for="{{G}}" wx:for-item="g" wx:key="g">
+    <view class="gh0 {{g.g}}"><text class="gn">{{g.h}}</text><text class="gt">{{g.t}}</text><text wx:if="{{g.L.length}}" class="gx num">{{g.x}}</text></view>
+    <view wx:if="{{m==='tick'}}" class="ls {{g.L.length?'card':''}}">
+      <view wx:for="{{g.L}}" wx:key="i" class="li {{g.g!=='no'&&item.on?'in':''}}" data-i="{{item.i}}" bind:tap="{{g.g==='no'?'putBack':'tick'}}" hover-class="hv" aria-role="{{g.g==='no'?'button':'checkbox'}}" aria-checked="{{item.on}}"><view class="itm lm"><image src="{{item.im}}" mode="aspectFit"/></view><view class="lt"><view>{{item.n}}</view><view wx:if="{{item.s}}" class="s">{{item.s}}</view></view><text wx:if="{{g.g==='no'}}" class="bk">放回来</text><view wx:else class="ck {{item.on?'on':''}}"><view class="ic i-ok"></view></view></view>
+    </view>
+    <view wx:else class="ts">
+      <view wx:for="{{g.L}}" wx:key="i" class="tl {{g.g}}"><view class="bd" data-i="{{item.i}}" bind:tap="{{g.g==='no'?'putBack':'open'}}" hover-class="hv" aria-role="button" aria-label="{{item.n}}，{{g.g==='no'?'放回清单':'改一改'}}"><view class="itm tm"><image src="{{item.im}}" mode="aspectFit"/><text wx:if="{{item.e}}" class="em">{{item.e}}</text></view><view class="tn one">{{item.n}}</view><view class="tx one">{{item.s||'放回来'}}</view></view>
+        <view wx:if="{{g.g!=='no'}}" class="bi {{g.g==='must'?'on':''}}" data-i="{{item.i}}" bind:tap="must" aria-role="button" aria-label="{{item.n}}{{g.g==='must'?'是必带，点一下改成推荐':'是推荐，点一下改成必带'}}"><text>必</text></view></view>
+    </view>
+  </block>
+</view>
+<view style="height:{{sb+100}}px"></view>
+<view class="ft" style="padding-bottom:{{sb+10}}px"><block wx:if="{{m==='edit'}}"><view class="wide gh" bind:tap="reset" hover-class="hv" aria-role="button">恢复预设</view><view class="wide" bind:tap="addo" hover-class="hv" aria-role="button"><view class="ic i-plus"></view>加一样自己的</view></block><view wx:else class="wide" bind:tap="back" hover-class="hv" aria-role="button">回去接着装</view></view>
+
+<sheet show="{{!!add}}" title="加一样" foot bind:close="noadd">
+  <view class="ah"><view class="itm am {{add.must?'mu':''}}"><image src="{{add?add.im:''}}" mode="aspectFit"/></view><view class="at"><input wx:if="{{typing}}" value="{{add.n}}" maxlength="12" placeholder="打名字，或者从下面挑" bind:input="adN" aria-label="东西的名字"/><view wx:elif="{{add.n}}" class="an">{{add.n}}</view><view wx:if="{{add.w}}" class="s {{add.lt?'w':''}}">{{add.w}}</view></view></view>
+  <block wx:if="{{add.my.length}}"><view class="ay">我常带的，这趟还没有</view><view class="lb"><view wx:for="{{add.my}}" wx:key="i" data-i="{{item.i}}" bind:tap="myIn" hover-class="hv" aria-role="button"><image src="{{item.im}}" mode="aspectFit"/><text class="one">{{item.n}}</text></view></view><view class="ay">别的</view></block>
+  <view class="lb"><view wx:for="{{add.L}}" wx:key="i" class="{{item.on?'on':''}}" data-i="{{item.i}}" bind:tap="lib" hover-class="hv" aria-role="button"><image src="{{item.im}}" mode="aspectFit"/><text class="one">{{item.n}}</text></view></view>
+  <view class="row"><view class="t"><view>归哪类</view></view><view class="seg"><view class="{{add.must?'on':''}}" data-v="1" bind:tap="adM">必带</view><view class="{{add.must?'':'on'}}" data-v="0" bind:tap="adM">推荐</view></view></view>
+  <view class="row"><view class="t"><view>放哪</view></view><view class="seg"><view wx:for="{{add.B}}" wx:for-item="b" wx:key="index" class="{{add.bag===b[0]?'on':''}}" data-v="{{b[0]}}" bind:tap="adB">{{b[1]}}</view></view></view>
+  <view slot="foot"><view class="wide {{add.ok?'':'off'}}" bind:tap="adOk" hover-class="hv" aria-role="button">加进清单</view></view>
+</sheet>
+<item id="{{edit}}" bind:change="redraw" bind:close="noedit"/>

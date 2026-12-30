@@ -1,0 +1,47 @@
+<nav title="设置" solid/>
+<view class="bx">
+  <view class="card ls">
+    <view class="row" bind:tap="goHome" hover-class="hv" aria-role="button"><view class="t"><view>住在哪</view><view class="s">出发地、几点出门，都从这里算</view></view><text class="ra">{{home}}</text><view class="ic i-go"></view></view>
+  </view>
+
+  <view class="h">常去的城市</view>
+  <view class="cs"><view wx:for="{{C}}" wx:key="k"><text class="cn one" >{{item.n}}</text><view class="cx" data-k="{{item.k}}" bind:tap="rm" hover-class="hv" aria-role="button" aria-label="去掉{{item.n}}"><view class="ic i-x"></view></view></view><view class="ca" bind:tap="goCity" hover-class="hv" aria-role="button"><view class="ic i-plus"></view>加一座</view></view>
+  <view class="fine">摆在首页，点一下就能建一趟。</view>
+
+  <view class="h">平常怎么用</view>
+  <view class="card ls">
+    <view class="row"><view class="t"><view>声音</view><view class="s">装好一样响一声</view></view><view class="swc {{snd?'on':''}}" bind:tap="sndT" aria-role="switch" aria-checked="{{snd}}" aria-label="声音"></view></view>
+    <view class="row"><view class="t"><view>操作记录</view><view class="s">记在「我的」里，只存在这台手机上</view></view><view class="swc {{rec?'on':''}}" bind:tap="recT" aria-role="switch" aria-checked="{{rec}}" aria-label="操作记录"></view></view>
+  </view>
+
+  <view class="h">换手机</view>
+  <view class="card ls">
+    <view class="row" bind:tap="innO" hover-class="hv" aria-role="button"><view class="t"><view>搬到这台手机</view><view class="s">从网页版，或者另一台手机</view></view><view class="ic i-go"></view></view>
+    <view class="row" bind:tap="outO" hover-class="hv" aria-role="button"><view class="t"><view>搬到另一台手机</view><view class="s">用一条链接带走</view></view><view class="ic i-go"></view></view>
+  </view>
+
+  <view class="h">关于爱出行</view>
+  <view class="card ls">
+    <button class="row" open-type="feedback" hover-class="hv"><view class="t"><view>说说哪里不好用</view></view><view class="ic i-go"></view></button>
+    <view class="row" data-k="yinsi" bind:tap="doc" hover-class="hv" aria-role="button"><view class="t"><view>隐私说明</view></view><text class="ra">数据存在哪</text><view class="ic i-go"></view></view>
+    <view class="row" data-k="xieyi" bind:tap="doc" hover-class="hv" aria-role="button"><view class="t"><view>用户协议</view></view><text class="ra">哪些只供参考</text><view class="ic i-go"></view></view>
+    <view class="row" bind:tap="wipe" hover-class="hv" aria-role="button"><view class="t"><view class="red">全部清空</view></view><view class="ic i-go"></view></view>
+  </view>
+  <view class="ver">爱出行，{{ver}}</view>
+</view>
+<view style="height:{{sb+40}}px"></view>
+
+<city show="{{!!find}}" home="{{find==='home'}}" title="{{find==='home'?'你住在哪':'常去的城市'}}" has="{{find==='home'?none0:has}}" bind:pick="pick" bind:close="nofind"/>
+
+<sheet show="{{!!out}}" title="搬到另一台手机" foot bind:close="noout">
+  <view class="p">带走的有：{{out.a}}。</view>
+  <view class="p">1. 点下面的按钮，复制链接，发给自己。</view><view class="p">2. 在另一台手机上复制这条链接，打开「我的」，设置，「搬到这台手机」。</view>
+  <view class="fine l0">链接里有你的行程、小纸条和住在哪座城市，别发给别人。操作记录不带。之后两台手机各记各的，不会同步。{{out.b}}</view>
+  <view slot="foot" class="wide" bind:tap="copy" hover-class="hv" aria-role="button">复制链接</view>
+</sheet>
+
+<sheet show="{{!!inn}}" title="搬到这台手机" foot bind:close="noinn">
+  <block wx:if="{{inn.ok}}"><view class="p">{{inn.a}}。</view><view wx:if="{{inn.near}}" class="p">有 {{inn.near}} 趟是附近短途，小程序里还没有这一块，先留在原来那边。</view><view class="fine l0">这台手机上原来的会留着，两边都有的，用搬过来的。</view></block>
+  <block wx:else><view class="p">1. 在原来那边打开「我的」，设置，「搬到另一台手机」，复制链接。网页版也行。</view><view class="p">2. 用微信发给自己，在这台手机上长按复制。</view><view class="p">3. 回到这里，点下面的按钮。</view></block>
+  <view slot="foot" class="wide" bind:tap="{{inn.ok?'move':'paste'}}" hover-class="hv" aria-role="button">{{inn.ok?'搬过来':'粘贴链接'}}</view>
+</sheet>

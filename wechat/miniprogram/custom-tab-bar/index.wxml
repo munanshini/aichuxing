@@ -1,0 +1,6 @@
+<view class="tb_dock" style="padding-bottom:{{sb}}px">
+  <view class="tb_bb"><view class="tb_b1"></view><view class="tb_b2"></view><view class="tb_b1"></view></view>
+  <view class="tb_d {{sel===0?'on':''}}" bind:tap="go" data-i="0" aria-role="tab" aria-label="行程" aria-selected="{{sel===0}}"><view class="ic i-case"></view><text>行程</text></view>
+  <view class="tb_hub" bind:tap="hub" hover-class="hv" aria-role="button" aria-label="新建一趟行程"><view class="tb_hb"><view class="tb_hm"><view class="mk"></view><view class="tb_pl"><view class="ic i-plus"></view></view></view></view></view>
+  <view class="tb_d {{sel===1?'on':''}}" bind:tap="go" data-i="1" aria-role="tab" aria-label="我的" aria-selected="{{sel===1}}"><view class="ic i-user"></view><text>我的</text></view>
+</view>

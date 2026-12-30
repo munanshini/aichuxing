@@ -1,0 +1,24 @@
+<nav title="{{title}}" solid/>
+<scroll-view scroll-x enhanced show-scrollbar="{{false}}" scroll-left="{{left}}" class="wr"><view class="wi">
+  <view class="w" bind:tap="search" hover-class="hv" aria-role="button" aria-label="搜别的城市"><win icon="find" name="搜城市"/></view>
+  <view wx:for="{{C}}" wx:key="k" class="w" bind:tap="city" data-k="{{item.k}}" aria-role="button" aria-label="{{item.n}}" aria-selected="{{item.on}}"><win src="{{item.src}}" name="{{item.n}}" on="{{item.on}}" pick="{{item.on}}"/></view>
+</view></scroll-view>
+<view class="bx">
+  <view class="cal">
+    <view class="mh"><view class="ar {{w0?'':'dim'}}" data-v="-1" bind:tap="turn" hover-class="hv" aria-role="button" aria-label="往前四周"><view class="ic i-left"></view></view><text>{{mon}}</text><view class="ar rt" data-v="1" bind:tap="turn" hover-class="hv" aria-role="button" aria-label="往后四周"><view class="ic i-left"></view></view></view>
+    <view class="wh"><text wx:for="{{['一','二','三','四','五','六','日']}}" wx:key="*this">{{item}}</text></view>
+    <view class="cg"><view wx:for="{{cal}}" wx:key="s" class="d {{item.c}} {{item.off?'off':''}}" data-s="{{item.s}}" bind:tap="day" aria-role="button" aria-label="{{item.s}}"><view class="bar"></view><view class="dot"></view><text wx:if="{{item.m}}" class="m">{{item.m}}</text><text class="n num">{{item.d}}</text></view></view>
+  </view>
+  <view class="card ls">
+    <view class="row"><view class="t"><view>{{dt}}</view><view class="s">{{ds}}</view></view><view class="seg"><view class="{{k==='work'?'on':''}}" data-v="work" bind:tap="kind" aria-role="tab">出差</view><view class="{{k==='fun'?'on':''}}" data-v="fun" bind:tap="kind" aria-role="tab">旅行</view></view></view>
+    <view wx:if="{{ways.length}}" class="row"><view class="t"><view>怎么去</view><view wx:if="{{km}}" class="s">{{km}}</view></view><view class="seg"><view wx:for="{{ways}}" wx:key="v" class="{{v===item.v?'on':''}}" data-v="{{item.v}}" bind:tap="way" aria-role="tab">{{item.n}}</view></view></view>
+    <view class="row"><view class="t"><view>{{fT}}</view><view class="s">{{fx}}</view></view><view class="tm num" bind:tap="goT" hover-class="hv" aria-role="button" aria-label="{{fT}}，{{f}}，点开自己选">{{f}}</view></view>
+    <view class="row"><view class="t"><view>{{gT}}</view><view class="s {{bad?'bad':''}}">{{gx}}</view></view><view class="tm {{g?'num':'no'}}" bind:tap="backT" hover-class="hv" aria-role="button" aria-label="{{gT}}，{{g||'还没定'}}，点开自己选">{{g||'还没定'}}</view></view>
+    <view class="row" bind:tap="myo" aria-role="button"><view class="t"><view>我常带的</view></view><text class="s2">{{myT}}</text><view class="ic {{myN?'i-down':'i-go'}} {{open?'up':''}}"></view></view>
+    <view wx:if="{{open&&myN}}" class="mg"><view wx:for="{{my}}" wx:key="i" class="mi {{item.on?'':'no'}}" data-i="{{item.i}}" bind:tap="mypk" aria-role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.n}}"><view class="itm"><image src="/pack/i/{{item.g}}.png" mode="aspectFit"/></view><text class="one">{{item.n}}</text><text wx:if="{{item.w}}" class="mw">{{item.w}}</text><view class="ck {{item.on?'on':''}}"><view class="ic i-ok"></view></view></view></view>
+  </view>
+</view>
+<view style="height:{{sb+92}}px"></view>
+<view class="ft" style="padding-bottom:{{sb+10}}px"><view wx:if="{{old}}" class="wide gh rd" bind:tap="del" hover-class="hv" aria-role="button">取消这趟</view><view class="wide" bind:tap="ok" hover-class="hv" aria-role="button">{{old?'改好了':'建好，看清单'}}</view></view>
+<wheel show="{{!!w}}" title="{{w.t}}" value="{{w.v}}" look="{{w.look}}" opt="{{w.o}}" chips="{{w.c}}" fx="{{w.x}}" lb="这样算下来" note="{{w.n}}" bind:change="wset" bind:close="wend"/>
+<city show="{{find}}" bind:pick="found" bind:close="nofind"/>

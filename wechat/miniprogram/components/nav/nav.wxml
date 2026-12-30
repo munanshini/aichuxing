@@ -1,0 +1,8 @@
+<view class="nv_nv {{dark?'nv_dark':''}} {{solid?'nv_solid':''}}" style="padding-top:{{b.st}}px">
+  <view class="nv_r" style="height:{{b.nh}}px;padding-right:{{b.cap}}px">
+    <view class="nv_bk" bind:tap="back" hover-class="hv" aria-role="button" aria-label="{{only?'回首页':'返回'}}"><view class="ic i-left"></view></view>
+    <view class="nv_t"><view class="nv_a one">{{title}}</view><view wx:if="{{sub}}" class="nv_s one">{{sub}}</view></view>
+    <slot/>
+  </view>
+</view>
+<view wx:if="{{solid}}" style="height:{{b.top}}px"></view>

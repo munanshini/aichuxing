@@ -1,0 +1,32 @@
+{
+  "pages": ["pages/home/home", "pages/mine/mine", "pages/set/set", "pages/doc/doc"],
+  "subPackages": [
+    {
+      "root": "pack",
+      "name": "pack",
+      "pages": ["new/new", "trip/trip", "list/list", "check/check", "bell/bell", "my/my"]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/home": {"network": "all", "packages": ["pack"]}
+  },
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTitleText": "爱出行",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#EEF4FE",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#566678",
+    "selectedColor": "#0052C9",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {"pagePath": "pages/home/home", "text": "行程"},
+      {"pagePath": "pages/mine/mine", "text": "我的"}
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

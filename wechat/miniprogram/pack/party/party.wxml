@@ -1,0 +1,17 @@
+<view wx:if="{{on}}" class="pt_o {{d.air?'':'pt_g'}}" catch:touchmove="none" role="dialog" aria-label="都备齐了">
+  <view class="pt_sun"></view>
+  <view class="pt_ct" style="height:{{d.h}}px"><image src="{{d.src}}" style="{{d.st}}"/></view>
+  <image class="pt_c pt_c1" src="/img/c1.png" mode="widthFix"/><image class="pt_c pt_c2" src="/img/c2.png" mode="widthFix"/><image class="pt_c pt_c3" src="/img/c3.png" mode="widthFix"/>
+  <view class="pt_fg"></view>
+  <view wx:if="{{!d.air}}" class="pt_rl {{d.road?'pt_rd':''}}" style="top:{{d.rl}}px"></view>
+  <view class="pt_p"><view class="pt_b"><plane p="{{d.p}}"/></view></view>
+  <image class="pt_c pt_c4" src="/img/c2.png" mode="widthFix"/><image class="pt_c pt_c5" src="/img/c1.png" mode="widthFix"/>
+  <view wx:for="{{conf}}" wx:key="index" class="pt_f" style="{{item.s}}"></view>
+  <view class="pt_u" style="padding-bottom:{{b.sb+16}}px">
+    <view class="pt_t"><text wx:for="{{d.t}}" wx:key="index" style="animation-delay:{{0.95+index*0.045}}s">{{item}}</text></view>
+    <view class="pt_bp"><view class="pt_l"><view class="pt_r"><view><view class="pt_n one">{{d.a}}</view><view class="num pt_s">{{d.a1}}</view></view><view class="ic i-go"></view><view><view class="pt_n one">{{d.z}}</view><view class="num pt_s">{{d.z1}}</view></view></view>
+      <view class="pt_d"><view><view>带上了</view><text class="num">{{d.n1}}</text></view><view><view>必带</view><text class="num">{{d.n2}}</text></view><view><view>要办的</view><text class="num">{{d.n3}}</text></view></view></view>
+      <view class="pt_q"><view class="pt_bar"></view><view class="pt_seal">放行</view></view></view>
+    <view class="pt_a"><button class="wide wt" open-type="share" data-v="peace" hover-class="hv">{{d.night?'告诉 TA':'报个平安'}}</button><view class="wide gh pt_w" bind:tap="close" hover-class="hv" aria-role="button">{{d.night?'好，去睡吧':'收好，出门'}}</view></view>
+  </view>
+</view>

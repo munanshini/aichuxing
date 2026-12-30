@@ -1,0 +1,3 @@
+<nav title="{{t}}" solid/>
+<view class="d"><view class="p">{{d}}</view><block wx:for="{{L}}" wx:key="h"><view class="h">{{item.h}}</view><view wx:for="{{item.p}}" wx:for-item="p" wx:key="index" class="p"><text user-select>{{p}}</text></view></block></view>
+<view style="height:{{sb+48}}px"></view>

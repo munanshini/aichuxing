@@ -1,0 +1,39 @@
+<view class="cv" style="height:{{ch}}px"><image src="{{cv.src}}" style="{{cv.st}}"/><view class="sd"></view>
+  <view class="nv" style="top:{{bar.st}}px;height:{{bar.nh}}px;padding-right:{{bar.cap}}px"><text class="tt">我的</text><view class="st" bind:tap="set" hover-class="hv" aria-role="button" aria-label="设置"><view class="ic i-gear"></view></view></view>
+  <view class="ns"><view wx:for="{{stat}}" wx:key="index"><text class="num">{{item[0]}}</text><text class="nl">{{item[1]}}</text></view></view></view>
+<view class="mn">
+  <view class="tabs" style="top:0"><view wx:for="{{[['trip','行程'],['hb','习惯'],['log','记录']]}}" wx:key="index" class="{{tab===item[0]?'on':''}}" data-t="{{item[0]}}" bind:tap="tabTo" aria-role="tab" aria-selected="{{tab===item[0]}}">{{item[1]}}</view></view>
+
+  <view wx:if="{{tab==='trip'}}" class="bx">
+    <view class="ch"><view wx:for="{{CH}}" wx:key="k" class="{{c===item.k?'on':''}}" data-k="{{item.k}}" bind:tap="kind" aria-role="tab">{{item.l}}<text class="num">{{item.n}}</text></view></view>
+    <view wx:if="{{sum}}" class="sm">{{sum}}</view>
+    <block wx:if="{{N.length}}"><view class="h">还没去</view><view class="g2"><view wx:for="{{N}}" wx:key="id" class="cd" data-id="{{item.id}}" bind:tap="open" hover-class="hv" aria-role="button" aria-label="{{item.n}}，{{item.d}}"><view class="cp"><image src="{{item.src}}" mode="aspectFill" lazy-load/><view class="cs"></view><text class="ck0">{{item.k}}</text><view class="cn">{{item.n}}</view></view><view class="c1 one">{{item.x}}</view><view class="c2 one">{{item.l}}</view></view></view></block>
+    <block wx:if="{{P.length}}"><view class="h">去过的</view><view class="g2"><view wx:for="{{P}}" wx:key="id" class="cd" data-id="{{item.id}}" bind:tap="open" hover-class="hv" aria-role="button" aria-label="{{item.n}}，{{item.d}}"><view class="cp"><image src="{{item.src}}" mode="aspectFill" lazy-load/><view class="cs"></view><text class="ck0">{{item.k}}</text><view class="cn">{{item.n}}</view></view><view class="c1 one">{{item.d}}</view><view class="c2 one">{{item.l}}</view></view></view></block>
+    <view wx:if="{{!N.length&&!P.length}}" class="no"><view class="ic i-case"></view><view>还没有行程</view><view class="wide" bind:tap="add" hover-class="hv" aria-role="button">建一趟</view></view>
+  </view>
+
+  <view wx:elif="{{tab==='hb'}}" class="bx">
+    <view class="card ls"><view class="row" bind:tap="goMy" hover-class="hv" aria-role="button"><view class="ic i-pack"></view><view class="t"><view>我常带的</view></view><text class="ra one">{{my}}</text><view class="ic i-go"></view></view><view class="row" bind:tap="goDo" hover-class="hv" aria-role="button"><view class="ic i-todo"></view><view class="t"><view>出门要做的</view></view><text class="ra one">{{doo}}</text><view class="ic i-go"></view></view></view>
+    <view class="fine">记一次，以后每建一趟，东西自动进清单，要做的事到时候问你。</view>
+    <block wx:for="{{H}}" wx:for-item="g" wx:key="h"><view class="h">{{g.h}}</view><view class="card ls"><view wx:for="{{g.L}}" wx:key="k" class="row" data-k="{{item.k}}" bind:tap="hb" hover-class="hv" aria-role="button"><view class="ic i-{{item.i}}"></view><view class="t"><view>{{item.q}}</view></view><view class="ra {{item.on?'set':''}}"><view wx:for="{{item.a}}" wx:for-item="a" wx:key="index">{{a}}</view></view><view class="ic i-go"></view></view></view></block>
+    <view class="h">用着用着记下的</view><view class="card ls"><view class="row" bind:tap="uns" hover-class="hv" aria-role="button"><view class="ic i-minus"></view><view class="t"><view>上次没用上的</view></view><text class="ra">{{uN}}</text><view class="ic i-go"></view></view></view>
+    <view wx:if="{{hbn}}" class="lk ctr" bind:tap="hbz" hover-class="hv" aria-role="button">{{hbn}} 项都改回平常</view>
+  </view>
+
+  <view wx:else class="bx">
+    <view wx:if="{{off}}" class="no"><view class="ic i-clock"></view><view>记录关着</view><view class="fine">打开以后，建了、改了、取消了哪趟，装了几样，都会记在这里。</view><view class="wide" bind:tap="lgon" hover-class="hv" aria-role="button">打开记录</view></view>
+    <view wx:elif="{{!G.length}}" class="no"><view class="ic i-clock"></view><view>还没有记录</view><view class="fine">建了、改了、取消了哪趟，装了几样，都会记在这里。只存在这台手机上。</view></view>
+    <block wx:else><block wx:for="{{G}}" wx:key="k"><view wx:if="{{item.d}}" class="h">{{item.d}}</view><view wx:else class="lg" data-id="{{item.id}}" bind:tap="lgo"><view class="li"><view class="ic i-{{item.ic}}"></view></view><view class="lt"><view>{{item.s}}</view><view class="num s">{{item.t}}</view></view><view wx:if="{{item.b}}" class="lb" data-i="{{item.i}}" catch:tap="lgb" hover-class="hv" aria-role="button">放回来</view></view></block>
+      <view wx:if="{{gm}}" class="lk ctr" bind:tap="morel" hover-class="hv">看更早的</view><view class="fine">只存在这台手机上，最多留 200 条。<text class="cl" bind:tap="lgc">清空记录</text></view></block>
+  </view>
+</view>
+<view style="height:{{tb+24}}px"></view>
+
+<sheet show="{{!!his}}" title="{{his.n}}" foot bind:close="nohis">
+  <view class="hp" style="height:{{his.h}}px"><image src="{{his.src}}" style="{{his.st}}"/></view><view class="hd0">{{his.d}}</view>
+  <block wx:if="{{his.it.length}}"><view class="hh">带了 {{his.it.length}} 样</view><view class="fine l0">没用上的点一下，下次先不带</view><view class="hi"><view wx:for="{{his.it}}" wx:key="i" class="{{item.u?'u':''}}" data-i="{{item.i}}" bind:tap="hisU" hover-class="hv" aria-role="button">{{item.n}}<text wx:if="{{item.u}}">没用上</text></view></view></block>
+  <view slot="foot" class="ff"><view class="wide gh rd" bind:tap="hisX" hover-class="hv" aria-role="button">删掉</view><view class="wide" bind:tap="again" hover-class="hv" aria-role="button">再去一趟</view></view>
+</sheet>
+<sheet show="{{!!op}}" title="{{op.q}}" foot bind:close="noop"><view wx:for="{{op.L}}" wx:key="index" class="oq {{item.on?'oo':''}}" data-i="{{index}}" bind:tap="opv" hover-class="hv" aria-role="radio" aria-checked="{{item.on}}"><view><view class="on1">{{item.n}}</view><view class="ox">{{item.x}}</view></view><view class="ck {{item.on?'on':''}}"><view class="ic i-ok"></view></view></view><view class="fx"><view>{{op.lb}}</view>{{op.x}}</view><view slot="foot" class="wide" bind:tap="noop" hover-class="hv" aria-role="button">好了</view></sheet>
+<sheet show="{{!!un}}" title="上次没用上的" foot bind:close="noun"><view wx:if="{{un.length}}" class="fine l0">出差、旅行再建一趟的时候，先不放进清单。</view><view wx:for="{{un}}" wx:key="i" class="row"><view class="t"><view>{{item.n}}</view></view><view class="lk" data-i="{{item.i}}" bind:tap="unb" hover-class="hv" aria-role="button">下次还带</view></view><view wx:if="{{!un.length}}" class="fine l0">还没有。回来以后点一下没用上的，下次就先不带了。</view><view slot="foot" class="wide" bind:tap="noun" hover-class="hv" aria-role="button">好了</view></sheet>
+<wheel show="{{!!w}}" title="{{w.t}}" value="{{w.v}}" look="{{w.look}}" opt="{{w.o}}" chips="{{w.c}}" fx="{{w.x}}" lb="{{w.lb}}" note="{{w.n}}" tabs="{{w.tabs}}" tab="{{w.k}}" bind:change="wset" bind:tab="wtab" bind:close="wend"/>

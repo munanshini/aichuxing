@@ -1,0 +1,41 @@
+.wr{width:100%;white-space:nowrap}
+.wi{display:inline-flex;gap:26rpx;padding:16rpx 36rpx 20rpx}
+.w{flex:none;width:118rpx;white-space:normal}
+.bx{padding:0 24rpx}
+.cal{padding:4rpx 12rpx 12rpx;border-radius:36rpx;background:#fff;box-shadow:inset 0 0 0 1px #E4EDF9}
+.mh{display:flex;align-items:center;justify-content:space-between;font-size:30rpx;font-weight:600}
+.ar{width:88rpx;height:76rpx;display:flex;align-items:center;justify-content:center;color:var(--blue2)}
+.ar .ic{width:36rpx;height:36rpx}
+.rt .ic{transform:rotate(180deg)}
+.dim{opacity:.25}
+.wh,.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.wh text{font-size:24rpx;line-height:48rpx;color:var(--ink3)}
+.d{position:relative;height:82rpx;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.n{position:relative;font-size:34rpx;line-height:1.1;font-weight:600}
+.m{position:relative;font-size:22rpx;line-height:1.1;font-weight:500;color:var(--blue2)}
+.off,.off .m{color:#8A99AE}
+.bar,.dot{position:absolute;top:0;bottom:0;display:none}
+.mid .bar{display:block;left:0;right:0;background:#CFE1FF}
+.a .bar,.b .bar{display:block;background:#CFE1FF}
+.a .bar{left:50%;right:0}
+.b .bar{left:0;right:50%}
+.a.b .bar{display:none}
+.a .dot,.b .dot{display:block;left:50%;width:82rpx;margin-left:-41rpx;border-radius:50%;background:var(--blue)}
+.a,.b,.a .m,.b .m{color:#fff}
+.ls{margin-top:24rpx;padding:4rpx 28rpx}
+.tm{display:flex;align-items:center;justify-content:center;min-width:180rpx;height:88rpx;padding:0 24rpx;border-radius:28rpx;background:#E9F0FB;font-size:40rpx;font-weight:600}
+.no.tm{font-size:30rpx;font-weight:500;color:var(--ink2)}
+.s.bad{color:var(--no)}
+.s2{font-size:28rpx;color:var(--ink3)}
+.up{transform:rotate(180deg)}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:16rpx;padding:4rpx 0 24rpx}
+.mi{position:relative;display:flex;flex-direction:column;align-items:center;padding:16rpx 6rpx 14rpx;border-radius:28rpx;background:#E1EDFF;font-size:26rpx;line-height:1.4}
+.mi .itm{width:88rpx;height:88rpx;margin-bottom:6rpx}
+.mi text{max-width:100%}
+.mi .ck{position:absolute;right:8rpx;top:8rpx;width:36rpx;height:36rpx}
+.mi .ck .ic{width:22rpx;height:22rpx}
+.mi.no{background:#F1F5FC;color:var(--ink3)}
+.mi.no .itm{opacity:.45}
+.mw{font-size:22rpx;color:#9A4B00}
+.ft{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:20rpx;padding:20rpx 32rpx 0;background:#fff;box-shadow:0 -16rpx 44rpx rgba(20,60,130,.08)}
+.ft .gh{flex:0 0 240rpx}

@@ -21,7 +21,7 @@ const rems=()=>Object.keys(STG).filter(k=>S.rem[k]&&(SIM||remAt(k)>nowH())),remT
 const calTx=()=>{const c=CT().n,A=all(),nm=a=>a.map(i=>i.n).join('、');return TR.near?nics():{prep:[`去${c}还有 ${hb('p').split('/')[0]} 天，先把要办的办好`,TODO.map(t=>t[1]).join('；')],night:[`${isDay(TR)?'今晚把包装好':'今晚装箱'}，明天去${c}`,`必带：${nm(A.filter(i=>i.must))}`],door:[`${nt(h24(leaveAt(TR)))} 出门去${c}，装最后几样`,nm(A.filter(i=>i.t=='door'))+doTx('\n')],back:[REM('back')[0],isDay(TR)?SPOT.map(s=>s[0]).join('、'):'插座、浴室、衣柜、保险柜'],ret:TR.g&&REM('ret')}};
 /* 日历文件：每条提醒一件，到点就响。一行最多 75 个字节，中文不能从中间切开 */
 const ics=ks=>{const N=new TextEncoder,z=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),u=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),
-  W=calTx(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aichuxing//1.13//ZH','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  W=calTx(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//aichuxing//1.14//ZH','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  for(const k of ks){const d=remT(k),[s,x]=W[k];L.push('BEGIN:VEVENT',`UID:${TR.id}-${k}@aichuxing`,`SEQUENCE:${TR.cs||0}`,`DTSTAMP:${u(new Date)}`,`DTSTART:${u(d)}`,`DTEND:${u(new Date(+d+9e5))}`,`SUMMARY:${z(s)}`,`DESCRIPTION:${z(x+'\n'+link(TR))}`,`URL:${link(TR)}`,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${z(s)}`,'TRIGGER:-PT0M','END:VALARM','END:VEVENT')}
  return[...L,'END:VCALENDAR'].map(s=>{let o='',n=0;for(const h of s){const w=N.encode(h).length;if(n+w>74){o+='\r\n ';n=1}o+=h;n+=w}return o}).join('\r\n')+'\r\n'};
 /* 微信里存不了日历文件，换到浏览器去做，行程写在网址里跟着过去 */

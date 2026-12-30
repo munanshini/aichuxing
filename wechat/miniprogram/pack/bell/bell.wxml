@@ -1,0 +1,16 @@
+<nav title="到点叫你" sub="{{sub}}" solid/>
+<view class="card bx">
+  <view wx:for="{{L}}" wx:key="k" class="row {{item.past?'past':''}}">
+    <view class="tm" data-k="{{item.k}}" bind:tap="tm" hover-class="hv" aria-role="button" aria-label="{{item.n}}，{{item.t}}，点开改时间"><view class="num">{{item.t}}</view><view class="d">{{item.d}}</view></view>
+    <view class="t" data-k="{{item.k}}" bind:tap="lookx" aria-role="button"><view>{{item.n}}<text wx:if="{{item.nx}}" class="nx">下一次</text></view><view class="s">{{item.x}}</view></view>
+    <view wx:if="{{one&&item.on&&!item.past&&!item.w}}" class="wr" data-k="{{item.k}}" bind:tap="each" hover-class="hv" aria-role="button">写进去</view>
+    <view wx:elif="{{item.w}}" class="wd">写好了</view>
+    <view wx:else class="swc {{item.on?'on':''}}" data-k="{{item.k}}" bind:tap="sw" aria-role="switch" aria-checked="{{item.on}}" aria-label="{{item.n}}提醒"></view>
+  </view>
+</view>
+<view class="say {{old?'old':''}}">{{say}}</view>
+<view class="lk hb" bind:tap="hb" hover-class="hv" aria-role="button">以后都换个时间叫<view class="ic i-go"></view></view>
+<view style="height:{{sb+96}}px"></view>
+<view class="ft" style="padding-bottom:{{sb+10}}px"><view class="wide {{demo||!left||cal?'off2':''}} {{busy?'off':''}}" bind:tap="all" hover-class="hv" aria-role="button"><view class="ic i-cal"></view>{{busy?'正在写':old?'重新写进手机日历':cal?'再写一次':'写进手机日历'}}</view></view>
+<wheel show="{{!!w}}" title="{{w.t}}" value="{{w.v}}" chips="{{w.c}}" fx="{{w.x}}" bind:change="wset" bind:close="wend"/>
+<sheet show="{{!!look}}" title="写进日历是这个样子" bind:close="nolook"><view class="ev"><view class="e1"><view class="ic i-cal"></view><text class="num">{{look.d}} {{look.t}}</text></view><view class="e2">{{look.a}}</view><view class="e3">{{look.b}}</view></view></sheet>

@@ -1,0 +1,38 @@
+<nav title="{{tab==='my'?'我常带的':'出门要做的'}}" solid/>
+<view class="hd"><view class="seg"><view class="{{tab==='my'?'on':''}}" data-t="my" bind:tap="tabTo" aria-role="tab">常带的东西</view><view class="{{tab==='do'?'on':''}}" data-t="do" bind:tap="tabTo" aria-role="tab">出门要做的</view></view></view>
+
+<view wx:if="{{tab==='my'}}" class="bx">
+  <view class="say">{{say}}<text wx:if="{{L.length}}">点亮「必」的，没装好不放行。</text></view>
+  <view wx:if="{{typing}}" class="ad"><input value="{{nv}}" maxlength="12" placeholder="打名字，图会自己配" bind:input="nameI" bind:confirm="nameOk" aria-label="东西的名字"/><view class="wide" bind:tap="nameOk" hover-class="hv" aria-role="button">加</view></view>
+  <view wx:if="{{L.length}}" class="ts"><view wx:for="{{L}}" wx:key="i" class="tl {{item.m?'must':''}}"><view class="bd" data-i="{{item.i}}" bind:tap="open" hover-class="hv" aria-role="button" aria-label="{{item.n}}，改一改"><view class="itm tm"><image src="{{item.im}}" mode="aspectFit"/></view><view class="tn one">{{item.n}}</view><view wx:if="{{item.s}}" class="tx one">{{item.s}}</view></view><view class="bi {{item.m?'on':''}}" data-i="{{item.i}}" bind:tap="must" aria-role="button" aria-label="{{item.n}}{{item.m?'是必带，点一下改成推荐':'是推荐，点一下改成必带'}}"><text>必</text></view></view></view>
+  <view wx:if="{{L.length}}" class="big">再挑几样</view>
+  <block wx:for="{{G}}" wx:for-item="g" wx:key="h"><view class="gh">{{g.h}}</view><view class="lb"><view wx:for="{{g.c}}" wx:key="i" data-i="{{item.i}}" bind:tap="add" hover-class="hv" aria-role="button" aria-label="加上{{item.n}}"><image src="{{item.im}}" mode="aspectFit"/><text class="one">{{item.n}}</text><view class="ic i-plus"></view></view></view></block>
+</view>
+
+<view wx:else class="bx">
+  <view class="say">总怕忘了做的，记在这里，到时候问你一遍。</view>
+  <view wx:if="{{D.length}}" class="card ls"><view wx:for="{{D}}" wx:key="i" class="row" data-i="{{item.i}}" bind:tap="doO" hover-class="hv" aria-role="button"><view class="t"><view>{{item.n}}</view></view><text class="s2">{{item.w}}{{item.s?'，'+item.s:''}}</text><view class="ic i-go"></view></view></view>
+  <view class="qs"><view wx:for="{{S}}" wx:key="n" data-n="{{item.n}}" data-w="{{item.w}}" bind:tap="doQ" hover-class="hv" aria-role="button"><view class="ic i-plus"></view>{{item.n}}</view><view wx:if="{{typing}}" class="nw" bind:tap="doO" hover-class="hv" aria-role="button">自己写</view></view>
+</view>
+<view style="height:{{sb+40}}px"></view>
+
+<sheet show="{{!!e}}" foot bind:close="noe">
+  <view class="eh"><view class="itm em {{e.m?'mu':''}}"><image src="{{e?e.im:''}}" mode="aspectFit"/></view><view class="et"><view class="en">{{e.n}}</view><view class="ex">{{e.x}}</view></view></view>
+  <view class="row"><text class="l">哪些行程带</text><view class="cs"><view class="{{e.w?'on':''}}" data-v="w" bind:tap="on" aria-role="checkbox" aria-checked="{{e.w}}">出差</view><view class="{{e.f?'on':''}}" data-v="f" bind:tap="on" aria-role="checkbox" aria-checked="{{e.f}}">旅行</view></view></view>
+  <view class="row"><text class="l">要不要紧</text><view class="seg g"><view class="{{e.m?'on':''}}" data-v="1" bind:tap="em">必带</view><view class="{{e.m?'':'on'}}" data-v="0" bind:tap="em">推荐</view></view></view>
+  <view class="row"><text class="l">放哪</text><view class="seg g"><view wx:for="{{B}}" wx:for-item="b" wx:key="index" class="{{e.b===b[0]?'on':''}}" data-v="{{b[0]}}" bind:tap="eb">{{b[1]}}</view></view></view>
+  <view class="row"><text class="l">什么时候装</text><view class="seg g"><view class="{{e.t==='night'?'on':''}}" data-v="night" bind:tap="et">前一晚</view><view class="{{e.t==='door'?'on':''}}" data-v="door" bind:tap="et">出门前</view></view></view>
+  <view class="row"><text class="l">带几件</text><view class="qt"><view data-v="-1" bind:tap="eq" hover-class="hv" aria-label="少一件"><view class="ic i-minus"></view></view><text class="num">{{e.q}}</text><view data-v="1" bind:tap="eq" hover-class="hv" aria-label="多一件"><view class="ic i-plus"></view></view></view></view>
+  <view class="row"><text class="l">当天来回</text><view class="seg g"><view class="{{e.z?'':'on'}}" data-v="0" bind:tap="ez">也带</view><view class="{{e.z?'on':''}}" data-v="1" bind:tap="ez">不带</view></view></view>
+  <view class="pw"><text class="l">平时放哪</text><input wx:if="{{typing}}" value="{{e.p}}" maxlength="18" placeholder="比如玄关抽屉" bind:blur="epI" aria-label="平时放在哪"/><view class="cs2"><view wx:for="{{WHERE}}" wx:key="*this" class="{{e.p===item?'on':''}}" data-v="{{item}}" bind:tap="ep" hover-class="hv" aria-role="button">{{item}}</view></view></view>
+  <view wx:if="{{e.bad}}" class="bad">充电宝不能托运，放随身包才过得了安检。</view>
+  <view slot="foot" class="ff"><view class="wide gh rd" bind:tap="del" hover-class="hv" aria-role="button">不常带了</view><view class="wide" bind:tap="noe" hover-class="hv" aria-role="button">好了</view></view>
+</sheet>
+
+<sheet show="{{!!d}}" title="{{d.old?d.n:'出门要做的'}}" foot bind:close="nod">
+  <view wx:if="{{typing&&d}}" class="ad"><input value="{{d.n}}" maxlength="16" placeholder="比如给猫备好粮" bind:input="dn" aria-label="要做的事"/></view>
+  <view class="row"><text class="l">什么时候</text><view class="seg g"><view class="{{d.w==='d'?'on':''}}" data-v="d" bind:tap="dw">出门前一刻</view><view class="{{d.w==='p'?'on':''}}" data-v="p" bind:tap="dw">提前几天</view></view></view>
+  <view class="row"><text class="l">哪些行程</text><view class="cs"><view class="{{d.wf?'on':''}}" data-v="w" bind:tap="don">出差</view><view class="{{d.ff?'on':''}}" data-v="f" bind:tap="don">旅行</view></view></view>
+  <view class="ex dxx">{{d.x}}</view>
+  <view slot="foot" class="ff"><view wx:if="{{d.old}}" class="wide gh rd" bind:tap="dx" hover-class="hv" aria-role="button">删掉</view><view class="wide" bind:tap="dok" hover-class="hv" aria-role="button">{{d.old?'改好了':'加上'}}</view></view>
+</sheet>

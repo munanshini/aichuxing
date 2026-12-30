@@ -1,0 +1,20 @@
+<sheet show="{{show}}" title="{{title||'去哪座城市'}}" tall bind:close="close">
+  <block wx:if="{{!cu}}">
+    <view slot="top" class="ct_in"><view class="ic i-find"></view><input value="{{q}}" maxlength="16" placeholder="城市名，拼音也行" placeholder-style="color:#8496AC" confirm-type="search" bind:input="inp" bind:confirm="go" aria-label="搜城市"/></view>
+    <block wx:for="{{G}}" wx:for-item="g" wx:key="h"><view class="ct_h">{{g.h}}</view><view class="ct_g"><view wx:for="{{g.c}}" wx:key="k" class="{{item.on?'ct_on':''}}" data-k="{{item.k}}" bind:tap="tap" hover-class="hv" aria-role="button">{{item.n}}</view></view></block>
+    <view wx:if="{{!q}}" class="ct_t">{{home?'国内的地级市都能搜。住在县城的，选最近的地级市就行，天气差不多。':'国内的地级市都能搜，国外常去的也有一百多座。'}}</view>
+    <view wx:for="{{L}}" wx:key="k" class="ct_l {{item.me?'ct_me':''}}" data-k="{{item.k}}" bind:tap="tap" hover-class="hv" aria-role="button"><text class="ct_n">{{item.n}}</text><text class="ct_x">{{item.x}}</text><view class="ic {{item.on?'i-ok':'i-go'}}"></view></view>
+    <view wx:if="{{n>40}}" class="ct_t">还有 {{n-40}} 座，多打一个字</view>
+    <view wx:if="{{q&&!n}}" class="ct_z">{{home?'没找到。住在县城的，选最近的地级市就行，天气差不多。':own?'没找到「'+q+'」':'没找到。县城和小地方，选最近的城市就行，天气差不多。'}}</view>
+    <view wx:if="{{own}}" class="ct_o" bind:tap="mk" hover-class="hv" aria-role="button"><view class="ic i-pen"></view><view><view class="ct_n">自己写一个</view><view class="ct_x">写个名字，说说那边多冷，照样配清单</view></view></view>
+  </block>
+  <block wx:else>
+    <view class="ct_in"><input value="{{cu.n}}" maxlength="12" placeholder="叫什么" bind:input="cn" aria-label="地方的名字"/></view>
+    <view class="row"><view class="t"><view>在哪</view></view><view class="seg"><view class="{{cu.g?'on':''}}" data-v="cn" bind:tap="cg">国内</view><view class="{{cu.g?'':'on'}}" data-v="" bind:tap="cg">国外</view></view></view>
+    <view wx:if="{{!cu.g}}" class="row"><view class="t"><view>时差</view></view><view class="ct_s"><view data-v="-1" bind:tap="co" aria-label="慢一小时"><view class="ic i-minus"></view></view><text>{{cu.t}}</text><view data-v="1" bind:tap="co" aria-label="快一小时"><view class="ic i-plus"></view></view></view></view>
+    <view class="ct_h">去的时候，那边多冷</view>
+    <view wx:for="{{Z}}" wx:key="k" class="ct_q {{cu.z===item.k?'ct_on':''}}" data-v="{{item.k}}" bind:tap="cz" aria-role="radio"><view><view class="ct_n">{{item.n}}</view><view class="ct_x">{{item.x}}</view></view><view class="ck {{cu.z===item.k?'on':''}}"><view class="ic i-ok"></view></view></view>
+    <view class="ct_t">没有预报，清单按你选的冷热配。</view>
+    <view class="wide" bind:tap="cok" hover-class="hv" aria-role="button">就去这</view>
+  </block>
+</sheet>

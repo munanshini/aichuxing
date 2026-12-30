@@ -1,0 +1,13 @@
+<sheet show="{{show}}" title="{{title}}" foot bind:close="close">
+  <view wx:if="{{tabs.length}}" class="seg wh_tb"><view wx:for="{{tabs}}" wx:key="index" class="{{item[0]===tab?'on':''}}" data-t="{{item[0]}}" bind:tap="tabTo" aria-role="tab">{{item[1]}}</view></view>
+  <view class="wh_w"><view class="wh_bar"></view>
+    <picker-view class="wh_p" value="{{idx}}" indicator-style="height:44px" indicator-class="wh_in" mask-style="background:none" bind:change="chg" immediate-change>
+      <picker-view-column wx:for="{{cols}}" wx:for-item="c" wx:for-index="j" wx:key="j"><view wx:for="{{c}}" wx:key="index" class="wh_i num {{index===idx[j]?'wh_on':''}}">{{item}}</view></picker-view-column>
+    </picker-view>
+    <view class="wh_m"></view>
+  </view>
+  <view wx:if="{{chips.length}}" class="wh_c"><view wx:for="{{chips}}" wx:key="index" class="{{item[1]===value?'wh_o':''}}" data-i="{{index}}" bind:tap="chip" hover-class="hv" aria-role="button">{{item[0]}}</view></view>
+  <view wx:if="{{note}}" class="wh_n">{{note}}</view>
+  <view wx:if="{{fx}}" class="wh_f"><view>{{lb||'改完是这样'}}</view>{{fx}}</view>
+  <view slot="foot"><view class="wide" bind:tap="close" hover-class="hv" aria-role="button">好了</view></view>
+</sheet>

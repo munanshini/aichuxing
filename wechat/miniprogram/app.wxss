@@ -1,0 +1,53 @@
+@import "./styles/num.wxss";
+@import "./styles/icon.wxss";
+page{--blue:#0065F5;--blue2:#0052C9;--cyan:#03C8FF;--ink:#041E2D;--ink2:#3C4C5C;--ink3:#566678;--line:#D6E3F5;--bg:#EEF4FE;--navy:#081A3E;--no:#C0262D;--ok:#0B6E62;--mu:#CF4606;--mu2:#FFF0E3;--num:"AX Num","DIN Alternate","PingFang SC","HarmonyOS Sans SC",sans-serif;min-height:100%;background:var(--bg);color:var(--ink);font:30rpx/1.55 "PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+view,text,image,button,input,textarea,scroll-view,swiper{box-sizing:border-box;min-width:0}
+/* 按钮去掉自带的样子 */
+button{margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;text-align:inherit}
+button::after{display:none}
+button[disabled]{color:inherit;background:none}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hv{opacity:.82}
+.h2{font-size:44rpx;line-height:1.3;font-weight:800}
+.one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 大按钮 */
+.wide{display:flex;align-items:center;justify-content:center;gap:16rpx;width:100%;min-height:100rpx;border-radius:199rpx;background:var(--blue);color:#fff;font-size:32rpx;font-weight:600;text-align:center}
+.wide.gh{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px currentColor}
+.wide.wt{background:#fff;color:var(--ink)}
+.wide.rd{color:var(--no)}
+.wide.off{background:#C3D0E3}
+.lk{display:inline-flex;align-items:center;gap:8rpx;min-height:88rpx;padding:0 24rpx;color:var(--blue2);font-size:30rpx;font-weight:600;white-space:nowrap}
+.lk .ic{width:34rpx;height:34rpx}
+
+/* 下面这些名字每一页都认得，页面自己的样式不要再用：num hv one wide lk ck seg swc itm card row ic mk */
+/* 打勾的圆 */
+.ck{display:flex;align-items:center;justify-content:center;flex:none;width:52rpx;height:52rpx;border-radius:50%;box-shadow:inset 0 0 0 4rpx #B4C7E3;color:transparent}
+.ck .ic{width:30rpx;height:30rpx}
+.ck.on{background:var(--blue);box-shadow:none;color:#fff}
+
+/* 几选一 */
+.seg{display:flex;padding:6rpx;border-radius:24rpx;background:#E6EEFA}
+.seg>view{flex:1;display:flex;align-items:center;justify-content:center;min-height:76rpx;padding:0 20rpx;border-radius:18rpx;font-size:28rpx;color:var(--ink2);white-space:nowrap}
+.seg>.on{background:#fff;color:var(--blue2);font-weight:600;box-shadow:0 2rpx 8rpx rgba(0,40,110,.18)}
+
+/* 开关 */
+.swc{position:relative;flex:none;width:92rpx;height:88rpx;display:flex;align-items:center;justify-content:center}
+.swc::before{content:"";width:88rpx;height:52rpx;border-radius:99rpx;background:#8CA0BE;transition:background .2s}
+.swc::after{content:"";position:absolute;left:8rpx;top:24rpx;width:40rpx;height:40rpx;border-radius:50%;background:#fff;transition:transform .2s}
+.swc.on::before{background:var(--blue)}
+.swc.on::after{transform:translateX(36rpx)}
+
+/* 物品格子 */
+.itm{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.itm image{width:100%;height:100%}
+
+/* 白卡片里一行一行的设置 */
+.card{border-radius:40rpx;background:#fff;box-shadow:inset 0 0 0 1px #E4EDF9}
+.row{display:flex;align-items:center;gap:24rpx;min-height:112rpx;padding:16rpx 0;border-top:1px solid #E8EFF9}
+.row:first-child{border-top:0}
+.row>.ic{color:var(--blue2)}
+.row>.ic:last-child{width:36rpx;height:36rpx;color:#9AAABD}
+.row .t{flex:1;min-width:0}
+.row .t view:first-child{font-size:32rpx;font-weight:600;line-height:1.4}
+.row .t .s{font-size:27rpx;line-height:1.45;color:var(--ink3)}

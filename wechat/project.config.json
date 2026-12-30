@@ -1,0 +1,33 @@
+{
+  "description": "爱出行小程序。用微信开发者工具打开 wechat 这个文件夹",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloud/",
+  "appid": "touristappid",
+  "projectname": "aichuxing",
+  "libVersion": "3.5.0",
+  "simulatorType": "wechat",
+  "setting": {
+    "es6": true,
+    "enhance": false,
+    "postcss": true,
+    "minified": true,
+    "minifyWXML": true,
+    "minifyWXSS": true,
+    "urlCheck": true,
+    "uglifyFileName": false,
+    "babelSetting": {"ignore": ["lib/rules.js"], "disablePlugins": [], "outputPath": ""},
+    "packNpmManually": false,
+    "ignoreUploadUnusedFiles": true
+  },
+  "packOptions": {"ignore": [], "include": []},
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {"name": "首页", "pathName": "pages/home/home", "query": ""},
+        {"name": "看一趟示例", "pathName": "pack/trip/trip", "query": "id=demo"},
+        {"name": "建一趟", "pathName": "pack/new/new", "query": ""}
+      ]
+    }
+  }
+}

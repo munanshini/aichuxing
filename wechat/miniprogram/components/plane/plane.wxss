@@ -1,0 +1,11 @@
+.pl_pl{position:relative;width:100%;padding-top:27.78%}
+.pl_im{position:absolute;left:0;top:0;width:100%;height:100%}
+.pl_wins{position:absolute;left:17.3%;right:13.4%;top:43.4%;height:14.2%;display:flex;gap:1.3%;align-items:center}
+.pl_g{display:flex;height:100%;align-items:center}
+.pl_w{flex:1;height:62%;margin:0 .22px;position:relative}
+.pl_b{position:absolute;left:13%;right:13%;top:0;bottom:0;border-radius:36%/32%;background:#29437B;transition:background .2s}
+.pl_m .pl_b{box-shadow:inset 0 0 0 1.3px #FF8A3D;background:#3A3560}
+.pl_w.on .pl_b{background:#FFE9A8;box-shadow:0 0 5px 1px rgba(255,214,110,.85);animation:lit .38s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lit{from{transform:scale(2.3)}to{transform:none}}
+.pl_few .pl_g{justify-content:space-evenly}
+.pl_few .pl_w{flex:0 0 11px}

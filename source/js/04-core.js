@@ -11,7 +11,7 @@ const PROTO=$('meta[name=sim]')?.content||'',SIM=(new URLSearchParams(location.s
 /* ===== 存在这台手机上的：C 我的清单（跟着人走），U 登录和常去城市，TRIPS 行程 ===== */
 const C0=()=>({must:{},no:{},bag:{},t:{},n:{},note:{},own:[]}),U0=()=>({in:'',seen:false,cities:[],hotel:{},snd:true,va:false,vo:false,un:{},st:{},me:'',sc:[],nc:{},go:[],big:0,/* 习惯、操作记录、名字介绍头像封面 */hb:{},my:[],do:[],lg:[],nl:0,nm:'',bio:'',av:0,cv:'',/* 自己写的城市；主屏幕那条提过几次 */cu:{},hsn:0}),/* 示例行程上的小纸条 */DN={passport:'在床头第二个抽屉',pills:'药给你分好了，在玄关柜上'},DEMO={id:'demo',to:'dubai',a:dd(NOW0,PROTO?9:1),b:dd(NOW0,PROTO?13:5),k:'work',f:'14:20',l:'19:20',g:'16:10'},/* 短途的示例：下一个周六，去住的城市附近那个目的的头一处。没有整理好的去处就不摆 */DEMN=(k='hike')=>{const c=scn(k),to=plOf(c)[0],p=NPL[to],n=(6-new Date(dz(NOW0)).getUTCDay()+7)%7,a=dd(NOW0,n<2?n+7:n);return p&&{id:'near0',near:1,s:k,to,hc:hcK(),a,b:p.two?dd(a,1):a,k:'near',f:p.leave,q:c.ask?.[3]||'1'}},DEMOS=()=>PROTO?[DEMN(),{...DEMO}]:[{...DEMO}];
 let C=C0(),CF=C,U=U0(),TRIPS=DEMOS();
-const VERN='1.13',KEY=PROTO?'aichuxing-1.8p':'aichuxing-1.6';
+const VERN='1.14',KEY=PROTO?'aichuxing-1.8p':'aichuxing-1.6';
 /* 装到哪了也一起存，关掉再打开还在。按固定日期演示时不存进度 */
 const save=()=>{try{const q={};if(!SIM)for(const t of TRIPS){const s=SS[t.id];if(s&&(s.hit||Object.keys(s.tm).length||Object.values(s.rem).some(v=>!v)))q[t.id]={...s,set:0}}localStorage.setItem(KEY,JSON.stringify({C:CF,U,TRIPS,...(SIM?{}:{P:q})}))}catch{}oflSync()};
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.C){C=CF={...C0(),...d.C};U={...U0(),...d.U};for(const k in U.cu)regU(k);regH(U.hc);U.cities=U.cities.filter(k=>CITIES[k]);myOld();TRIPS=d.TRIPS.filter(t=>t.to||t.near).map(regN).filter(t=>CITIES[t.to]);tidy();

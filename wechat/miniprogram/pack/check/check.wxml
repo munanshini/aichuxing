@@ -1,0 +1,20 @@
+<view class="all">
+  <nav title="出门安检" sub="{{sh}}" dark/>
+  <view class="stage">
+    <block wx:if="{{st==='scan'}}">
+      <view class="road"></view>
+      <view class="tn {{mv}}"><view class="scr" style="width:{{bw}}px;height:{{bh}}px"><view class="box" style="width:{{w}}px"><image class="bg" src="/pack/i/{{b}}.png"/><view wx:for="{{slots}}" wx:key="i" class="slot {{hot===item.i?'bad':''}}" style="{{item.s}}"><image src="{{item.im}}" style="{{item.z}}"/></view>
+        <view class="sl" style="left:{{s}}%;transition:left {{ms}}ms linear"><image src="/pack/i/{{b}}-eye.png" style="width:{{w}}px" mode="scaleToFill"/></view><view class="ln" style="left:{{s}}%;transition:left {{ms}}ms linear"></view></view></view>
+        <view class="lamp"><view class="{{lamp==='r'?'r':''}}"></view><view class="{{lamp==='g'?'g':''}}"></view></view></view>
+    </block>
+    <view wx:elif="{{st==='body'}}" class="gt"><view wx:for="{{body}}" wx:key="i" class="{{item.on?'ok':''}}" data-i="{{item.i}}" bind:tap="bodyT" hover-class="hv" aria-role="checkbox" aria-checked="{{item.on}}" aria-label="{{item.n}}"><text wx:if="{{item.c}}" class="gc">{{item.c}}</text><image src="{{item.im}}" mode="aspectFit"/><text>{{item.n}}</text><text wx:if="{{item.note}}" class="nt1">{{item.note}}</text></view></view>
+  </view>
+  <view class="ak {{st==='mid'?'mid':''}}" style="padding-bottom:{{sb+16}}px">
+    <view wx:if="{{ask}}" class="qa"><view class="l1"><image wx:if="{{ask.im}}" src="{{ask.im}}" mode="aspectFit"/><view><view class="h3"><text wx:if="{{ask.must}}" class="tm">必带</text>{{ask.h}}</view><view class="p">{{ask.p}}</view></view></view><view class="wide" bind:tap="yes" hover-class="hv" aria-role="button">{{ask.b}}</view></view>
+    <view wx:elif="{{rec}}" class="qa"><view class="h3">推荐的还有 {{rl}} 样没装</view><view class="p">点掉这趟不想带的，剩下的装上。</view>
+      <scroll-view scroll-y class="rs"><view class="rg"><view wx:for="{{rec}}" wx:key="i" class="{{item.on?'on':''}}" data-i="{{item.i}}" bind:tap="recT" aria-role="checkbox" aria-checked="{{item.on}}"><image src="{{item.im}}" mode="aspectFit"/><text class="one">{{item.n}}</text></view></view></scroll-view>
+      <view class="wide" bind:tap="yes" hover-class="hv" aria-role="button">{{rn?'装上了 '+rn+' 样':'都不带了'}}</view></view>
+    <view wx:elif="{{dos}}" class="qa"><view class="h3">{{dos.length>1?'这 '+dos.length+' 件做了吗':'这件做了吗'}}</view><view class="ds"><view wx:for="{{dos}}" wx:key="n" class="{{item.on?'on':''}}" data-k="{{index}}" bind:tap="doT" aria-role="checkbox" aria-checked="{{item.on}}"><text>{{item.n}}</text><view class="ck {{item.on?'on':''}}"><view class="ic i-ok"></view></view></view></view><view class="wide" bind:tap="yes" hover-class="hv" aria-role="button">都做好了</view></view>
+    <view wx:elif="{{st==='body'}}" class="tc">摸到一样，点亮一样</view>
+  </view>
+</view>
