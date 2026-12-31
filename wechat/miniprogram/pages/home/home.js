@@ -1,8 +1,8 @@
-const {R, BAR, seg, cover, thumb, wrap24, plane, page, ds, tip, ask} = require('../../lib/ui.js')
+const {R, BAR, seg, cover, thumb, wrap24, goals, plane, page, ds, tip, ask} = require('../../lib/ui.js')
 const TB = BAR.sb + BAR.w * 120 / 750, H = BAR.h - TB   // 底部菜单以上有多高
 
 Page(page({
-  data: {tb: TB, L: [], k: 0, W: [], own: false, topH: 0, more: null, got: null},
+  data: {tb: TB, L: [], k: 0, W: [], own: false, topH: 0, more: null, got: null, G: [], go: false},
 
   onLoad(q) { if (q && q.t) getApp().globalData.tag = q.t },
   onShow() {
@@ -12,13 +12,13 @@ Page(page({
   },
 
   draw() {
-    const T = R.ownT(), own = T.length > 0, h = R.nowH(), topH = Math.round(Math.min(Math.max(H - (own ? 262 : 300) * BAR.w / 390, 330), 680))
+    const T = R.ownT(), own = T.length > 0, h = R.nowH(), topH = Math.round(Math.min(Math.max(H - (own ? 214 : 262) * BAR.w / 390, 330), 680))
     const box = {w: BAR.w, h: topH - 81 * BAR.w / 375}
     const L = own ? T.map(t => this.trip(t, h, box)) : this.recs(h, box)
     let k = L.findIndex(x => x.id === getApp().globalData.cur); if (k < 0) k = 0
     /* 常去的城市；一座都还没有的时候，先摆几座大家常去的 */
     const mine = R.U.cities.length > 0, W = (mine ? R.U.cities : R.ordL(1).filter(c => c !== R.hmK()).slice(0, 10)).map(c => { const o = R.off(c, R.NOW0), q = wrap24(h + o); return {k: c, n: R.CITIES[c].n, ...thumb(c, q), h: R.hm(q), s: o ? `${o < 0 ? '慢' : '快'} ${Math.abs(o)} 小时` : '没有时差'} })
-    this.setData({L, k, own, W, topH, demo: !own && !R.TRIPS.some(t => !R.isD(t)), mine})
+    this.setData({L, k, own, W, topH, G: goals(), demo: !own && !R.TRIPS.some(t => !R.isD(t)), mine})
   },
   /* 自己建的一趟：离出发多久、哪几天、装到哪了、接着做什么 */
   trip(t, h0, b) {
@@ -32,17 +32,19 @@ Page(page({
     const L = R.U.cities.filter(k => R.CITIES[k] && k !== R.hmK()).slice(0, 3).map(to => {
       const p = R.TRIPS.filter(t => t.to === to && !R.isD(t)).pop(), t = {id: 'tmp0', ...R.farN(to, p ? p.k : 'work'), un: {...R.U.un}}, n = R.within(t, () => R.cnt().t), c = R.CITIES[to], q = R.clim(to, [1, 2, 3, 4, 5].map(i => R.dd(R.NOW0, i)))
       delete R.SS.tmp0; delete R.KT.tmp0
-      return {id: 'far:' + to, to, kd: t.k, em: '推荐，常去的城市', n: c.n, x: `${q.live ? '这几天' : '往年这时候'} ${R.rng(q.lo, q.hi)}`, ...cover(to, b.w, b.h), nt: 0, p: plane([['r', n, 0]], t), l: seg(`要带<u>${n}</u>样`), b: '建一趟', big: [...c.n].length > 5}
+      return {id: 'far:' + to, to, kd: p ? p.k : '', em: '推荐，常去的城市', n: c.n, x: `${q.live ? '这几天' : '往年这时候'} ${R.rng(q.lo, q.hi)}`, ...cover(to, b.w, b.h), nt: 0, p: plane([['r', n, 0]], t), l: seg(`要带<u>${n}</u>样`), b: '建一趟', big: [...c.n].length > 5}
     })
     if (L.length) return L
-    return [{id: 'none', none: 1, n: '出门前，\n该带的都带上', x: '先说去哪、哪天，清单马上给你。\n三天前、前一晚、出门前，各叫你一次。', src: '/img/bg.jpg', st: `width:${b.w}px;height:${b.h}px;left:0;top:0`, nt: 0, l: seg('不用登录'), b: '开始'}]
+    return [{id: 'none', none: 1, n: '出门前，\n该带的都带上', x: '先说去干嘛、哪天，清单马上给你。\n三天前、前一晚、出门前，各叫你一次。', src: '/img/bg.jpg', st: `width:${b.w}px;height:${b.h}px;left:0;top:0`, nt: 0, l: seg('不用登录'), b: '开始'}]
   },
 
   slide(e) { const k = e.detail.current, x = this.data.L[k]; this.setData({k}); if (x) getApp().globalData.cur = x.id },
   open() {
-    const x = this.data.L[this.data.k]; if (!x) return; R.snd.soft()
-    wx.navigateTo({url: this.data.own ? `/pack/trip/trip?id=${x.id}` : x.none ? '/pack/new/new' : `/pack/new/new?to=${x.to}&k=${x.kd}`})
+    const x = this.data.L[this.data.k]; if (!x) return; if (x.none) return this.goO(); R.snd.soft()
+    wx.navigateTo({url: this.data.own ? `/pack/trip/trip?id=${x.id}` : `/pack/new/new?to=${x.to}${x.kd ? '&k=' + x.kd : ''}`})
   },
+  goO() { R.snd.soft(); this.setData({go: true}) },
+  nogo() { this.setData({go: false}) },
   demo() { if (!R.TRIPS.some(t => t.id === 'demo')) R.TRIPS.push({...R.DEMO}); wx.navigateTo({url: '/pack/trip/trip?id=demo'}) },
   city(e) { R.snd.soft(); wx.navigateTo({url: '/pack/new/new?to=' + ds(e).k}) },
   add() { R.snd.soft(); wx.navigateTo({url: this.data.mine ? '/pages/set/set?go=city' : '/pack/new/new?find=1'}) },

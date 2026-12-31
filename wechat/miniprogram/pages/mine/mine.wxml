@@ -29,6 +29,7 @@
 </view>
 <view style="height:{{tb+24}}px"></view>
 
+<goals show="{{go}}" bind:close="nogo"/>
 <sheet show="{{!!his}}" title="{{his.n}}" foot bind:close="nohis">
   <view class="hp" style="height:{{his.h}}px"><image src="{{his.src}}" style="{{his.st}}"/></view><view class="hd0">{{his.d}}</view>
   <block wx:if="{{his.it.length}}"><view class="hh">带了 {{his.it.length}} 样</view><view class="fine l0">没用上的点一下，下次先不带</view><view class="hi"><view wx:for="{{his.it}}" wx:key="i" class="{{item.u?'u':''}}" data-i="{{item.i}}" bind:tap="hisU" hover-class="hv" aria-role="button">{{item.n}}<text wx:if="{{item.u}}">没用上</text></view></view></block>

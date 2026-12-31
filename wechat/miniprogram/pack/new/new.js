@@ -1,13 +1,18 @@
 const {R, BAR, thumb, page, ds, tip, ask} = require('../../lib/ui.js')
 
+/* 上次去这座城市是出差还是旅行，没去过就看最近建的那一趟 */
+const kd0 = to => { const L = R.TRIPS.filter(t => !t.near && !R.isD(t)), p = L.filter(t => t.to === to).pop() || L.slice().sort((a, b) => +a.id.slice(1) - +b.id.slice(1)).pop(); return p ? p.k : '' }
+
 Page(page({
-  data: {old: false, C: [], cal: [], ways: [], w: null, find: false, open: false, my: [], ft: 0},
+  data: {hi: false, old: false, C: [], cal: [], ways: [], w: null, find: false, open: false, my: [], ft: 0},
 
   onLoad(q) {
     const o = q.id && R.TRIPS.find(t => t.id === q.id), U = R.U, me = R.hmK()
     /* 先替他选好：去哪、最后一趟之后的那个周一，三天 */
-    this.nt = o ? {...o, v: R.wayOf(o), nm: R.nmOf(o), nm0: R.nmOf(o)} : R.farN(R.okTo(q.to) && q.to !== me ? q.to : U.cities.find(k => k !== me && !R.TRIPS.some(t => t.to === k)) || U.cities.find(k => k !== me) || (me === 'shanghai' ? 'beijing' : 'shanghai'), q.k === 'fun' ? 'fun' : q.k === 'work' ? 'work' : U.go.includes('fun') && !U.go.includes('work') ? 'fun' : 'work')
+    this.nt = o ? {...o, v: R.wayOf(o), nm: R.nmOf(o), nm0: R.nmOf(o)} : R.farN(R.okTo(q.to) && q.to !== me ? q.to : U.cities.find(k => k !== me && !R.TRIPS.some(t => t.to === k)) || U.cities.find(k => k !== me) || (me === 'shanghai' ? 'beijing' : 'shanghai'), ['work', 'fun'].includes(q.k) ? q.k : kd0(R.okTo(q.to) ? q.to : '') || 'work')
     if (!o) this.nt.nm = {...this.nt.nm0 = R.nmNew(this.nt)}
+    /* 直接点城市进来的，还不知道是出差还是旅行：两样配的清单不一样，先问，不替他猜 */
+    this.ask = !o && !['work', 'fun'].includes(q.k) && !kd0(R.okTo(q.to) ? q.to : '')
     this.x = []; this.pick = 0
     /* 日历一次摆五周，从选好那天的前一周摆起 */
     this.w0 = Math.max(0, Math.floor((R.dn(R.NOW0, this.nt.a) + (new Date(R.dz(R.NOW0)).getUTCDay() + 6) % 7) / 7) - 1)
@@ -27,7 +32,7 @@ Page(page({
     this.setData({
       mon: `${s0.slice(0, 4) !== R.NOW0.slice(0, 4) ? s0.slice(0, 4) + ' 年 ' : ''}${m0 === m1 ? m0 : m0 + ' 月到 ' + m1} 月`, w0: this.w0,
       cal: Array.from({length: 35}, (_, i) => { const s = R.dd(s0, i), d = +s.slice(8), a = s === n.a, b = s === n.b; return {s, d, m: d === 1 || !i ? +s.slice(5, 7) + ' 月' : '', off: s <= R.NOW0, c: `${a ? 'a ' : ''}${b ? 'b ' : ''}${s > n.a && s < n.b ? 'mid' : ''}`} }),
-      dt: `${R.sl(n.a)} ${R.wk(n.a)}${N > 1 ? ` 到 ${R.sl(n.b)}` : ''}`, ds: `${N > 1 ? N + ' 天' : '当天来回'}${this.pick ? '，再点一下选回来那天' : ''}`, k: n.k
+      dt: `${R.sl(n.a)} ${R.wk(n.a)}${N > 1 ? ` 到 ${R.sl(n.b)}` : ''}`, ds: `${N > 1 ? N + ' 天' : '当天来回'}${this.pick ? '，再点一下选回来那天' : ''}`, k: this.ask ? '' : n.k
     })
     this.time()
   },
@@ -55,7 +60,7 @@ Page(page({
   /* 点一下是出发那天，再点一下是回来那天；只点一下就是当天来回 */
   day(e) { const s = ds(e).s, n = this.nt; if (s <= R.NOW0) return; if (this.pick && s >= n.a) { n.b = s; this.pick = 0 } else { n.a = n.b = s; this.pick = 1 } R.snd.soft(); this.date() },
   turn(e) { const w = Math.min(100, Math.max(0, this.w0 + 4 * ds(e).v)); if (w === this.w0) return; this.w0 = w; R.snd.soft(); this.date() },
-  kind(e) { this.nt.k = ds(e).v; R.snd.soft(); this.date(); this.mine() },
+  kind(e) { this.nt.k = ds(e).v; this.ask = 0; R.snd.soft(); this.date(); this.mine() },
   way(e) { this.nt.v = ds(e).v; R.snd.soft(); this.time() },
 
   whl(k) {
@@ -73,6 +78,7 @@ Page(page({
 
   ok() {
     const n = this.nt, {to, a, b, k, f, v, g} = n, g1 = getApp().globalData
+    if (this.ask) { R.snd.soft(); this.setData({hi: !this.data.hi}); wx.pageScrollTo({selector: '#kd', offsetTop: -BAR.h * .4, duration: 200}); return tip('先选出差还是旅行，两样要带的不一样') }
     if (this.data.old) {
       const o = R.TRIPS.find(t => t.id === n.id); if (!o) return this.back()
       const ch = o.to !== to, cw = o.a !== a || o.b !== b || ch
@@ -84,7 +90,7 @@ Page(page({
     }
     const t = R.pin({id: R.newId(), to, a, b, k, f, v, ...(g ? {g} : {})}); R.nmTo(t, n.nm, n.nm0)
     if (Object.keys(R.U.un).length) t.un = {...R.U.un}
-    R.dropDemo(); R.TRIPS.push(t); if (!R.U.cities.includes(to)) R.U.cities.push(to); R.U.seen = true; R.lg('new', t); R.save(); R.snd.ok(); g1.cur = t.id; g1.fresh = t.id
+    R.dropDemo(); R.TRIPS.push(t); if (!R.U.cities.includes(to)) R.U.cities.push(to); if (!R.U.go.includes(k)) R.U.go.push(k); R.U.seen = true; R.lg('new', t); R.save(); R.snd.ok(); g1.cur = t.id; g1.fresh = t.id
     wx.redirectTo({url: '/pack/trip/trip?id=' + t.id})
   },
   async del() {

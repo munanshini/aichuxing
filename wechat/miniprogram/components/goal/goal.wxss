@@ -1,0 +1,24 @@
+.gl_g{display:grid;grid-template-columns:repeat(3,1fr);gap:18rpx}
+.gl_2{grid-template-columns:1fr 1fr}
+.gl_t{position:relative;height:196rpx;border-radius:36rpx;overflow:hidden;color:#fff;background:#0B1B44;box-shadow:0 16rpx 32rpx -20rpx rgba(10,40,110,.6);transform:translateZ(0)}
+.gl_2 .gl_t{height:220rpx}
+.gl_p{position:absolute;left:0;top:0;width:100%;height:100%}
+.gl_p image{width:100%;height:100%}
+.gl_b{position:absolute;left:0;right:0;bottom:0;padding:60rpx 20rpx 14rpx;background:linear-gradient(rgba(6,18,58,0),rgba(6,18,58,.6) 42%,rgba(6,18,58,.88))}
+.gl_n{font-size:33rpx;line-height:1.3;font-weight:800}
+.gl_2 .gl_n{font-size:38rpx}
+.gl_s{font-size:24rpx;line-height:1.4;color:#E6EFFF;white-space:nowrap}
+.gl_2 .gl_s{font-size:26rpx}
+.gl_f0::before,.gl_f1::before,.gl_f2::before{content:"";display:inline-block;width:14rpx;height:14rpx;margin-right:8rpx;border-radius:50%;background:#3DDC97;vertical-align:2rpx}
+.gl_f1::before{background:#FFB84D}
+.gl_f0::before{background:#B7C3D8}
+/* 一排四个 */
+.gl_r{grid-template-columns:repeat(4,1fr);gap:20rpx}
+.gl_r .gl_t{height:auto;border-radius:0;overflow:visible;color:#041E2D;background:none;box-shadow:none;text-align:center}
+.gl_r .gl_p{position:relative;height:148rpx;border-radius:38rpx;overflow:hidden;background:#C9D8EE;transform:translateZ(0)}
+.gl_r .gl_b{position:static;padding:12rpx 0 0;background:none}
+.gl_r .gl_n{font-size:28rpx;font-weight:600}
+.gl_r .gl_s{font-size:24rpx;color:#566678}
+.gl_r .gl_f2{color:#0B6E62}
+.gl_r .gl_f1{color:#9A4B00}
+.gl_r .gl_f0::before,.gl_r .gl_f1::before,.gl_r .gl_f2::before{display:none}

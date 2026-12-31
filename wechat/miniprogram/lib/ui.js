@@ -23,6 +23,10 @@ const cover = (k, w, h) => { const p = photo(k), z = SZP[p.f] || [900, 600], r =
 const thumb = (k, h) => { const p = photo(k); return {src: `/img/t/${p.f}.jpg`, nt: p.n || h == null ? 0 : +(R.dark(h) * .62).toFixed(2)} }
 const wrap24 = h => (h % 24 + 24) % 24
 
+/* 去干嘛：一个目的一格。附近的几个还没搬过来，先摆出差和旅行 */
+const goals = () => R.scAll().map(k => [k, R.scn(k)]).filter(([, c]) => c.far).map(([k, c]) => ({k, n: c.n, s: c.d, x: '去外地', v: '', src: `/img/t/${c.im.slice(2)}.jpg`}))
+const goNew = (k, to) => { R.snd.soft(); wx.navigateTo({url: `/pack/new/new?k=${k}${to ? '&to=' + to : ''}`}) }
+
 /* 飞机上的两排窗：必带一段、推荐一段，装好一样亮一扇 */
 const plane = (G, t) => ({im: `/img/${R.wy(t).im}.png`, few: G.length < 2, w: G.map(([k, n, d]) => ({c: k, f: n || .01, on: Array.from({length: n}, (_, i) => i < d)}))})
 
@@ -42,4 +46,4 @@ const ds = e => e.currentTarget.dataset
 const ask = (title, content, ok = '好', no = '算了') => new Promise(r => wx.showModal({title, content, confirmText: ok, cancelText: no, confirmColor: '#0052C9', cancelColor: '#566678', success: x => r(!!x.confirm), fail: () => r(false)}))
 const tip = (s, ms = 2000) => wx.showToast({title: s, icon: 'none', duration: ms})
 /* 出错了也别白屏：记一笔，提示一句 */
-module.exports = {R, BAR, px, seg, strip, photo, cover, thumb, wrap24, plane, page, sheet, ds, ask, tip}
+module.exports = {R, BAR, px, seg, strip, photo, cover, thumb, wrap24, goals, goNew, plane, page, sheet, ds, ask, tip}

@@ -1,1 +1,1 @@
-{"navigationBarTextStyle": "white", "usingComponents": {"sheet": "/components/sheet/sheet", "wheel": "/components/wheel/wheel"}}
+{"navigationBarTextStyle": "white", "usingComponents": {"sheet": "/components/sheet/sheet", "wheel": "/components/wheel/wheel", "goals": "/components/goals/goals"}}

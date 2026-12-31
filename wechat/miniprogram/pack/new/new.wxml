@@ -10,7 +10,7 @@
     <view class="cg"><view wx:for="{{cal}}" wx:key="s" class="d {{item.c}} {{item.off?'off':''}}" data-s="{{item.s}}" bind:tap="day" aria-role="button" aria-label="{{item.s}}"><view class="bar"></view><view class="dot"></view><text wx:if="{{item.m}}" class="m">{{item.m}}</text><text class="n num">{{item.d}}</text></view></view>
   </view>
   <view class="card ls">
-    <view class="row"><view class="t"><view>{{dt}}</view><view class="s">{{ds}}</view></view><view class="seg"><view class="{{k==='work'?'on':''}}" data-v="work" bind:tap="kind" aria-role="tab">出差</view><view class="{{k==='fun'?'on':''}}" data-v="fun" bind:tap="kind" aria-role="tab">旅行</view></view></view>
+    <view class="row"><view class="t"><view>{{dt}}</view><view class="s">{{ds}}</view></view><view id="kd" class="seg {{k?'':hi?'hi hi1':'hi'}}"><view class="{{k==='work'?'on':''}}" data-v="work" bind:tap="kind" aria-role="tab">出差</view><view class="{{k==='fun'?'on':''}}" data-v="fun" bind:tap="kind" aria-role="tab">旅行</view></view></view>
     <view wx:if="{{ways.length}}" class="row"><view class="t"><view>怎么去</view><view wx:if="{{km}}" class="s">{{km}}</view></view><view class="seg"><view wx:for="{{ways}}" wx:key="v" class="{{v===item.v?'on':''}}" data-v="{{item.v}}" bind:tap="way" aria-role="tab">{{item.n}}</view></view></view>
     <view class="row"><view class="t"><view>{{fT}}</view><view class="s">{{fx}}</view></view><view class="tm num" bind:tap="goT" hover-class="hv" aria-role="button" aria-label="{{fT}}，{{f}}，点开自己选">{{f}}</view></view>
     <view class="row"><view class="t"><view>{{gT}}</view><view class="s {{bad?'bad':''}}">{{gx}}</view></view><view class="tm {{g?'num':'no'}}" bind:tap="backT" hover-class="hv" aria-role="button" aria-label="{{gT}}，{{g||'还没定'}}，点开自己选">{{g||'还没定'}}</view></view>
@@ -19,6 +19,6 @@
   </view>
 </view>
 <view style="height:{{sb+92}}px"></view>
-<view class="ft" style="padding-bottom:{{sb+10}}px"><view wx:if="{{old}}" class="wide gh rd" bind:tap="del" hover-class="hv" aria-role="button">取消这趟</view><view class="wide" bind:tap="ok" hover-class="hv" aria-role="button">{{old?'改好了':'建好，看清单'}}</view></view>
+<view class="ft" style="padding-bottom:{{sb+10}}px"><view wx:if="{{old}}" class="wide gh rd" bind:tap="del" hover-class="hv" aria-role="button">取消这趟</view><view class="wide {{k?'':'sf'}}" bind:tap="ok" hover-class="hv" aria-role="button">{{old?'改好了':k?'建好，看清单':'先选出差还是旅行'}}</view></view>
 <wheel show="{{!!w}}" title="{{w.t}}" value="{{w.v}}" look="{{w.look}}" opt="{{w.o}}" chips="{{w.c}}" fx="{{w.x}}" lb="这样算下来" note="{{w.n}}" bind:change="wset" bind:close="wend"/>
 <city show="{{find}}" bind:pick="found" bind:close="nofind"/>

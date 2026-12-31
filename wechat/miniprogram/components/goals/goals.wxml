@@ -1,0 +1,1 @@
+<sheet show="{{show}}" title="这次去干嘛" bind:close="close"><view class="gs_g"><goal list="{{L}}" bind:go="close"/></view></sheet>

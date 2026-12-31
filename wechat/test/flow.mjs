@@ -14,21 +14,33 @@ const packAll = async g => { for (let i = 0; i < 60; i++) { const a = await V(g,
 const wk = [D.trip(id, 'shanghai', '2026-12-31', '2027-01-02', 'work', {f: '14:20', v: 'p', g: '18:30'})]
 
 await T('第一次来', async page => {
-  const g = await page({data: undefined}); ck('第一次来，首页说清楚干什么用', (await body(g)).includes('该带的都带上'), (await body(g)).slice(0, 200)); await by(g, '.go', '开始'); await g.waitForTimeout(300)
-  ck('点开始，去建一趟', await at(g) === 'pack/new/new', await at(g)); await by(g, '.wide', '建好'); await g.waitForTimeout(700)
+  const g = await page({data: undefined}); ck('第一次来，首页说清楚干什么用', (await body(g)).includes('该带的都带上'), (await body(g)).slice(0, 200)); await by(g, '.go', '开始'); await g.waitForTimeout(400)
+  ck('点开始，先问去干嘛', await at(g) === 'pages/home/home' && (await g.T('[class*="gs_g"]')).join().includes('旅行'), await g.T('[class*="gs_g"]')); await by(g, '[class*="gs_g"] [class*="gl_t"]', '旅行'); await g.waitForTimeout(400)
+  ck('选了旅行，去建一趟，目的选好了', await at(g) === 'pack/new/new' && await V(g, 'page().data.k') === 'fun', [await at(g), await V(g, 'page().data.k')]); await by(g, '.wide', '建好'); await g.waitForTimeout(700)
   ck('建好了，直接到这一趟', await at(g) === 'pack/trip/trip', await at(g)); ck('说了清单照什么配的', (await tips(g)).some(t => /建好了，按/.test(t)), await tips(g)); const d = await disk(g); ck('存下来了', d.TRIPS.filter(t => t.id !== 'demo').length === 1, d.TRIPS)
   await V(g, 'page().back()'); await g.waitForTimeout(300); ck('回到首页，看得到这一趟', (await body(g)).includes(R0.CITIES[d.TRIPS.find(t => t.id !== 'demo').to].n), (await body(g)).slice(0, 200))
 })
 
+await T('先选目的', async page => {
+  /* 首页上选出差、旅行，配出来的清单不一样 */
+  const n = {}; for (const [k, w] of [['work', '出差'], ['fun', '旅行']]) { const g = await page({data: D.data([])}); await by(g, '.gw [class*="gl_t"]', w); await g.waitForTimeout(400); ck(`首页点${w}，到建一趟`, await at(g) === 'pack/new/new' && await V(g, 'page().nt.k') === k, await V(g, 'page().nt.k')); await V(g, 'page().ok()'); await g.waitForTimeout(600); n[k] = await V(g, 'R.all().map(i=>i.id).join()'); ck(`${w}记成常用的`, (await disk(g)).U.go.includes(k), (await disk(g)).U.go) }
+  ck('出差带电脑和名片，旅行不带', /laptop/.test(n.work) && /cards/.test(n.work) && !/laptop/.test(n.fun) && !/cards/.test(n.fun), n)
+  /* 直接点城市：不知道是出差还是旅行，先问 */
+  const g = await page({data: D.data([])}); await V(g, "page().city({currentTarget:{dataset:{k:'tokyo'}}})"); await g.waitForTimeout(400); ck('直接点城市，目的空着等他选', await V(g, 'page().data.k') === '' && (await body(g)).includes('先选出差还是旅行'), await V(g, 'page().data.k')); await V(g, 'page().ok()'); await g.waitForTimeout(200); ck('没选就建，不建，说一声', await at(g) === 'pack/new/new' && (await tips(g)).some(t => /先选出差还是旅行/.test(t)), await tips(g)); await by(g, '#kd>view', '旅行'); ck('选了就能建', (await body(g)).includes('建好，看清单')); await V(g, 'page().ok()'); await g.waitForTimeout(500); ck('建的是旅行', (await disk(g)).TRIPS.find(t => t.to === 'tokyo').k === 'fun')
+  const h = await page({data: await disk(g)}); await V(h, "page().city({currentTarget:{dataset:{k:'tokyo'}}})"); await h.waitForTimeout(400); ck('去过的城市，照上次的目的', await V(h, 'page().data.k') === 'fun')
+  /* 底下中间的加号、我的里面建一趟，也先问 */
+  const p = await page({data: D.data([])}); await tap(p, '.simpage [class*="tb_hub"]'); await p.waitForTimeout(400); ck('中间的加号，先问去干嘛', await V(p, 'page().data.go') === true && await at(p) === 'pages/home/home'); await V(p, 'page().nogo()'); await V(p, "wx.switchTab({url:'/pages/mine/mine'})"); await p.waitForTimeout(300); await by(p, '.wide', '建一趟'); await p.waitForTimeout(400); ck('我的里面建一趟，也先问', await V(p, 'page().data.go') === true); await by(p, '[class*="gs_g"] [class*="gl_t"]', '出差'); await p.waitForTimeout(400); ck('选了就走', await at(p) === 'pack/new/new' && await V(p, 'page().nt.k') === 'work')
+})
+
 await T('建一趟', async page => {
-  const g = await page({at: 'pack/new/new', data: D.data([])}); await V(g, 'page().search()'); await g.waitForTimeout(400); await g.fill('.simpage input', 'hangzhou'); await g.waitForTimeout(200); await tap(g, '.simpage [class*="ct_l"]'); await g.waitForTimeout(400)
+  const g = await page({at: 'pack/new/new', q: {k: 'work'}, data: D.data([])}); await V(g, 'page().search()'); await g.waitForTimeout(400); await g.fill('.simpage input', 'hangzhou'); await g.waitForTimeout(200); await tap(g, '.simpage [class*="ct_l"]'); await g.waitForTimeout(400)
   ck('搜拼音，选到杭州', await V(g, "R.CITIES[page().nt.to].n") === '杭州', await V(g, 'page().nt.to'))
   await V(g, 'page().turn({currentTarget:{dataset:{v:1}}});page().turn({currentTarget:{dataset:{v:1}}})'); const c = await V(g, "page().data.cal.map(c=>c.s)"); ck('往后翻，过年的日子选得到', c.includes('2027-02-06') || c[0] > '2027-01-20', c); const a = c[10], b = c[14]
   await V(g, `page().day({currentTarget:{dataset:{s:'${a}'}}})`); ck('点一天，就是当天来回', (await V(g, 'page().data.ds')).includes('当天来回')); await V(g, `page().day({currentTarget:{dataset:{s:'${b}'}}})`); ck('再点一天，是哪几天', await V(g, 'page().nt.a+page().nt.b') === a + b)
   await V(g, 'page().goT()'); await g.waitForTimeout(400); await V(g, "page().wset({detail:{v:'07:35'}})"); ck('改几点走，当场说几点出门', /07:35|7:35/.test(await V(g, 'page().data.f')) && /得出门/.test(await V(g, 'page().data.fx')), await V(g, 'page().data.fx')); await V(g, 'page().wend()')
   await V(g, 'page().backT()'); await g.waitForTimeout(300); await V(g, "page().wset({detail:{v:'20:10'}})"); await V(g, 'page().wend()'); await V(g, 'page().ok()'); await g.waitForTimeout(500); const t = (await disk(g)).TRIPS.find(t => t.id !== 'demo'); ck('都记对了', t && t.a === a && t.b === b && t.f === '07:35' && t.g === '20:10', t)
   /* 当天来回，回来比去还早：说一声 */
-  const h = await page({at: 'pack/new/new', data: D.data([])}); await V(h, "page().day({currentTarget:{dataset:{s:page().data.cal.find(c=>!c.off).s}}});page().nt.f='12:00';page().nt.g='09:00';page().time()"); ck('回来比去早，会提醒', await V(h, 'page().data.bad') === true && /再看一眼/.test(await V(h, 'page().data.gx')))
+  const h = await page({at: 'pack/new/new', q: {k: 'work'}, data: D.data([])}); await V(h, "page().day({currentTarget:{dataset:{s:page().data.cal.find(c=>!c.off).s}}});page().nt.f='12:00';page().nt.g='09:00';page().time()"); ck('回来比去早，会提醒', await V(h, 'page().data.bad') === true && /再看一眼/.test(await V(h, 'page().data.gx')))
   ck('过去的日子点不了', await V(h, "(()=>{const s=page().data.cal[0].s,a=page().nt.a;page().day({currentTarget:{dataset:{s}}});return page().data.cal[0].off&&page().nt.a===a})()"))
 })
 
@@ -119,7 +131,7 @@ await T('搬家', async page => {
 await T('设置', async page => {
   const g = await page({at: 'pages/set/set', data: D.data(wk)}); await V(g, 'page().goHome()'); await g.waitForTimeout(300); await g.fill('.simpage input', '杭州'); await g.waitForTimeout(200); await tap(g, '.simpage [class*="ct_l"]'); await g.waitForTimeout(300); ck('换了住的地方', await V(g, 'R.hmN()') === '杭州' && (await g.T('.ra'))[0] === '杭州', await g.T('.ra')); ck('出门时间跟着换', await V(g, "R.leaveAt(R.TRIPS[0])") >= 0)
   await V(g, 'page().goCity()'); await g.waitForTimeout(300); await V(g, "page().pick({detail:{k:'chengdu'}})"); ck('加一座常去的', (await disk(g)).U.cities.includes('chengdu')); await V(g, "page().pick({detail:{k:'chengdu'}})"); ck('再点一下去掉', !(await disk(g)).U.cities.includes('chengdu')); await V(g, 'page().nofind()')
-  await V(g, 'page().wipe()'); await g.waitForTimeout(500); const d = await disk(g); ck('全部清空', !d.TRIPS.filter(t => t.id !== 'demo').length && !d.U.my.length && await at(g) === 'pages/home/home', [d.TRIPS, await at(g)]); await V(g, "wx.navigateTo({url:'/pack/new/new'})"); await g.waitForTimeout(300); await V(g, 'page().ok()'); await g.waitForTimeout(500); ck('清空以后照样能建', (await disk(g)).TRIPS.length >= 1 && await at(g) === 'pack/trip/trip')
+  await V(g, 'page().wipe()'); await g.waitForTimeout(500); const d = await disk(g); ck('全部清空', !d.TRIPS.filter(t => t.id !== 'demo').length && !d.U.my.length && await at(g) === 'pages/home/home', [d.TRIPS, await at(g)]); await V(g, "wx.navigateTo({url:'/pack/new/new?k=work'})"); await g.waitForTimeout(300); await V(g, 'page().ok()'); await g.waitForTimeout(500); ck('清空以后照样能建', (await disk(g)).TRIPS.length >= 1 && await at(g) === 'pack/trip/trip')
 })
 
 await T('打字', async page => {
@@ -128,7 +140,7 @@ await T('打字', async page => {
   await g.fill('.simpage .ad input', '坏东西'); await by(g, '.wide', '加'); await g.waitForTimeout(300); ck('没过的不存，说一声', !(await disk(g)).U.my.some(m => /坏/.test(m.n)) && (await tips(g)).some(t => /换个说法/.test(t)), await tips(g))
   await g.fill('.simpage .ad input', '充电宝'); await by(g, '.wide', '加'); await g.waitForTimeout(200); ck('本来就认得的，不用查', (await disk(g)).U.my.some(m => m.n === '充电宝') && !(await g.evaluate('self.CK')).some(c => c[1].text === '充电宝'))
   const n = await page({at: 'pack/my/my', data: D.data(wk), set, init: fn('null')}); await n.fill('.simpage .ad input', '小猪暖手宝'); await by(n, '.wide', '加'); await n.waitForTimeout(300); ck('没网查不了，先不存', !(await disk(n)).U.my.length && (await tips(n)).some(t => /没连上网/.test(t)), await tips(n))
-  const c = await page({at: 'pack/new/new', data: D.data([]), set, init: fn('{ok:true}')}); await V(c, 'page().search()'); await c.waitForTimeout(400); await c.fill('.simpage input', '外婆家'); await c.waitForTimeout(200); await tap(c, '.simpage [class*="ct_o"]'); await c.waitForTimeout(200); await by(c, '.wide', '就去这'); await c.waitForTimeout(400); ck('自己写一座城市', await V(c, 'R.CITIES[page().nt.to].n') === '外婆家'); await V(c, 'page().ok()'); await c.waitForTimeout(500); ck('照样配出清单', await V(c, 'R.cnt().t') > 8)
+  const c = await page({at: 'pack/new/new', q: {k: 'fun'}, data: D.data([]), set, init: fn('{ok:true}')}); await V(c, 'page().search()'); await c.waitForTimeout(400); await c.fill('.simpage input', '外婆家'); await c.waitForTimeout(200); await tap(c, '.simpage [class*="ct_o"]'); await c.waitForTimeout(200); await by(c, '.wide', '就去这'); await c.waitForTimeout(400); ck('自己写一座城市', await V(c, 'R.CITIES[page().nt.to].n') === '外婆家'); await V(c, 'page().ok()'); await c.waitForTimeout(500); ck('照样配出清单', await V(c, 'R.cnt().t') > 8)
   const w = await page({at: 'pack/trip/trip', q: {id, k: 'prep'}, data: D.data(wk), set, init: fn('{ok:true}')}); await V(w, 'page().addT()'); await w.waitForTimeout(400); await w.fill('.simpage input', '给猫找寄养'); await V(w, 'page().addOk()'); await w.waitForTimeout(300); ck('自己加一件要办的', (await disk(w)).TRIPS[0].todo.some(x => x[1] === '给猫找寄养'))
   const l = await page({at: 'pack/list/list', q: {id, m: 'edit'}, data: D.data(wk), set, init: fn('{ok:true}')}); await V(l, 'page().addo()'); await l.waitForTimeout(400); await l.fill('.simpage input', '自拍杆子'); await V(l, 'page().adOk()'); await l.waitForTimeout(300); ck('清单里自己加一样', await V(l, "R.all().some(i=>i.n==='自拍杆子')"))
   /* 没开的时候，一个输入框都没有（搜城市除外） */

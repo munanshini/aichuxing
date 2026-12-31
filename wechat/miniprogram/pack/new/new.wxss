@@ -39,3 +39,10 @@
 .mw{font-size:22rpx;color:#9A4B00}
 .ft{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:20rpx;padding:20rpx 32rpx 0;background:#fff;box-shadow:0 -16rpx 44rpx rgba(20,60,130,.08)}
 .ft .gh{flex:0 0 240rpx}
+/* 还没说是出差还是旅行：圈出来，点了「建好」就晃一下 */
+.hi{box-shadow:0 0 0 5rpx var(--cyan)}
+.hi1{animation:sk .36s}
+.hi:not(.hi1){animation:sk0 .36s}
+@keyframes sk{25%{transform:translateX(-10rpx)}75%{transform:translateX(10rpx)}}
+@keyframes sk0{25%{transform:translateX(-10rpx)}75%{transform:translateX(10rpx)}}
+.wide.sf{background:#DCE9FF;color:var(--blue2)}

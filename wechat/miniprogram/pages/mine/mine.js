@@ -4,7 +4,7 @@ const TB = BAR.sb + BAR.w * 120 / 750
 const IC = {p: 'prep', n: 'night', r: 'map', e: 'clock', c: 'door', b: 'back', t: 'clear', w: 'body', x: 'case'}
 
 Page(page({
-  data: {tb: TB, tab: 'trip', c: '', top: 0, w: null, op: null, his: null, un: null},
+  data: {tb: TB, tab: 'trip', c: '', top: 0, w: null, op: null, his: null, un: null, go: false},
   onLoad() { this.more = 60 },
   onShow() { const b = this.getTabBar && this.getTabBar(); if (b) b.setData({sel: 1}); const g = getApp().globalData; if (g.mt) { this.setData({tab: g.mt}); g.mt = '' } R.arcAll() },
 
@@ -24,7 +24,9 @@ Page(page({
     this.setData({CH: [['', '全部'], ['w', '出差'], ['f', '旅行']].map(([k, l]) => ({k, l, n: n(k)})), N: f(now).map(t => card(t)), P: P.map(t => card(t, 1)), sum: c && P.length ? `${c === 'w' ? '出差' : '旅行'}去过 ${P.length} 次，一共 ${P.reduce((s, t) => s + R.dyN(t), 0)} 天${top[m] > 1 ? `，去得最多的是${R.CITIES[m].n}` : ''}` : ''})
   },
   kind(e) { this.data.c = ds(e).k; R.snd.soft(); this.setData({c: this.data.c}); this.draw() },
-  add() { R.snd.soft(); wx.navigateTo({url: '/pack/new/new' + (this.data.c ? '?k=' + (this.data.c === 'w' ? 'work' : 'fun') : '')}) },
+  add() { if (!this.data.c) return this.goO(); R.snd.soft(); wx.navigateTo({url: '/pack/new/new?k=' + (this.data.c === 'w' ? 'work' : 'fun')}) },
+  goO() { R.snd.soft(); this.setData({go: true}) },
+  nogo() { this.setData({go: false}) },
   open(e) { const id = ds(e).id, t = R.TRIPS.find(t => t.id === id); if (!t) return; R.snd.soft(); if (R.endT(t)) return this.hisO(t); wx.navigateTo({url: '/pack/trip/trip?id=' + id}) },
   /* 走完的一趟：哪几天、带了哪些，没用上的点一下，下次先不带 */
   hisO(t) {
